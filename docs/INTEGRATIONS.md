@@ -110,6 +110,8 @@ In the app, send a quote to your own Gmail. It should arrive from `"<Business na
 
 ## 2. Stripe: plans and client card payments
 
+> **The complete Stripe walkthrough, with every screen, test card, test and go-live step, is in [STRIPE-SETUP.md](./STRIPE-SETUP.md).** This section is the short version.
+
 Stripe is used two ways, both from **your** Stripe account:
 
 | | Who pays | Who receives | Stripe account |
