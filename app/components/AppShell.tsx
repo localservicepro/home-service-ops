@@ -18,7 +18,6 @@ import {
   Smartphone,
   X,
   LifeBuoy,
-  Map as MapIcon,
   Star,
 } from "lucide-react";
 import { useAuth } from "../helpers/useAuth";
@@ -48,8 +47,8 @@ const ADMIN_NAV = [
   INBOX_NAV,
   { to: "/quotes", label: "Quotes", icon: FileText, match: (p: string) => p.startsWith("/quotes") },
   { to: "/jobs", label: "Jobs", icon: ClipboardList, match: (p: string) => p.startsWith("/jobs") },
-  { to: "/schedule", label: "Schedule", icon: CalendarDays, match: (p: string) => p.startsWith("/schedule") },
-  { to: "/dispatch", label: "Dispatch", icon: MapIcon, match: (p: string) => p.startsWith("/dispatch") },
+  // Schedule holds the calendar and the map with routes (Dispatch moved in there).
+  { to: "/schedule", label: "Schedule", icon: CalendarDays, match: (p: string) => p.startsWith("/schedule") || p.startsWith("/dispatch") },
   { to: "/payments", label: "Payments", icon: CreditCard, match: (p: string) => p.startsWith("/payments") },
   { to: "/clients", label: "Clients", icon: Users, match: (p: string) => p.startsWith("/clients") },
   { to: "/reviews", label: "Reviews", icon: Star, match: (p: string) => p.startsWith("/reviews") },
@@ -251,8 +250,8 @@ export function AppShell({ children, className }: { children: ReactNode; classNa
   // A new owner finishes setup before using the app.
   if (me.role === "owner" && !me.onboarded) return <Navigate to="/onboarding" replace />;
 
-  // Phones: Crew moves to Settings so the bottom bar keeps Inbox next to Home; Dispatch opens from Schedule.
-  const nav = crew ? CREW_NAV : ADMIN_NAV.filter((n) => n.to !== "/crew" && n.to !== "/dispatch" && n.to !== "/reviews");
+  // Phones: Crew moves to Settings so the bottom bar keeps Inbox next to Home.
+  const nav = crew ? CREW_NAV : ADMIN_NAV.filter((n) => n.to !== "/crew" && n.to !== "/reviews");
   const unread = inbox.data?.unread ?? 0;
   const toReply = gbp.data?.source === "google" ? gbp.data.unreplied : 0;
   const sideNav = crew ? CREW_NAV : [...ADMIN_NAV, SETTINGS_NAV];

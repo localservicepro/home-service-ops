@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, Eye, FileText, Mail, MapPin, MessageSquare, Navigation, Pencil, Phone } from "lucide-react";
 import type { Client, Job, Quote } from "../endpoints/ops/snapshot_GET.schema";
@@ -10,6 +11,8 @@ import { Initials } from "./Initials";
 import { StatusBadge } from "./StatusBadge";
 import { Button } from "./Button";
 import { PlacesMap } from "./PlacesMap";
+import { StreetViewPhoto, useOpenStreetView } from "./StreetViewPhoto";
+import { usePlaces } from "../helpers/usePlaces";
 import base from "./JobDrawer.module.css";
 import styles from "./ClientDrawer.module.css";
 
@@ -27,6 +30,22 @@ export function ClientDrawer({
   onEdit: () => void;
 }) {
   const tel = client?.phone.replace(/\s/g, "");
+  const addresses = client?.addresses ?? [];
+  const places = usePlaces(addresses);
+  // Street View: which property's photo shows, and the map's Street View when opened.
+  const [sel, setSel] = useState(0);
+  const [sv, setSv] = useState<{ lat: number; lng: number; key: number } | null>(null);
+  useEffect(() => {
+    setSel(0);
+    setSv(null);
+  }, [client?.id]);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const openSv = useOpenStreetView((x) => {
+    setSv(x);
+    mapRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  const selAddr = addresses[Math.min(sel, Math.max(0, addresses.length - 1))] ?? "";
+  const selAt = selAddr ? places.at(selAddr) : null;
   const chat = client?.phone ? inboxLink(client.phone) : null;
   return (
     <Sheet open={!!client} onOpenChange={onOpenChange}>
@@ -106,19 +125,30 @@ export function ClientDrawer({
                 <h3>
                   {client.addresses.length > 1 ? `${client.addresses.length} properties` : "Property"}
                 </h3>
-                <PlacesMap addresses={client.addresses} />
+                <div ref={mapRef}>
+                  <PlacesMap addresses={client.addresses} streetView={sv} onStreetViewClose={() => setSv(null)} />
+                </div>
+                <StreetViewPhoto at={selAt} label={addresses.length > 1 ? `${sel + 1}` : undefined} onOpen={() => openSv(selAt, selAddr)} className={styles.photo} />
                 {client.addresses.length > 0 && (
                   <ol className={styles.props}>
                     {client.addresses.map((a, i) => (
-                      <li key={`${a}-${i}`}>
+                      <li key={`${a}-${i}`} className={addresses.length > 1 && i === sel ? styles.propOn : undefined}>
                         {client.addresses.length > 1 ? <b>{i + 1}</b> : <MapPin size={15} />}
                         <span>{a}</span>
                         <a href={opsFormat.dirUrl(a)} target="_blank" rel="noreferrer" aria-label="Directions" title="Directions">
                           <Navigation size={14} />
                         </a>
-                        <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}`} target="_blank" rel="noreferrer" aria-label="Street View and photos in Google Maps" title="Open in Google Maps">
+                        <button
+                          type="button"
+                          aria-label="Street View"
+                          title="Street View"
+                          onClick={() => {
+                            setSel(i);
+                            openSv(places.at(a), a);
+                          }}
+                        >
                           <Eye size={14} />
-                        </a>
+                        </button>
                       </li>
                     ))}
                   </ol>

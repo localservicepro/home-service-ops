@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Helmet } from "react-helmet";
-import { Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { CalendarDays, CircleDollarSign, UserRoundX, Briefcase, Map as MapIcon, Plus, ClipboardCheck } from "lucide-react";
+import { CalendarDays, CircleDollarSign, UserRoundX, Briefcase, Plus, ClipboardCheck, Map as MapIcon, CalendarRange } from "lucide-react";
 import type { Job } from "../endpoints/ops/snapshot_GET.schema";
 import { useOpsData } from "../helpers/useOpsData";
 import { useRole } from "../helpers/useRole";
@@ -24,7 +25,16 @@ import { Initials } from "../components/Initials";
 import { EmptyState } from "../components/EmptyState";
 import { Skeleton } from "../components/Skeleton";
 import { Button } from "../components/Button";
+import { DispatchBoard } from "./dispatch";
+import { mondayOf } from "../helpers/dispatchWeek";
 import styles from "./schedule.module.css";
+
+type View = "day" | "week" | "month";
+const VIEWS: { k: View; label: string; icon: typeof MapIcon }[] = [
+  { k: "day", label: "Day", icon: MapIcon },
+  { k: "week", label: "Week", icon: CalendarRange },
+  { k: "month", label: "Month", icon: CalendarDays },
+];
 
 const byTime = (a: Job, b: Job) => opsFormat.timeMinutes(a.scheduledTime) - opsFormat.timeMinutes(b.scheduledTime);
 
@@ -32,8 +42,23 @@ export default function SchedulePage() {
   const { data } = useOpsData();
   const { role, crewId } = useRole();
   const today = opsFormat.todayISO();
-  const [selected, setSelected] = useState(today);
-  const [month, setMonth] = useState(today);
+  const qc = useQueryClient();
+  // One tab for bookings and routes. Day: map, routes and route optimisation. Week: the week on the
+  // map and the week plan. Month: the calendar. The view and day live in the address.
+  const [params, setParams] = useSearchParams();
+  const selected = /^\d{4}-\d{2}-\d{2}$/.test(params.get("date") ?? "") ? params.get("date")! : today;
+  const isCrew = role === "crew";
+  const pv = params.get("view");
+  const view: View = isCrew ? "month" : pv === "week" || pv === "month" || pv === "day" ? pv : "day";
+  const setView = (v: View, date = selected) => {
+    const next: Record<string, string> = { view: v };
+    if (date !== today) next.date = date;
+    setParams(next, { replace: true });
+  };
+  const setSelected = (d: string) => setView(view, d);
+  const [month, setMonth] = useState(selected);
+  // Bookings made here show on the map straight away.
+  const refreshMap = () => qc.invalidateQueries({ queryKey: ["dispatch"] });
   const [crewFilter, setCrewFilter] = useState<number | "none" | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
   // Booking form: a new job on a day, or editing the open one.
@@ -74,7 +99,10 @@ export default function SchedulePage() {
   const day = jobsByDay.get(selected) ?? [];
   const dayValue = day.reduce((a, j) => a + j.price, 0);
   const openJob = openId ? (data?.jobs.find((j) => j.id === openId) ?? null) : null;
-  const goToday = () => { setSelected(today); setMonth(today); };
+  const goToday = () => {
+    setSelected(today);
+    setMonth(today);
+  };
   const canBook = !mine && role !== "crew";
   const waiting = useMemo(() => (data ? readyToBook(data.jobs, data.quotes) : []), [data]);
   // With no one waiting, go straight to a new job.
@@ -115,23 +143,22 @@ export default function SchedulePage() {
       </Helmet>
       <PageHeader
         title="Schedule"
-        subtitle={mine ? "Your booked jobs" : "All crew bookings"}
+        subtitle={mine || isCrew ? "Your booked jobs" : view === "month" ? "All crew bookings" : "Bookings on the map, live, with the best route for each crew member"}
         right={
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
-            {(selected !== today || monthKey !== today.slice(0, 7)) && (
+          <div className={styles.headActions}>
+            {view === "month" && (selected !== today || monthKey !== today.slice(0, 7)) && (
               <Button variant="secondary" size="sm" onClick={goToday}>
                 Today
               </Button>
             )}
-            {!mine && (
-              <Button asChild variant="outline" size="sm">
-                <Link to={selected === today ? "/dispatch" : `/dispatch?date=${selected}`}>
-                  <MapIcon size={14} /> Map & routes
-                </Link>
+            {canBook && data && waiting.length > 0 && view !== "month" && (
+              <Button variant="outline" size="sm" onClick={() => setReady(selected)}>
+                <ClipboardCheck size={15} /> {waiting.length}
+                <span className={styles.wideOnly}>&nbsp;ready to book</span>
               </Button>
             )}
             {canBook && data && (
-              <Button size="sm" onClick={() => newBooking(selected)}>
+              <Button size="sm" onClick={() => newBooking(view === "week" && selected < today ? today : selected)}>
                 <Plus size={15} /> New<span className={styles.wideOnly}>&nbsp;booking</span>
               </Button>
             )}
@@ -139,6 +166,32 @@ export default function SchedulePage() {
         }
       />
 
+      {!isCrew && (
+        <div className={styles.viewBar}>
+          <div className={styles.views} role="tablist" aria-label="View">
+            {VIEWS.map(({ k, label, icon: Icon }) => (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={view === k}
+                className={view === k ? styles.viewOn : ""}
+                onClick={() => {
+                  if (k === "month") setMonth(selected);
+                  setView(k, k === "week" ? selected : selected);
+                }}
+              >
+                <Icon size={15} /> {label}
+              </button>
+            ))}
+          </div>
+          {view !== "month" && <span className={styles.viewHint}>{view === "week" ? `Week of ${opsFormat.dateLabel(mondayOf(selected))}` : ""}</span>}
+        </div>
+      )}
+
+      {view !== "month" ? (
+        <DispatchBoard embedded onOpenJob={setOpenId} />
+      ) : (
       <div className={styles.page}>
         {!mine && (
           <div className={styles.toolbar}>
@@ -216,6 +269,11 @@ export default function SchedulePage() {
                     <span>{pricing.moneyShort(dayValue)}</span>
                   </div>
                 )}
+                {!isCrew && day.length > 0 && (
+                  <Button variant="outline" size="sm" onClick={() => setView("day", selected)} aria-label={`Map and routes for ${opsFormat.longDate(selected)}`}>
+                    <MapIcon size={14} /> Routes
+                  </Button>
+                )}
                 {canBook && data && (
                   <Button variant="outline" size="sm" onClick={() => newBooking(selected)} aria-label={`Book a job on ${opsFormat.longDate(selected)}`}>
                     <Plus size={14} /> Book
@@ -277,6 +335,7 @@ export default function SchedulePage() {
           </aside>
         </div>
       </div>
+      )}
 
       <JobDrawer
         job={openJob}
@@ -305,6 +364,7 @@ export default function SchedulePage() {
           onCreated={(id) => {
             if (form?.date) setSelected(form.date);
             setOpenId(id);
+            refreshMap();
           }}
         />
       )}
@@ -324,6 +384,7 @@ export default function SchedulePage() {
             setSelected(quoteBook.date);
             setMonth(quoteBook.date);
             setOpenId(id);
+            refreshMap();
           }}
         />
       )}

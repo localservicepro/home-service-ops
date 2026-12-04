@@ -280,3 +280,68 @@
     display: none;
   }
 }
+
+/* ---- Day / Week / Month ---- */
+.headActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.viewBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--spacing-3) var(--spacing-5, 20px) 0;
+}
+.views {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface, #eef2f6);
+  border: 1px solid var(--border);
+}
+.views button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  font: 700 13.5px var(--font-family-base);
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.views .viewOn {
+  background: var(--card);
+  color: var(--navy-900);
+  box-shadow: 0 1px 3px rgba(8, 23, 43, 0.14);
+}
+.viewHint {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+@media (max-width: 640px) {
+  .viewBar {
+    padding: var(--spacing-3) var(--spacing-4) 0;
+  }
+  .views {
+    width: 100%;
+  }
+  .views button {
+    flex: 1;
+    justify-content: center;
+  }
+  .viewHint {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .viewBar {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
