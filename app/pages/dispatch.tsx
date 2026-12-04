@@ -3,7 +3,26 @@ import { Helmet } from "react-helmet";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, ChevronLeft, ChevronRight, MapPin, Navigation, Phone, Route as RouteIcon, ExternalLink, Clock, Home, Sparkles, X, TriangleAlert, Loader2, ListOrdered } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Navigation,
+  Phone,
+  Route as RouteIcon,
+  ExternalLink,
+  Clock,
+  Home,
+  Sparkles,
+  X,
+  TriangleAlert,
+  Loader2,
+  ListOrdered,
+  RefreshCw,
+  Eye,
+  CalendarDays,
+} from "lucide-react";
 import { getDispatchDay, type DispatchJob, type OutputType as DayData } from "../endpoints/dispatch/day_GET.schema";
 import { postDispatchApply } from "../endpoints/dispatch/apply_POST.schema";
 import { postDispatchDepot } from "../endpoints/dispatch/depot_POST.schema";
@@ -15,7 +34,10 @@ import { decodePolyline } from "../helpers/roadRoute";
 import { useMyLocation, useRoads } from "../helpers/useRoads";
 import { DirectionsView, fmtDrive } from "../components/DirectionsView";
 import { OPS_QUERY_KEY } from "../helpers/useOpsData";
-import { DispatchMap, type MapLine, type MapPin as Pin } from "../components/DispatchMap";
+import { DispatchMap, useMapEngine, type MapLine, type MapPin as Pin } from "../components/DispatchMap";
+import { getDispatchStreetView } from "../endpoints/dispatch/streetview_GET.schema";
+import { streetViewUrl } from "../helpers/googleMaps";
+import { dayStats, mondayOf, pinState, weekdayShort } from "../helpers/dispatchWeek";
 import { PageHeader } from "../components/PageHeader";
 import { StatusBadge } from "../components/StatusBadge";
 import { Button } from "../components/Button";
@@ -46,12 +68,20 @@ export default function DispatchPage() {
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
   const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get("date") ?? "") ? params.get("date")! : opsFormat.todayISO();
-  const setDate = (d: string) => {
-    setParams(d === opsFormat.todayISO() ? {} : { date: d }, { replace: true });
+  // Day: one day with routes. Week: Monday to Sunday, so the team can see what's coming.
+  const isWeek = params.get("view") === "week";
+  const from = isWeek ? mondayOf(date) : date;
+  const go = (d: string, week = isWeek) => {
+    const next: Record<string, string> = {};
+    if (d !== opsFormat.todayISO()) next.date = d;
+    if (week) next.view = "week";
+    setParams(next, { replace: true });
     setSelectedId(null);
     setPlan(null);
     setDirState(null);
+    setStreetView(null);
   };
+  const setDate = (d: string) => go(d);
 
   const [hidden, setHidden] = useState<Set<string>>(() => new Set(["requests"]));
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -91,13 +121,26 @@ export default function DispatchPage() {
     setFocus(null);
   };
   const [depotDraft, setDepotDraft] = useState("");
+  const engine = useMapEngine();
+  const [traffic, setTraffic] = useState(false);
+  const [streetView, setStreetView] = useState<{ lat: number; lng: number; key: number } | null>(null);
+  const [openDay, setOpenDay] = useState<string | null>(null);
 
   const day = useQuery({
-    queryKey: ["dispatch", date],
-    queryFn: () => getDispatchDay({ date }),
-    // Addresses still being placed: ask again shortly.
-    refetchInterval: (q) => ((q.state.data as DayData | undefined)?.pending ? 4000 : false),
+    queryKey: ["dispatch", from, isWeek ? 7 : 1],
+    queryFn: () => getDispatchDay({ date: from, days: isWeek ? 7 : 1 }),
+    // Live: crew starting and finishing jobs show up within half a minute. Addresses still being
+    // placed: ask again sooner.
+    refetchInterval: (q) => ((q.state.data as DayData | undefined)?.pending ? 4000 : 30_000),
+    refetchOnWindowFocus: true,
+    placeholderData: (prev) => (prev && prev.date === from && prev.days === (isWeek ? 7 : 1) ? prev : undefined),
   });
+  // "Updated 2 min ago" ticks on its own.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setTick((n) => n + 1), 30_000);
+    return () => clearInterval(t);
+  }, []);
   const data = day.data;
   const crew = data?.crew ?? [];
   const crewById = useMemo(() => new Map(crew.map((c) => [c.id, c])), [crew]);
@@ -126,13 +169,13 @@ export default function DispatchPage() {
     const m = new Map<number, { pos: number; time?: string; staffId: number | null }>();
     if (plan) {
       for (const r of plan.routes) r.stops.forEach((s, i) => m.set(s.jobId, { pos: i + 1, time: formatTime(s.arriveMin), staffId: r.staffId }));
-    } else {
+    } else if (!isWeek) {
       const groups = new Map<number, DispatchJob[]>();
       for (const j of jobs) if (j.staffId != null) groups.set(j.staffId, [...(groups.get(j.staffId) ?? []), j]);
       for (const [sid, list] of groups) [...list].sort(byTime).forEach((j, i) => m.set(j.id, { pos: i + 1, staffId: sid }));
     }
     return m;
-  }, [plan, jobs]);
+  }, [plan, jobs, isWeek]);
   const staffAfter = (j: DispatchJob) => (plan && routeOf.has(j.id) ? routeOf.get(j.id)!.staffId : j.staffId);
   // Each crew member's stops in route order (the plan's, else by booked time).
   const orderOf = useMemo(() => {
@@ -151,17 +194,19 @@ export default function DispatchPage() {
       if (j.lat == null || j.lng == null) continue;
       const sid = staffAfter(j);
       const k = sid != null ? `crew:${sid}` : "unassigned";
-      if (hidden.has(k)) continue;
-      out.push({ id: j.id, lat: j.lat, lng: j.lng, color: colorOf(sid), label: String(routeOf.get(j.id)?.pos ?? ""), title: `${j.customer} · ${j.address}` });
+      if (hidden.has(k) || (isWeek && j.scheduledDate && hidden.has(`day:${j.scheduledDate}`))) continue;
+      const label = isWeek ? (j.scheduledDate ? weekdayShort(j.scheduledDate) : "") : String(routeOf.get(j.id)?.pos ?? "");
+      const when = isWeek && j.scheduledDate ? `${opsFormat.dateLabel(j.scheduledDate)} ` : "";
+      out.push({ id: j.id, lat: j.lat, lng: j.lng, color: colorOf(sid), label, state: pinState(j), title: `${when}${j.scheduledTime ? `${j.scheduledTime} · ` : ""}${j.customer} · ${j.address}` });
     }
     if (!hidden.has("requests"))
       for (const j of data?.requests ?? []) if (j.lat != null && j.lng != null) out.push({ id: j.id, lat: j.lat, lng: j.lng, color: REQUEST, label: "?", hollow: true, title: `Request: ${j.customer}` });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jobs, data, hidden, routeOf, crewById, plan]);
+  }, [jobs, data, hidden, routeOf, crewById, plan, isWeek]);
 
   const straightLines: MapLine[] = useMemo(() => {
-    if (!showRoutes) return [];
+    if (!showRoutes || isWeek) return [];
     const at = (id: number) => {
       const j = jobById.get(id);
       return j && j.lat != null && j.lng != null ? ([j.lat, j.lng] as [number, number]) : null;
@@ -182,7 +227,7 @@ export default function DispatchPage() {
     ).current;
     return current.map((r) => build(r, true)).filter((l): l is MapLine => !!l);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showRoutes, plan, jobs, hidden, depot, prefs.returnToDepot, busyCrew, crewById]);
+  }, [showRoutes, plan, jobs, hidden, depot, prefs.returnToDepot, busyCrew, crewById, isWeek]);
 
   // The same routes along the roads (straight lines until the road routes arrive, or if none).
   const roadable = straightLines.filter((l) => l.points.length >= 2).slice(0, 12);
@@ -243,7 +288,7 @@ export default function DispatchPage() {
       toast.success(`Routes saved: ${r.retimed} new time${r.retimed === 1 ? "" : "s"}${r.reassigned ? `, ${r.reassigned} job${r.reassigned === 1 ? "" : "s"} assigned` : ""}. Customers get reminders with the new times.`);
       setPlan(null);
       setConfirm(false);
-      qc.invalidateQueries({ queryKey: ["dispatch", date] });
+      qc.invalidateQueries({ queryKey: ["dispatch"] });
       qc.invalidateQueries({ queryKey: OPS_QUERY_KEY });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -254,7 +299,7 @@ export default function DispatchPage() {
     onSuccess: () => {
       setEditDepot(false);
       setPlan(null);
-      qc.invalidateQueries({ queryKey: ["dispatch", date] });
+      qc.invalidateQueries({ queryKey: ["dispatch"] });
       toast.success("Yard saved. Routes start and end there.");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -345,9 +390,37 @@ export default function DispatchPage() {
   const isRequest = selected ? !jobs.some((j) => j.id === selected.id) : false;
   const unlocated = jobs.filter((j) => j.lat == null);
   const notFound = unlocated.filter((j) => j.notFound);
-  const fitKey = dir ? `dir:${JSON.stringify(dir)}:${dirChosen}:${dirRoutes.length}` : `${date}:${pins.length > 0}`;
+  const fitKey = dir ? `dir:${JSON.stringify(dir)}:${dirChosen}:${dirRoutes.length}` : `${from}:${isWeek}:${pins.length > 0}`;
 
-  const shift = (days: number) => setDate(opsFormat.addDays(date, days));
+  const shift = (n: number) => setDate(opsFormat.addDays(date, isWeek ? n * 7 : n));
+  const today = opsFormat.todayISO();
+  const tomorrow = opsFormat.addDays(today, 1);
+  const range: "today" | "tomorrow" | "week" | "other" = isWeek ? "week" : date === today ? "today" : date === tomorrow ? "tomorrow" : "other";
+  const weekDays = Array.from({ length: 7 }, (_, i) => opsFormat.addDays(from, i));
+  const rangeLabel = isWeek
+    ? `${new Date(`${from}T00:00`).toLocaleDateString("en-AU", { day: "numeric", month: "short" })} – ${new Date(`${weekDays[6]}T00:00`).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}`
+    : opsFormat.longDate(date);
+  const updated = data?.generatedAt ? opsFormat.timeAgo(data.generatedAt) : "";
+  const stats = useMemo(() => dayStats(jobs, prefs.minutesPerJob), [jobs, prefs.minutesPerJob]);
+  const jobsOn = (d: string) => jobs.filter((j) => j.scheduledDate === d);
+
+  // Street View photo of the selected job (from the server, so the Google key stays there).
+  const svAt = selected && selected.lat != null && selected.lng != null ? { lat: selected.lat, lng: selected.lng } : null;
+  const svPhoto = useQuery({
+    queryKey: ["streetview", svAt?.lat, svAt?.lng],
+    queryFn: () => getDispatchStreetView(svAt!),
+    enabled: !!svAt,
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+    retry: false,
+  });
+  const openStreetView = (at: { lat: number; lng: number }) => {
+    if (engine === "google") {
+      setStreetView({ ...at, key: Date.now() });
+      const el = mapColRef.current;
+      if (el && window.matchMedia("(max-width: 1000px)").matches) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else window.open(streetViewUrl(at.lat, at.lng), "_blank", "noopener");
+  };
   const groups = [
     ...crew.map((c) => ({ key: `crew:${c.id}`, label: c.name, color: c.color || UNASSIGNED, list: jobs.filter((j) => j.staffId === c.id).sort(byTime) })),
     { key: "unassigned", label: "Unassigned", color: UNASSIGNED, list: jobs.filter((j) => j.staffId == null).sort(byTime) },
@@ -359,23 +432,35 @@ export default function DispatchPage() {
       <Helmet>
         <title>Dispatch · Home Service Ops</title>
       </Helmet>
-      <PageHeader title="Dispatch" subtitle="Where today's jobs are, and the best route for each crew member" />
+      <PageHeader title="Dispatch" subtitle="Where the jobs are, live, and the best route for each crew member" />
 
       <div className={styles.toolbar}>
         <div className={styles.dateNav}>
-          <Button variant="outline" size="icon-sm" onClick={() => shift(-1)} aria-label="Previous day">
+          <div className={styles.range} role="radiogroup" aria-label="Show">
+            {(
+              [
+                ["today", "Today", () => go(today, false)],
+                ["tomorrow", "Tomorrow", () => go(tomorrow, false)],
+                ["week", "Week", () => go(isWeek ? date : date, true)],
+              ] as const
+            ).map(([k, label, onClick]) => (
+              <button key={k} type="button" role="radio" aria-checked={range === k} className={range === k ? styles.rangeOn : ""} onClick={onClick}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <Button variant="outline" size="icon-sm" onClick={() => shift(-1)} aria-label={isWeek ? "Previous week" : "Previous day"}>
             <ChevronLeft size={16} />
           </Button>
           <input type="date" className={styles.dateInput} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Day" />
-          <Button variant="outline" size="icon-sm" onClick={() => shift(1)} aria-label="Next day">
+          <Button variant="outline" size="icon-sm" onClick={() => shift(1)} aria-label={isWeek ? "Next week" : "Next day"}>
             <ChevronRight size={16} />
           </Button>
-          {date !== opsFormat.todayISO() && (
-            <Button variant="ghost" size="sm" onClick={() => setDate(opsFormat.todayISO())}>
-              Today
-            </Button>
-          )}
-          <span className={styles.dayLabel}>{opsFormat.longDate(date)}</span>
+          <span className={styles.dayLabel}>{rangeLabel}</span>
+          <button type="button" className={styles.live} onClick={() => day.refetch()} title="Updates every 30 seconds. Tap to update now.">
+            {day.isFetching ? <RefreshCw size={12} className={styles.spin} /> : <i />}
+            Live{updated ? ` · ${updated}` : ""}
+          </button>
         </div>
         <div className={styles.chips} role="group" aria-label="Show on the map">
           {groups
@@ -392,10 +477,18 @@ export default function DispatchPage() {
             Unbooked requests
             <b>{data?.requests.length ?? 0}</b>
           </button>
-          <label className={styles.routeToggle}>
-            <input type="checkbox" checked={showRoutes} onChange={(e) => setShowRoutes(e.target.checked)} />
-            Show routes
-          </label>
+          {!isWeek && (
+            <label className={styles.routeToggle}>
+              <input type="checkbox" checked={showRoutes} onChange={(e) => setShowRoutes(e.target.checked)} />
+              Show routes
+            </label>
+          )}
+          {engine === "google" && (
+            <label className={styles.routeToggle}>
+              <input type="checkbox" checked={traffic} onChange={(e) => setTraffic(e.target.checked)} />
+              Live traffic
+            </label>
+          )}
         </div>
       </div>
 
@@ -439,12 +532,15 @@ export default function DispatchPage() {
               fitPoints={dir && dirPaths[dirChosen] ? dirPaths[dirChosen] : undefined}
               focus={focus}
               me={meOn ? myPos : null}
+              traffic={traffic}
+              streetView={streetView}
+              onStreetViewClose={() => setStreetView(null)}
               className={styles.map}
             />
           )}
           {!day.isLoading && jobs.length === 0 && (
             <div className={styles.mapEmpty}>
-              <MapPin size={18} /> No jobs booked on this day.
+              <MapPin size={18} /> No jobs booked {isWeek ? "this week" : "on this day"}.
             </div>
           )}
           {selected && !dir && (
@@ -460,9 +556,18 @@ export default function DispatchPage() {
               <p className={styles.detailAddr}>
                 <MapPin size={14} /> {selected.address || "No address"}
               </p>
+              {svAt && svPhoto.data && (
+                <button type="button" className={styles.svPhoto} onClick={() => openStreetView(svAt)} aria-label="Open Street View">
+                  <img src={svPhoto.data} alt={`Street View of ${selected.address}`} />
+                  <span>
+                    <Eye size={13} /> Street View
+                  </span>
+                </button>
+              )}
               <dl className={styles.detailGrid}>
                 <dt>When</dt>
                 <dd>
+                  {isWeek && selected.scheduledDate ? `${opsFormat.dateLabel(selected.scheduledDate)}, ` : ""}
                   {isRequest ? "Not booked yet" : selected.scheduledTime || "No time set"}
                   {plan && routeOf.get(selected.id)?.time && routeOf.get(selected.id)!.time !== selected.scheduledTime && (
                     <span className={styles.newTime}> → {routeOf.get(selected.id)!.time}</span>
@@ -473,6 +578,14 @@ export default function DispatchPage() {
                   <i className={styles.dot} style={{ background: colorOf(staffAfter(selected)) }} /> {nameOf(staffAfter(selected))}
                   {plan && staffAfter(selected) !== selected.staffId && <span className={styles.newTime}> (new)</span>}
                 </dd>
+                {selected.status === "In Progress" || selected.status === "Done" || selected.status === "Paid" ? (
+                  <>
+                    <dt>{selected.status === "In Progress" ? "Started" : "Finished"}</dt>
+                    <dd>
+                      {new Date(selected.statusChangedAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })} ({opsFormat.timeAgo(selected.statusChangedAt)})
+                    </dd>
+                  </>
+                ) : null}
                 <dt>Service</dt>
                 <dd>{selected.service || "—"}</dd>
                 <dt>Price</dt>
@@ -492,7 +605,7 @@ export default function DispatchPage() {
                     onClick={() => {
                       const sid = routeOf.get(selected.id)?.staffId;
                       const list = sid != null ? orderOf.get(sid) ?? [] : [];
-                      const hasPrev = list.indexOf(selected.id) > 0;
+                      const hasPrev = !isWeek && list.indexOf(selected.id) > 0;
                       setDir({ kind: "job", jobId: selected.id, from: hasPrev ? "prev" : depot ? "yard" : "me" });
                     }}
                   >
@@ -504,6 +617,11 @@ export default function DispatchPage() {
                     <a href={opsFormat.dirUrl(selected.address)} target="_blank" rel="noreferrer">
                       <Navigation size={14} /> Directions
                     </a>
+                  </Button>
+                )}
+                {svAt && !svPhoto.data && !svPhoto.isLoading && (
+                  <Button variant="outline" size="sm" onClick={() => openStreetView(svAt)}>
+                    <Eye size={14} /> Street View
                   </Button>
                 )}
                 {selected.phone && (
@@ -575,17 +693,158 @@ export default function DispatchPage() {
             </div>
           )}
           <div className={styles.tabs} role="tablist" hidden={!!dir}>
-            <button type="button" role="tab" aria-selected={tab === "jobs"} className={tab === "jobs" ? styles.tabOn : ""} onClick={() => setTab("jobs")}>
-              Jobs <b>{jobs.length}</b>
+            <button type="button" role="tab" aria-selected={tab === "jobs" || isWeek} className={tab === "jobs" || isWeek ? styles.tabOn : ""} onClick={() => setTab("jobs")}>
+              {isWeek ? (
+                <>
+                  <CalendarDays size={14} /> Week plan
+                </>
+              ) : (
+                "Jobs"
+              )}{" "}
+              <b>{jobs.length}</b>
             </button>
-            <button type="button" role="tab" aria-selected={tab === "routes"} className={tab === "routes" ? styles.tabOn : ""} onClick={() => setTab("routes")}>
-              <RouteIcon size={14} /> Route optimisation
-            </button>
+            {!isWeek && (
+              <button type="button" role="tab" aria-selected={tab === "routes"} className={tab === "routes" ? styles.tabOn : ""} onClick={() => setTab("routes")}>
+                <RouteIcon size={14} /> Route optimisation
+              </button>
+            )}
           </div>
 
-          {tab === "jobs" && !dir && (
+          {isWeek && !dir && (
             <div className={styles.list}>
               {day.isLoading && <Skeleton className={styles.listSkel} />}
+              {!day.isLoading &&
+                weekDays.map((d) => {
+                  const list = jobsOn(d).sort(byTime);
+                  const st = dayStats(list, prefs.minutesPerJob);
+                  const off = hidden.has(`day:${d}`);
+                  const open = openDay === d;
+                  return (
+                    <section key={d} className={`${styles.dayCard} ${d === today ? styles.dayToday : ""} ${off ? styles.groupOff : ""}`}>
+                      <header>
+                        <button type="button" className={styles.dayHead} onClick={() => setOpenDay(open ? null : d)} aria-expanded={open}>
+                          <span className={styles.dayPin}>{weekdayShort(d)}</span>
+                          <span>
+                            <b>{opsFormat.dateLabel(d)}</b>
+                            <small>
+                              {st.count ? `${st.count} job${st.count === 1 ? "" : "s"} · ${pricing.fmtMoney(st.value)}` : "Nothing booked"}
+                              {st.done ? ` · ${st.done} done` : ""}
+                              {st.live ? ` · ${st.live} on site now` : ""}
+                            </small>
+                          </span>
+                          {st.count > 0 && <ChevronRight size={15} className={`${styles.dayChev} ${open ? styles.dayChevOpen : ""}`} />}
+                        </button>
+                        {st.count > 0 && (
+                          <>
+                            <button type="button" className={styles.linkBtn} onClick={() => toggle(`day:${d}`)} aria-pressed={!off}>
+                              {off ? "Show" : "Hide"}
+                            </button>
+                            <Button size="sm" variant="outline" onClick={() => go(d, false)}>
+                              Plan day
+                            </Button>
+                          </>
+                        )}
+                      </header>
+                      {st.count > 0 && (
+                        <ul className={styles.crewDay}>
+                          {st.crew.map((c) => (
+                            <li key={String(c.staffId)}>
+                              <i style={{ background: colorOf(c.staffId) }} />
+                              <b>{nameOf(c.staffId)}</b>
+                              <span>
+                                {c.count} job{c.count === 1 ? "" : "s"}
+                                {c.first ? ` · from ${c.first}` : ""}
+                                {` · ~${c.hours} h`}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {(st.unassigned > 0 || st.noTime > 0) && (
+                        <p className={styles.dayWarn}>
+                          <TriangleAlert size={13} />
+                          {[st.unassigned ? `${st.unassigned} not assigned` : "", st.noTime ? `${st.noTime} with no time` : ""].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
+                      {open &&
+                        list.map((j) => (
+                          <button key={j.id} type="button" className={`${styles.row} ${selectedId === j.id ? styles.rowOn : ""}`} onClick={() => pickFromList(j.id)}>
+                            <span className={styles.rowNum} style={{ background: colorOf(j.staffId) }}>
+                              {pinState(j) === "done" ? "✓" : weekdayShort(d)}
+                            </span>
+                            <span className={styles.rowMain}>
+                              <b>{j.customer}</b>
+                              <small>
+                                {nameOf(j.staffId)} · {j.address || "No address"}
+                              </small>
+                            </span>
+                            <span className={styles.rowSide}>
+                              <small>{j.scheduledTime || "—"}</small>
+                              {pinState(j) === "live" && <em className={styles.liveTag}>On site</em>}
+                            </span>
+                          </button>
+                        ))}
+                    </section>
+                  );
+                })}
+            </div>
+          )}
+
+          {tab === "jobs" && !dir && !isWeek && (
+            <div className={styles.list}>
+              {day.isLoading && <Skeleton className={styles.listSkel} />}
+              {!day.isLoading && stats.count > 0 && (
+                <div className={styles.prep}>
+                  <div className={styles.prepStats}>
+                    <span>
+                      <b>{stats.count}</b> job{stats.count === 1 ? "" : "s"}
+                    </span>
+                    <span>
+                      <b>{stats.crew.filter((c) => c.staffId != null).length}</b> crew
+                    </span>
+                    <span>
+                      <b>{pricing.fmtMoney(stats.value)}</b> booked
+                    </span>
+                    {(stats.done > 0 || stats.live > 0 || date === today) && (
+                      <span>
+                        <b>
+                          {stats.done}/{stats.count}
+                        </b>{" "}
+                        done{stats.live ? ` · ${stats.live} on site` : ""}
+                      </span>
+                    )}
+                  </div>
+                  <ul className={styles.crewDay}>
+                    {stats.crew
+                      .filter((c) => c.staffId != null)
+                      .map((c) => (
+                        <li key={c.staffId}>
+                          <i style={{ background: colorOf(c.staffId) }} />
+                          <b>{nameOf(c.staffId)}</b>
+                          <span>
+                            {c.count} job{c.count === 1 ? "" : "s"}
+                            {c.first ? ` · starts ${c.first}` : ""}
+                            {c.finish ? ` · done ~${c.finish}` : ""}
+                          </span>
+                        </li>
+                      ))}
+                  </ul>
+                  {(stats.unassigned > 0 || stats.noTime > 0) && (
+                    <p className={styles.dayWarn}>
+                      <TriangleAlert size={13} />
+                      <span>
+                        {[stats.unassigned ? `${stats.unassigned} job${stats.unassigned === 1 ? "" : "s"} not assigned` : "", stats.noTime ? `${stats.noTime} with no time` : ""]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        .{" "}
+                        <button type="button" className={styles.linkBtn} onClick={() => setTab("routes")}>
+                          Sort it in Route optimisation
+                        </button>
+                      </span>
+                    </p>
+                  )}
+                </div>
+              )}
               {groups
                 .filter((g) => g.list.length)
                 .map((g) => (
@@ -609,6 +868,8 @@ export default function DispatchPage() {
                         </span>
                         <span className={styles.rowSide}>
                           <small>{j.scheduledTime || "—"}</small>
+                          {pinState(j) === "live" && <em className={styles.liveTag}>On site</em>}
+                          {pinState(j) === "done" && <em className={styles.doneTag}>Done</em>}
                           {j.lat == null && <em>{j.notFound ? "Not found" : "Locating"}</em>}
                         </span>
                       </button>
@@ -634,11 +895,11 @@ export default function DispatchPage() {
                   ))}
                 </section>
               )}
-              {!day.isLoading && !jobs.length && <p className={styles.empty}>Nothing booked on {opsFormat.longDate(date)}. Pick another day above.</p>}
+              {!day.isLoading && !jobs.length && <p className={styles.empty}>Nothing booked on {opsFormat.longDate(date)}. Pick another day above, or see the week.</p>}
             </div>
           )}
 
-          {tab === "routes" && !dir && (
+          {tab === "routes" && !dir && !isWeek && (
             <div className={styles.routes}>
               <div className={styles.depotRow}>
                 <Home size={15} />

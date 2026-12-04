@@ -24,11 +24,14 @@ export function QuoteBuilder({
   data,
   quote,
   fromJob,
+  forClientId,
   className,
 }: {
   data: Snapshot;
   quote?: Quote;
   fromJob?: Job;
+  /** Start a new quote for this client (e.g. from the client panel). */
+  forClientId?: number;
   className?: string;
 }) {
   const navigate = useNavigate();
@@ -105,6 +108,11 @@ export function QuoteBuilder({
     setPhone(c.phone);
     setEmail(c.email);
   };
+  // A new quote started from a client: fill in who it's for.
+  useEffect(() => {
+    if (!quote && !fromJob && forClientId && data.clients.some((c) => c.id === forClientId)) pickClient(forClientId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [forClientId]);
   const addNewCustomer = () => {
     setClientId(null);
     setCustomer(query.trim());

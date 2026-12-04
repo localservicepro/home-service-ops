@@ -211,3 +211,7 @@
 .addrInput {
   flex: 1;
 }
+.map {
+  height: 240px;
+  margin-bottom: 10px;
+}

@@ -22,6 +22,7 @@ import { ClientSheet } from "../components/ClientSheet";
 import { ConfirmSheet } from "../components/ConfirmSheet";
 import { ClientReviewToggle } from "../components/GbpCard";
 import { AddressInput } from "../components/AddressInput";
+import { PlacesMap } from "../components/PlacesMap";
 import styles from "./clients.$clientId.module.css";
 
 export default function ClientDetailPage() {
@@ -104,6 +105,7 @@ export default function ClientDetailPage() {
         <SectionLabel action={<button className={styles.linkBtn} onClick={() => setAdding((v) => !v)}><Plus size={14} /> Add</button>}>
           Properties
         </SectionLabel>
+        {client.addresses.length > 0 && <PlacesMap addresses={client.addresses} className={styles.map} />}
         <div className={styles.card}>
           {client.addresses.length === 0 && !adding && <div className={styles.muted}>No properties yet.</div>}
           {client.addresses.map((a, i) => (

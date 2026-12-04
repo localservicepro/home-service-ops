@@ -3,9 +3,10 @@ import superjson from "superjson";
 import { apiFetch } from "../../helpers/apiFetch";
 import type { JobStatus } from "../../helpers/schema";
 
-// Office: one day on the Dispatch map. Jobs scheduled that day (not cancelled), plus requests not
-// booked in yet, with their place on the map; the crew; and the yard the routes start from.
-export const schema = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
+// Office: one day (or up to a week from `date`) on the Dispatch map. Jobs scheduled in that range
+// (not cancelled), plus requests not booked in yet, with their place on the map; the crew; and the
+// yard the routes start from.
+export const schema = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), days: z.number().int().min(1).max(7).optional() });
 export type InputType = z.infer<typeof schema>;
 
 export type DispatchJob = {
@@ -26,10 +27,16 @@ export type DispatchJob = {
   lng: number | null;
   /** The address was looked up and doesn't exist on the map. */
   notFound: boolean;
+  /** When the status last changed (e.g. when the crew started or finished). */
+  statusChangedAt: string;
 };
 
 export type OutputType = {
   date: string;
+  /** Days covered, from `date`. */
+  days: number;
+  /** When this was put together, for "updated just now". */
+  generatedAt: string;
   jobs: DispatchJob[];
   /** Requests (New / Quote sent) with no date yet. */
   requests: DispatchJob[];
@@ -41,7 +48,7 @@ export type OutputType = {
 
 export const getDispatchDay = async (params: InputType, init?: RequestInit): Promise<OutputType> => {
   const p = schema.parse(params);
-  const result = await apiFetch(`/dispatch/day?date=${encodeURIComponent(p.date)}`, { method: "GET", ...init });
+  const result = await apiFetch(`/dispatch/day?date=${encodeURIComponent(p.date)}${p.days && p.days > 1 ? `&days=${p.days}` : ""}`, { method: "GET", ...init });
   if (!result.ok) {
     const errorObject = superjson.parse<{ error: string }>(await result.text());
     throw new Error(errorObject.error);

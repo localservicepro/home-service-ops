@@ -9,10 +9,11 @@ export async function handle(request: Request) {
   try {
     const ctx = await requireMember(request);
     const url = new URL(request.url);
-    const { date } = schema.parse({ date: url.searchParams.get("date") ?? "" });
+    const { date, days = 1 } = schema.parse({ date: url.searchParams.get("date") ?? "", days: url.searchParams.get("days") ? Number(url.searchParams.get("days")) : undefined });
+    const end = new Date(Date.parse(`${date}T00:00:00Z`) + (days - 1) * 86_400_000).toISOString().slice(0, 10);
     const biz = ctx.businessId;
 
-    const cols = ["id", "num", "customer", "address", "phone", "service", "status", "scheduledTime", "price", "staffId", "notes"] as const;
+    const cols = ["id", "num", "customer", "address", "phone", "service", "status", "scheduledTime", "price", "staffId", "notes", "statusChangedAt"] as const;
     const [jobs, requests, crew, settings] = await Promise.all([
       db
         .selectFrom("jobs")
@@ -20,7 +21,8 @@ export async function handle(request: Request) {
         .select(sql<string | null>`to_char(scheduled_date, 'YYYY-MM-DD')`.as("dateText"))
         .where("businessId", "=", biz)
         .where("status", "!=", "Cancelled")
-        .where(sql<boolean>`to_char(scheduled_date, 'YYYY-MM-DD') = ${date}`)
+        .where(sql<boolean>`to_char(scheduled_date, 'YYYY-MM-DD') between ${date} and ${end}`)
+        .orderBy("scheduledDate")
         .orderBy("id")
         .execute(),
       db
@@ -39,7 +41,7 @@ export async function handle(request: Request) {
 
     const b = (settings?.business ?? {}) as { address?: string; depotAddress?: string };
     const depotAddress = (b.depotAddress || b.address || "").trim();
-    // Today's jobs and the yard first, then requests; fewer per request with the free geocoder.
+    // The range's jobs and the yard first, then requests; fewer per request with the free geocoder.
     const wanted = [depotAddress, ...jobs.map((j) => j.address), ...requests.map((j) => j.address)];
     const located = await locate(wanted, isSlowGeocoder() ? 5000 : 7000);
 
@@ -62,12 +64,15 @@ export async function handle(request: Request) {
       price: Number(j.price) || 0,
       staffId: j.staffId,
       notes: j.notes,
+      statusChangedAt: new Date(j.statusChangedAt).toISOString(),
       ...place(j.address),
     });
     const depotAt = depotAddress ? place(depotAddress) : null;
 
     const out: OutputType = {
       date,
+      days,
+      generatedAt: new Date().toISOString(),
       jobs: jobs.map(shape),
       requests: requests.map(shape),
       crew,
