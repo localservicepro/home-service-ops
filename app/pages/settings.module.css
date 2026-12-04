@@ -2,98 +2,191 @@
   padding: var(--spacing-4) var(--spacing-5, 20px) var(--spacing-8);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 .skel {
   height: 300px;
   border-radius: 16px;
 }
-.layout,
-.colMain,
-.colSide {
+
+/* ---- the business at a glance ---- */
+.hero {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-width: 0;
-}
-.profile {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 16px;
+  padding: 16px 18px;
+  border-radius: 18px;
   background: var(--hero-gradient);
   color: #fff;
 }
-.profileText {
+.heroTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.heroText {
+  flex: 1;
   min-width: 0;
 }
-.profileName {
-  font-size: 16px;
+.heroName {
+  font-size: 17px;
   font-weight: 800;
+  line-height: 1.25;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
-.profileSub {
-  font-size: 12px;
+.heroSub {
+  font-size: 12.5px;
   opacity: 0.75;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 12px 14px;
+.editBtn.editBtn {
+  flex-shrink: 0;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fff;
 }
-.cardHead {
+.editBtn.editBtn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.facts {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 32px;
-  margin-bottom: 8px;
-}
-.cardHead h2 {
+  flex-wrap: wrap;
+  gap: 6px;
   margin: 0;
-  font-size: 13.5px;
-  font-weight: 800;
-  color: var(--foreground);
+  padding: 0;
+  list-style: none;
 }
-.linkRow {
+.facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+}
+.facts li svg {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+.facts li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.factsEmpty {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  font: 600 12.5px/1.4 var(--font-family-base);
+  color: #fff;
+  opacity: 0.85;
+  text-decoration: underline;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---- manage tiles: the main part of the page ---- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tile {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 9px 0;
-  border-top: 1px solid var(--border);
-  text-decoration: none;
+  gap: 12px;
+  min-height: 72px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
   color: var(--foreground);
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
-.linkRow:hover b {
+.tile:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  box-shadow: 0 6px 18px rgba(8, 23, 43, 0.08);
+  transform: translateY(-1px);
+}
+.tile:hover b {
   color: var(--primary);
 }
-.linkIcon {
+.tileIcon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
+  border-radius: 11px;
   background: var(--status-scheduled-bg);
   color: var(--primary);
 }
-.linkText {
+.tileText {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
-.linkText b {
-  font-size: 13.5px;
+.tileText b {
+  font-size: 14px;
   font-weight: 700;
 }
-.linkText small {
-  font-size: 11.5px;
+.tileText small {
+  font-size: 12px;
+  line-height: 1.35;
   color: var(--muted-foreground);
 }
 .chev {
+  flex-shrink: 0;
   color: var(--faint);
+}
+
+/* ---- preferences ---- */
+.prefs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.prefCol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.signOut {
+  width: 100%;
+  gap: 6px;
+}
+
+/* ---- edit sheet ---- */
+.form h3 {
+  margin: 4px 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--foreground);
+}
+.form h3 + .grid {
+  margin-bottom: 18px;
 }
 .grid {
   display: grid;
@@ -106,7 +199,7 @@
   gap: 4px;
   min-width: 0;
 }
-.full {
+.wide {
   grid-column: 1 / -1;
 }
 .field > span {
@@ -116,81 +209,60 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.teamWrap {
-  display: flex;
-  flex-direction: column;
-}
-.signOut {
-  width: 100%;
-  gap: 6px;
-}
-.integrations {
-  display: flex;
-  flex-direction: column;
-}
-.intGrid {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-/* Integration cards are shared components; tighten them only here. */
-.intGrid.intGrid > * {
-  border-radius: 14px;
-  padding: 12px 14px;
-  gap: 10px;
-}
 .field input {
   height: 38px;
 }
-.intGrid2 {
-  display: flex;
-  flex-direction: column;
+.sheetFoot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+/* Phones: two tiles a row, icon above the words. */
+@media (max-width: 639px) {
+  .tile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 0;
+    padding: 12px;
+  }
+  .tile .chev {
+    display: none;
+  }
+  .tileText small {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .editBtn.editBtn {
+    padding: 0 10px;
+  }
+  .wideOnly {
+    display: none;
+  }
 }
 
 @media (min-width: 768px) {
   .pad.pad {
     padding: 0 0 var(--spacing-8);
   }
-  .intGrid,
-  .intGrid2 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
 }
 
-@media (min-width: 1100px) {
-  .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: 14px;
-    align-items: start;
+@media (min-width: 1000px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  .prefs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .grid > .field {
-    grid-column: auto;
-  }
-  .grid > .s2 {
-    grid-column: span 2;
-  }
-  .grid > .s3 {
-    grid-column: span 3;
-  }
-  .grid > .s4 {
-    grid-column: span 4;
-  }
-  .grid > .s6 {
-    grid-column: span 6;
+  .account {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
   .signOut {
     width: auto;
-    align-self: flex-start;
-  }
-  .intGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-
