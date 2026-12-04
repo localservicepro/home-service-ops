@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet";
-import { Phone, Mail, MapPin, Navigation, Plus, Trash2, Pencil, FileText, MessageSquare } from "lucide-react";
+import { Phone, Mail, MapPin, Navigation, Plus, Trash2, Pencil, FileText, MessageSquare, Eye } from "lucide-react";
 import { inboxLink } from "../helpers/useInbox";
 import { useOpsData } from "../helpers/useOpsData";
 import { useOpsMutation } from "../helpers/useOpsMutation";
@@ -23,6 +23,8 @@ import { ConfirmSheet } from "../components/ConfirmSheet";
 import { ClientReviewToggle } from "../components/GbpCard";
 import { AddressInput } from "../components/AddressInput";
 import { PlacesMap } from "../components/PlacesMap";
+import { StreetViewPhoto, useOpenStreetView } from "../components/StreetViewPhoto";
+import { usePlaces } from "../helpers/usePlaces";
 import styles from "./clients.$clientId.module.css";
 
 export default function ClientDetailPage() {
@@ -35,6 +37,14 @@ export default function ClientDetailPage() {
   const [adding, setAdding] = useState(false);
 
   const client = data?.clients.find((c) => c.id === Number(clientId));
+  const places = usePlaces(client?.addresses ?? []);
+  const [sel, setSel] = useState(0);
+  const [sv, setSv] = useState<{ lat: number; lng: number; key: number } | null>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const openSv = useOpenStreetView((x) => {
+    setSv(x);
+    mapRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
   const jobs = useMemo(
     () =>
       (data?.jobs ?? [])
@@ -105,13 +115,34 @@ export default function ClientDetailPage() {
         <SectionLabel action={<button className={styles.linkBtn} onClick={() => setAdding((v) => !v)}><Plus size={14} /> Add</button>}>
           Properties
         </SectionLabel>
-        {client.addresses.length > 0 && <PlacesMap addresses={client.addresses} className={styles.map} />}
+        {client.addresses.length > 0 && (
+          <div ref={mapRef} className={styles.mapRow}>
+            <PlacesMap addresses={client.addresses} streetView={sv} onStreetViewClose={() => setSv(null)} className={styles.map} />
+            {(() => {
+              const a = client.addresses[Math.min(sel, client.addresses.length - 1)];
+              const at = places.at(a);
+              return <StreetViewPhoto at={at} label={client.addresses.length > 1 ? a : undefined} onOpen={() => openSv(at, a)} className={styles.svPhoto} />;
+            })()}
+          </div>
+        )}
         <div className={styles.card}>
           {client.addresses.length === 0 && !adding && <div className={styles.muted}>No properties yet.</div>}
           {client.addresses.map((a, i) => (
             <div key={`${a}-${i}`} className={styles.addrRow}>
               <MapPin size={16} className={styles.addrIcon} />
               <span className={styles.addrText}>{a}</span>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                aria-label="Street View"
+                title="Street View"
+                onClick={() => {
+                  setSel(i);
+                  openSv(places.at(a), a);
+                }}
+              >
+                <Eye size={15} />
+              </button>
               <a href={opsFormat.dirUrl(a)} target="_blank" rel="noreferrer" className={styles.iconBtn} aria-label="Directions"><Navigation size={15} /></a>
               <button className={styles.iconBtn} aria-label="Remove property" disabled={save.isPending} onClick={() => setAddresses(client.addresses.filter((_, k) => k !== i))}>
                 <Trash2 size={15} />

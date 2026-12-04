@@ -211,7 +211,30 @@
 .addrInput {
   flex: 1;
 }
-.map {
-  height: 240px;
+/* The map and the Street View photo side by side (stacked on phones). */
+.mapRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 10px;
   margin-bottom: 10px;
+}
+.mapRow:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+.map.map {
+  height: 260px;
+}
+.svPhoto.svPhoto {
+  height: 260px;
+  max-height: none;
+  aspect-ratio: auto;
+}
+@media (max-width: 760px) {
+  .mapRow {
+    grid-template-columns: 1fr;
+  }
+  .svPhoto.svPhoto {
+    height: auto;
+    aspect-ratio: 2 / 1;
+  }
 }
