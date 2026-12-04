@@ -1,11 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { googleMapsAvailable, onGoogleMapsRefused } from "../helpers/googleMaps";
+import { GoogleDispatchMap } from "./GoogleDispatchMap";
 import styles from "./DispatchMap.module.css";
 
-// The Dispatch tab's map (Leaflet), also used for crew directions. Pins are coloured by crew member
-// and numbered in route order; routes follow the roads when a road route is known. Map tiles come from OpenStreetMap unless VITE_MAP_TILE_URL is set
-// (with VITE_MAP_ATTRIBUTION), e.g. for a paid tile provider on a busy account.
+// The Dispatch tab's map, also used for crew directions. Pins are coloured by crew member and
+// numbered in route order; routes follow the roads when a road route is known.
+//
+// Google Maps (with satellite, traffic and Street View) when VITE_GOOGLE_MAPS_BROWSER_KEY is set;
+// otherwise, or if Google refuses the key, Leaflet with OpenStreetMap tiles (or VITE_MAP_TILE_URL
+// with VITE_MAP_ATTRIBUTION, e.g. for a paid tile provider on a busy account).
 
 export type MapPin = {
   id: number;
@@ -18,6 +23,8 @@ export type MapPin = {
   hollow?: boolean;
   /** Dimmed (filtered out but kept for context). */
   faded?: boolean;
+  /** done = finished (a tick); live = the crew are there now (pulses). */
+  state?: "done" | "live";
   title: string;
 };
 export type MapLine = {
@@ -37,39 +44,34 @@ const TILE_URL = (import.meta.env.VITE_MAP_TILE_URL as string | undefined) || "h
 const ATTRIBUTION =
   (import.meta.env.VITE_MAP_ATTRIBUTION as string | undefined) || '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
 // Brisbane, until there's something to show.
-const FALLBACK: [number, number] = [-27.47, 153.02];
+export const FALLBACK: [number, number] = [-27.47, 153.02];
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/** A pin's HTML (shared by both maps). Anchor: bottom centre, [15, 36]. */
+export function pinHtml(p: MapPin, selected: boolean) {
+  const cls = [
+    styles.pin,
+    p.hollow ? styles.hollow : "",
+    p.faded ? styles.faded : "",
+    p.state === "done" ? styles.done : "",
+    p.state === "live" ? styles.live : "",
+    selected ? styles.selected : "",
+    p.label.length > 1 ? styles.wideLabel : "",
+  ].join(" ");
+  const label = p.state === "done" ? "✓" : p.label;
+  return `<span class="${cls}" style="--pin:${esc(p.color)}"><b>${esc(label)}</b></span>`;
+}
+export const DEPOT_HTML = `<span class="${styles.depot}" title="Yard"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>`;
+export const ME_HTML = `<span class="${styles.me}"></span>`;
 
 function pinIcon(p: MapPin, selected: boolean) {
-  const cls = [styles.pin, p.hollow ? styles.hollow : "", p.faded ? styles.faded : "", selected ? styles.selected : ""].join(" ");
-  return L.divIcon({
-    className: styles.pinWrap,
-    html: `<span class="${cls}" style="--pin:${esc(p.color)}"><b>${esc(p.label)}</b></span>`,
-    iconSize: [30, 38],
-    iconAnchor: [15, 36],
-  });
+  return L.divIcon({ className: styles.pinWrap, html: pinHtml(p, selected), iconSize: [30, 38], iconAnchor: [15, 36] });
 }
 
-const depotIcon = L.divIcon({
-  className: styles.pinWrap,
-  html: `<span class="${styles.depot}" title="Yard"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>`,
-  iconSize: [32, 32],
-  iconAnchor: [16, 16],
-});
+const depotIcon = L.divIcon({ className: styles.pinWrap, html: DEPOT_HTML, iconSize: [32, 32], iconAnchor: [16, 16] });
 
-export function DispatchMap({
-  pins,
-  lines,
-  depot,
-  selectedId,
-  onSelect,
-  fitKey,
-  fitPoints,
-  focus,
-  me,
-  className,
-}: {
+export type DispatchMapProps = {
   pins: MapPin[];
   lines: MapLine[];
   depot: { lat: number; lng: number } | null;
@@ -83,8 +85,41 @@ export function DispatchMap({
   focus?: { lat: number; lng: number; key: string | number } | null;
   /** The viewer's own position: a blue dot. */
   me?: { lat: number; lng: number; accuracy?: number } | null;
+  /** Live traffic on the roads (Google only). */
+  traffic?: boolean;
+  /** Open Street View at this spot, facing it (Google only); change `key` to open it again. */
+  streetView?: { lat: number; lng: number; key: string | number } | null;
+  /** Street View was closed on the map. */
+  onStreetViewClose?: () => void;
   className?: string;
-}) {
+};
+
+/** Which map is showing: "google" has traffic and in-map Street View. */
+export function useMapEngine(): "google" | "osm" {
+  const [ok, setOk] = useState(googleMapsAvailable);
+  useEffect(() => onGoogleMapsRefused(() => setOk(false)), []);
+  return ok ? "google" : "osm";
+}
+
+export function DispatchMap(props: DispatchMapProps) {
+  const engine = useMapEngine();
+  const [failed, setFailed] = useState(false);
+  if (engine === "google" && !failed) return <GoogleDispatchMap {...props} onUnavailable={() => setFailed(true)} />;
+  return <LeafletMap {...props} />;
+}
+
+function LeafletMap({
+  pins,
+  lines,
+  depot,
+  selectedId,
+  onSelect,
+  fitKey,
+  fitPoints,
+  focus,
+  me,
+  className,
+}: DispatchMapProps) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const pinLayer = useRef<L.LayerGroup | null>(null);

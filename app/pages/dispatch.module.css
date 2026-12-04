@@ -15,8 +15,58 @@
 }
 .dateNav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+/* Today / Tomorrow / Week */
+.range {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--surface, #eef2f6);
+  border: 1px solid var(--border);
+}
+.range button {
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font: 700 12.5px var(--font-family-base);
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.range .rangeOn {
+  background: var(--card);
+  color: var(--navy-900);
+  box-shadow: 0 1px 3px rgba(8, 23, 43, 0.14);
+}
+/* Live: a green dot, and when it last updated. */
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, #16a34a 12%, transparent);
+  color: #15803d;
+  font: 700 11.5px var(--font-family-base);
+  cursor: pointer;
+}
+.live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  animation: liveDot 2s ease-in-out infinite;
+}
+@keyframes liveDot {
+  50% {
+    opacity: 0.35;
+  }
 }
 .dateInput {
   height: 34px;
@@ -669,8 +719,13 @@
     border: 1px solid var(--border);
   }
   .dayLabel {
+    margin: 0 0 0 4px;
+  }
+  .range {
     width: 100%;
-    margin: 4px 0 0;
+  }
+  .range button {
+    flex: 1;
   }
   .dateNav {
     flex-wrap: wrap;
@@ -741,4 +796,182 @@
   border-color: var(--primary);
   background: var(--secondary);
   color: var(--primary);
+}
+
+/* ---- Street View photo in the job card ---- */
+.svPhoto {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 2px 0 10px;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 2 / 1;
+  max-height: 160px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.svPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.svPhoto span {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(8, 23, 43, 0.72);
+  color: #fff;
+  font: 700 11.5px var(--font-family-base);
+}
+
+/* ---- getting ready: the day at a glance ---- */
+.prep {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.prepStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.prepStats b {
+  font-size: 15px;
+  color: var(--navy-900);
+}
+.crewDay {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crewDay li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 12.5px;
+}
+.crewDay i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.crewDay b {
+  color: var(--navy-900);
+  white-space: nowrap;
+}
+.crewDay span {
+  color: var(--muted-foreground);
+  min-width: 0;
+}
+.crewDay li {
+  align-items: baseline;
+}
+.crewDay li i {
+  align-self: center;
+}
+.dayWarn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b45309;
+}
+.dayWarn svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.liveTag.liveTag {
+  color: #15803d;
+}
+.doneTag.doneTag {
+  color: var(--muted-foreground);
+}
+
+/* ---- the week ---- */
+.dayCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.dayToday {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+.dayCard header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dayHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.dayHead > span:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dayHead b {
+  font-size: 14px;
+  color: var(--navy-900);
+}
+.dayHead small {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.dayPin {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--navy-900);
+  color: #fff;
+  font: 800 12px var(--font-family-base);
+}
+.dayChev {
+  flex-shrink: 0;
+  color: var(--faint, #94a3b8);
+  transition: transform 0.15s ease;
+}
+.dayChevOpen {
+  transform: rotate(90deg);
 }

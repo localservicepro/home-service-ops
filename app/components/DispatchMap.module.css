@@ -69,3 +69,51 @@
   border: 2.5px solid #fff;
   box-shadow: 0 3px 10px rgba(8, 23, 43, 0.4);
 }
+
+/* Two-letter labels (weekdays in the week view). */
+.wideLabel b {
+  font-size: 10.5px;
+  letter-spacing: -0.02em;
+}
+/* Finished: a tick, quieter. */
+.done {
+  filter: saturate(0.55);
+  opacity: 0.8;
+}
+/* The crew are on the job now: a pulsing ring. */
+.live {
+  animation: pinPulse 1.6s ease-out infinite;
+}
+@keyframes pinPulse {
+  0% {
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--pin) 55%, transparent),
+      0 3px 10px rgba(8, 23, 43, 0.35);
+  }
+  100% {
+    box-shadow:
+      0 0 0 14px color-mix(in srgb, var(--pin) 0%, transparent),
+      0 3px 10px rgba(8, 23, 43, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live {
+    animation: none;
+    outline: 3px solid color-mix(in srgb, var(--pin) 45%, transparent);
+  }
+}
+/* The viewer's position. */
+.me {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1a73e8;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 6px rgba(8, 23, 43, 0.4);
+}
+/* Google map: the holder for each HTML pin. */
+.gPin {
+  position: absolute;
+  line-height: 0;
+}

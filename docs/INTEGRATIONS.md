@@ -581,6 +581,22 @@ Most of this works without any setup.
 | Placing addresses | OpenStreetMap Nominatim (one a second, cached) | `GOOGLE_MAPS_API_KEY` with the Geocoding API (section 7.5) |
 | Road routes, turn-by-turn, travel times | The public OSRM server (light use, cached) | Your own OSRM server: Supabase secret **`OSRM_URL`**, for example `https://osrm.yourdomain.com` |
 | Live-traffic directions | Not included | `GOOGLE_MAPS_API_KEY` with the Routes API (section 7.5) |
+| Google Maps on Dispatch (satellite, live traffic, Street View on the map) | OpenStreetMap map | A Google browser key in the Vercel variable `VITE_GOOGLE_MAPS_BROWSER_KEY`, then redeploy Vercel. See 8.1. |
+| Street View photo in the job card | A Street View button that opens Google Maps | `GOOGLE_MAPS_API_KEY` with the Street View Static API enabled. The photo is fetched server-side. |
+
+### 8.1 Google Maps browser key
+
+The map in the browser needs its own key. Never use `GOOGLE_MAPS_API_KEY` for this: that one stays on the server.
+
+1. Open <https://console.cloud.google.com/apis/library/maps-backend.googleapis.com> and click **Enable** (Maps JavaScript API).
+2. Open <https://console.cloud.google.com/google/maps-apis/credentials>, then **Create credentials → API key**. Name it `HSO browser map`.
+3. Under **Application restrictions** pick **Websites** and add `https://home.localservicepro.com.au/*`.
+4. Under **API restrictions** pick **Restrict key** and tick only **Maps JavaScript API**. Save.
+5. In Vercel, open the project, then **Settings → Environment Variables**. Add `VITE_GOOGLE_MAPS_BROWSER_KEY` with that key for Production, then **Redeploy**.
+
+This key is sent to every browser that opens the map, like the Supabase anon key. The website and API restrictions are what keep it safe. If Google refuses it, the map switches back to OpenStreetMap by itself.
+
+For the Street View photo in the job card, open <https://console.cloud.google.com/apis/library/street-view-image-backend.googleapis.com> and enable the **Street View Static API** in the project that holds the server key (`GOOGLE_MAPS_API_KEY`).
 
 If the app gets busy, move to a paid tile provider and your own OSRM server. The free public servers are meant for light use.
 
@@ -712,7 +728,7 @@ Add them at <https://supabase.com/dashboard/project/gcuzmuztikisxsmkgtbi/functio
 | --- | --- |
 | Supabase → Authentication → Providers → Google | Sign-in client ID and secret (7.3) |
 | GitHub → repository secrets | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` (13), `GOOGLE_SERVICES_JSON` (10) |
-| Vercel → environment variables | Optional `VITE_MAP_TILE_URL`, `VITE_MAP_ATTRIBUTION` (8) |
+| Vercel → environment variables | Optional `VITE_GOOGLE_MAPS_BROWSER_KEY` (8.1), `VITE_MAP_TILE_URL`, `VITE_MAP_ATTRIBUTION` (8) |
 
 ### Every address to register
 
