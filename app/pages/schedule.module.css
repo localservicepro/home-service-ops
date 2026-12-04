@@ -44,6 +44,17 @@
 .warn b {
   color: var(--status-progress) !important;
 }
+.ready {
+  font: inherit;
+  cursor: pointer;
+  border-color: color-mix(in srgb, var(--status-done) 35%, var(--border)) !important;
+  background: var(--status-done-bg) !important;
+  color: var(--status-done) !important;
+}
+.ready svg,
+.ready b {
+  color: var(--status-done) !important;
+}
 .crew {
   display: flex;
   gap: 6px;

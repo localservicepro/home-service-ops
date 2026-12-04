@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { CalendarDays, CircleDollarSign, UserRoundX, Briefcase, Map as MapIcon, Plus } from "lucide-react";
+import { CalendarDays, CircleDollarSign, UserRoundX, Briefcase, Map as MapIcon, Plus, ClipboardCheck } from "lucide-react";
 import type { Job } from "../endpoints/ops/snapshot_GET.schema";
 import { useOpsData } from "../helpers/useOpsData";
 import { useRole } from "../helpers/useRole";
@@ -12,6 +12,10 @@ import { PageHeader } from "../components/PageHeader";
 import { MonthCalendar } from "../components/MonthCalendar";
 import { ScheduleMonth, JOB_DRAG, canMove } from "../components/ScheduleMonth";
 import { JobFormSheet } from "../components/JobFormSheet";
+import { BookingSheet } from "../components/BookingSheet";
+import { ReadyToBookSheet, type ReadyPick } from "../components/ReadyToBookSheet";
+import { readyToBook } from "../helpers/readyToBook";
+import type { Quote } from "../endpoints/ops/snapshot_GET.schema";
 import { postJobsSave } from "../endpoints/jobs/save_POST.schema";
 import { useOpsMutation } from "../helpers/useOpsMutation";
 import { JobDrawer } from "../components/JobDrawer";
@@ -33,7 +37,10 @@ export default function SchedulePage() {
   const [crewFilter, setCrewFilter] = useState<number | "none" | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
   // Booking form: a new job on a day, or editing the open one.
-  const [form, setForm] = useState<{ date: string; job?: Job } | null>(null);
+  const [form, setForm] = useState<{ date: string; job?: Job; book?: boolean } | null>(null);
+  // Booking starts by picking who's waiting (accepted quotes, requests…), or a new job.
+  const [ready, setReady] = useState<string | null>(null);
+  const [quoteBook, setQuoteBook] = useState<{ quote: Quote; date: string } | null>(null);
 
   const mine = role === "crew" && crewId != null;
   const staff = data?.staff ?? [];
@@ -69,7 +76,17 @@ export default function SchedulePage() {
   const openJob = openId ? (data?.jobs.find((j) => j.id === openId) ?? null) : null;
   const goToday = () => { setSelected(today); setMonth(today); };
   const canBook = !mine && role !== "crew";
-  const newBooking = (date: string) => setForm({ date });
+  const waiting = useMemo(() => (data ? readyToBook(data.jobs, data.quotes) : []), [data]);
+  // With no one waiting, go straight to a new job.
+  const newBooking = (date: string) => (waiting.length ? setReady(date) : setForm({ date }));
+  const pick = (p: ReadyPick) => {
+    const date = ready ?? selected;
+    setReady(null);
+    if (p.kind === "new") setForm({ date });
+    else if (p.kind === "job") setForm({ date, job: p.job, book: true });
+    else setQuoteBook({ quote: p.quote, date });
+  };
+  const crewPick = typeof crewFilter === "number" ? crewFilter : null;
 
   // Drag a job to another day: keeps its time and crew, with an Undo.
   const move = useOpsMutation(postJobsSave);
@@ -129,6 +146,11 @@ export default function SchedulePage() {
               <span><Briefcase size={15} /> <b>{monthJobs.length}</b> jobs this month</span>
               <span><CircleDollarSign size={15} /> <b>{pricing.moneyShort(monthValue)}</b> booked</span>
               <span><CalendarDays size={15} /> <b>{busyDays}</b> working days</span>
+              {canBook && waiting.length > 0 && (
+                <button type="button" className={styles.ready} onClick={() => setReady(selected)}>
+                  <ClipboardCheck size={15} /> <b>{waiting.length}</b> ready to book
+                </button>
+              )}
               {unassigned > 0 && (
                 <button type="button" className={styles.warn} onClick={() => setCrewFilter("none")}>
                   <UserRoundX size={15} /> <b>{unassigned}</b> unassigned
@@ -277,10 +299,30 @@ export default function SchedulePage() {
           onOpenChange={(o) => !o && setForm(null)}
           job={form?.job}
           data={data}
+          book={form?.book}
           initialDate={form?.date}
-          initialStaffId={typeof crewFilter === "number" ? crewFilter : null}
+          initialStaffId={crewPick}
           onCreated={(id) => {
             if (form?.date) setSelected(form.date);
+            setOpenId(id);
+          }}
+        />
+      )}
+
+      {data && canBook && (
+        <ReadyToBookSheet open={!!ready} onOpenChange={(o) => !o && setReady(null)} date={ready ?? selected} jobs={data.jobs} quotes={data.quotes} onPick={pick} />
+      )}
+      {data && quoteBook && (
+        <BookingSheet
+          open={!!quoteBook}
+          onOpenChange={(o) => !o && setQuoteBook(null)}
+          quote={quoteBook.quote}
+          data={data}
+          initialDate={quoteBook.date}
+          initialStaffId={crewPick}
+          onBooked={(id) => {
+            setSelected(quoteBook.date);
+            setMonth(quoteBook.date);
             setOpenId(id);
           }}
         />

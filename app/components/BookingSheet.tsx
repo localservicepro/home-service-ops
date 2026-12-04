@@ -19,12 +19,20 @@ export function BookingSheet({
   quote,
   data,
   className,
+  initialDate,
+  initialStaffId,
+  onBooked,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   quote: Quote;
   data: Snapshot;
   className?: string;
+  /** Start on this day (and crew member), e.g. booking from the Schedule. */
+  initialDate?: string | null;
+  initialStaffId?: number | null;
+  /** Called with the job's id instead of opening the job page. */
+  onBooked?: (jobId: number) => void;
 }) {
   const navigate = useNavigate();
   const [date, setDate] = useState<string | null>(null);
@@ -35,10 +43,10 @@ export function BookingSheet({
 
   useEffect(() => {
     if (!open) return;
-    setDate(null);
+    setDate(initialDate ?? null);
     setTime(null);
-    setStaffId(null);
-    setMonth(opsFormat.todayISO());
+    setStaffId(initialStaffId ?? null);
+    setMonth(initialDate ?? opsFormat.todayISO());
     const svc = data.services.find((s) => quote.lines.some((l) => l.refId === s.id));
     setFreq(svc && opsFormat.FREQS.includes(svc.freq) ? svc.freq : "One-time");
   }, [open, quote, data.services]);
@@ -60,7 +68,7 @@ export function BookingSheet({
       open={open}
       onOpenChange={onOpenChange}
       title="Book as job"
-      description={`${quote.customer} · ${quote.service}`}
+      description={`${quote.customer} · ${quote.service}${quote.status === "Awaiting" ? " · Not accepted yet: booking it marks the quote accepted and booked." : ""}`}
       className={className}
       footer={
         <Button
@@ -69,7 +77,7 @@ export function BookingSheet({
           onClick={() =>
             book.mutate(
               { quoteId: quote.id, scheduledDate: date!, scheduledTime: time!, staffId: staffId!, freq },
-              { onSuccess: (o) => { onOpenChange(false); navigate(`/jobs/${o.jobId}`); } },
+              { onSuccess: (o) => { onOpenChange(false); if (onBooked) onBooked(o.jobId); else navigate(`/jobs/${o.jobId}`); } },
             )
           }
         >
