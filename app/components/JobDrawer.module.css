@@ -191,6 +191,10 @@
 .footer > * {
   flex: 1;
 }
+.footer > .iconOnly {
+  flex: 0 0 44px;
+  padding: 0;
+}
 /* Radix close button sits on the dark header. */
 .drawer > button {
   color: #fff;

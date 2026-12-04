@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CalendarDays, Clock, MapPin, Phone, MessageSquare, Mail, Navigation, ArrowRight, Repeat, UserRound } from "lucide-react";
+import { CalendarDays, Clock, MapPin, Phone, MessageSquare, Mail, Navigation, ArrowRight, Repeat, UserRound, Pencil } from "lucide-react";
 import type { Job, StaffMember, Client } from "../endpoints/ops/snapshot_GET.schema";
 import { opsFormat } from "../helpers/opsFormat";
 import { pricing } from "../helpers/pricing";
@@ -17,11 +17,14 @@ export function JobDrawer({
   staff,
   client,
   onOpenChange,
+  onEdit,
 }: {
   job: Job | null;
   staff?: StaffMember;
   client?: Client;
   onOpenChange: (open: boolean) => void;
+  /** Office: change the booking (date, time, crew, details) without leaving the page. */
+  onEdit?: () => void;
 }) {
   const tel = job?.phone.replace(/\s/g, "");
   const email = client?.email;
@@ -126,8 +129,15 @@ export function JobDrawer({
 
             <footer className={styles.footer}>
               {job.address && (
-                <Button variant="outline" asChild>
-                  <a href={opsFormat.dirUrl(job.address)} target="_blank" rel="noreferrer"><Navigation size={15} /> Directions</a>
+                <Button variant="outline" asChild className={onEdit ? styles.iconOnly : undefined}>
+                  <a href={opsFormat.dirUrl(job.address)} target="_blank" rel="noreferrer" aria-label="Directions" title="Directions">
+                    <Navigation size={15} /> {!onEdit && "Directions"}
+                  </a>
+                </Button>
+              )}
+              {onEdit && job.status !== "Paid" && (
+                <Button variant="outline" onClick={onEdit}>
+                  <Pencil size={15} /> Edit booking
                 </Button>
               )}
               <Button asChild>

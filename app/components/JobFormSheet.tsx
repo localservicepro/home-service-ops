@@ -34,10 +34,10 @@ type Draft = {
   customFields: FieldRow[];
 };
 
-function blank(): Draft {
+function blank(date?: string | null, staffId?: number | null): Draft {
   return {
     clientId: null, customer: "", phone: "", email: "", address: "", service: "", serviceRefId: null,
-    date: opsFormat.todayISO(), time: "9:00 AM", freq: "One-time", staffId: null, price: "", notes: "", customFields: [],
+    date: date ?? opsFormat.todayISO(), time: "9:00 AM", freq: "One-time", staffId: staffId ?? null, price: "", notes: "", customFields: [],
   };
 }
 
@@ -47,12 +47,24 @@ export function JobFormSheet({
   job,
   data,
   className,
+  initialDate,
+  initialStaffId,
+  onCreated,
+  book,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   job?: Job;
   data: Snapshot;
   className?: string;
+  /** A new booking starts on this day (default today). */
+  initialDate?: string | null;
+  /** …and with this crew member. */
+  initialStaffId?: number | null;
+  /** Called with the new job's id instead of opening the job page. */
+  onCreated?: (id: number) => void;
+  /** Booking an existing request: saving marks it booked (Job Scheduled), whatever its status. */
+  book?: boolean;
 }) {
   const navigate = useNavigate();
   const [d, setD] = useState<Draft>(blank);
@@ -67,15 +79,16 @@ export function JobFormSheet({
         clientId: job.clientId, customer: job.customer, phone: job.phone,
         email: (job.clientId ? data.clients.find((c) => c.id === job.clientId)?.email : "") || "",
         address: job.address,
-        service: job.service, serviceRefId: null, date: job.scheduledDate, time: job.scheduledTime || "9:00 AM",
-        freq: job.freq, staffId: job.staffId, price: job.price ? String(job.price) : "", notes: job.notes,
+        service: job.service, serviceRefId: null, date: job.scheduledDate ?? (book ? initialDate ?? opsFormat.todayISO() : null), time: job.scheduledTime || "9:00 AM",
+        freq: job.freq, staffId: job.staffId ?? (book ? initialStaffId ?? null : null), price: job.price ? String(job.price) : "", notes: job.notes,
         customFields: job.customFields.map((f) => ({ ...f })),
       });
-      setCalMonth(job.scheduledDate ?? opsFormat.todayISO());
+      setCalMonth(job.scheduledDate ?? (book ? initialDate : null) ?? opsFormat.todayISO());
     } else {
-      setD(blank());
-      setCalMonth(opsFormat.todayISO());
+      setD(blank(initialDate, initialStaffId));
+      setCalMonth(initialDate ?? opsFormat.todayISO());
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, job]);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((p) => ({ ...p, [k]: v }));
@@ -89,7 +102,9 @@ export function JobFormSheet({
   const client = d.clientId ? data.clients.find((c) => c.id === d.clientId) : undefined;
   const activeServices = data.services.filter((s) => s.active);
 
-  const save = useOpsMutation(postJobsSave, (_o, input) => (input.id ? "Job updated" : "Job created"));
+  const save = useOpsMutation(postJobsSave, (_o, input) =>
+    input.id ? (book && input.scheduledDate ? `Job booked for ${opsFormat.dateLabel(input.scheduledDate)}` : "Job updated") : "Job created",
+  );
 
   const submit = () => {
     const price = pricing.toNum(d.price);
@@ -120,29 +135,29 @@ export function JobFormSheet({
     if (job) {
       save.mutate(
         { id: job.id, ...base, ...(lines ? { lines, price } : {}),
-          ...(job.status === "New" && d.date && d.staffId ? { status: "Job Scheduled" as const } : {}) },
+          ...((book && d.date) || (job.status === "New" && d.date && d.staffId) ? { status: "Job Scheduled" as const } : {}) },
         { onSuccess: () => onOpenChange(false) },
       );
     } else {
       save.mutate(
         { ...base, lines: lines ?? [], price, status: d.date ? "Job Scheduled" : "New" },
-        { onSuccess: (out) => { onOpenChange(false); navigate(`/jobs/${out.id}`); } },
+        { onSuccess: (out) => { onOpenChange(false); if (onCreated) onCreated(out.id); else navigate(`/jobs/${out.id}`); } },
       );
     }
   };
 
   const emailInvalid = !!d.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim());
-  const canSave = d.customer.trim().length > 0 && !emailInvalid && !save.isPending;
+  const canSave = d.customer.trim().length > 0 && !emailInvalid && !save.isPending && (!book || !!d.date);
 
   return (
     <BottomSheet
       open={open}
       onOpenChange={onOpenChange}
-      title={job ? `Edit ${job.num}` : "New job"}
+      title={job ? (book ? `Book ${job.customer || job.num}` : `Edit ${job.num}`) : "New job"}
       className={className}
       footer={
         <Button size="lg" onClick={submit} disabled={!canSave}>
-          {save.isPending ? "Saving…" : job ? "Save changes" : d.date ? "Create job" : "Log as request"}
+          {save.isPending ? "Saving…" : job ? (book ? (d.date ? `Book for ${opsFormat.dateLabel(d.date)}` : "Pick a date to book") : "Save changes") : d.date ? "Create job" : "Log as request"}
         </Button>
       }
     >

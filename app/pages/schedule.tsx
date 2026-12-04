@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet";
 import { Link } from "react-router-dom";
-import { CalendarDays, CircleDollarSign, UserRoundX, Briefcase, Map as MapIcon } from "lucide-react";
+import { toast } from "sonner";
+import { CalendarDays, CircleDollarSign, UserRoundX, Briefcase, Map as MapIcon, Plus, ClipboardCheck } from "lucide-react";
 import type { Job } from "../endpoints/ops/snapshot_GET.schema";
 import { useOpsData } from "../helpers/useOpsData";
 import { useRole } from "../helpers/useRole";
@@ -9,7 +10,14 @@ import { opsFormat } from "../helpers/opsFormat";
 import { pricing } from "../helpers/pricing";
 import { PageHeader } from "../components/PageHeader";
 import { MonthCalendar } from "../components/MonthCalendar";
-import { ScheduleMonth } from "../components/ScheduleMonth";
+import { ScheduleMonth, JOB_DRAG, canMove } from "../components/ScheduleMonth";
+import { JobFormSheet } from "../components/JobFormSheet";
+import { BookingSheet } from "../components/BookingSheet";
+import { ReadyToBookSheet, type ReadyPick } from "../components/ReadyToBookSheet";
+import { readyToBook } from "../helpers/readyToBook";
+import type { Quote } from "../endpoints/ops/snapshot_GET.schema";
+import { postJobsSave } from "../endpoints/jobs/save_POST.schema";
+import { useOpsMutation } from "../helpers/useOpsMutation";
 import { JobDrawer } from "../components/JobDrawer";
 import { StatusBadge } from "../components/StatusBadge";
 import { Initials } from "../components/Initials";
@@ -28,6 +36,11 @@ export default function SchedulePage() {
   const [month, setMonth] = useState(today);
   const [crewFilter, setCrewFilter] = useState<number | "none" | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
+  // Booking form: a new job on a day, or editing the open one.
+  const [form, setForm] = useState<{ date: string; job?: Job; book?: boolean } | null>(null);
+  // Booking starts by picking who's waiting (accepted quotes, requests…), or a new job.
+  const [ready, setReady] = useState<string | null>(null);
+  const [quoteBook, setQuoteBook] = useState<{ quote: Quote; date: string } | null>(null);
 
   const mine = role === "crew" && crewId != null;
   const staff = data?.staff ?? [];
@@ -62,6 +75,38 @@ export default function SchedulePage() {
   const dayValue = day.reduce((a, j) => a + j.price, 0);
   const openJob = openId ? (data?.jobs.find((j) => j.id === openId) ?? null) : null;
   const goToday = () => { setSelected(today); setMonth(today); };
+  const canBook = !mine && role !== "crew";
+  const waiting = useMemo(() => (data ? readyToBook(data.jobs, data.quotes) : []), [data]);
+  // With no one waiting, go straight to a new job.
+  const newBooking = (date: string) => (waiting.length ? setReady(date) : setForm({ date }));
+  const pick = (p: ReadyPick) => {
+    const date = ready ?? selected;
+    setReady(null);
+    if (p.kind === "new") setForm({ date });
+    else if (p.kind === "job") setForm({ date, job: p.job, book: true });
+    else setQuoteBook({ quote: p.quote, date });
+  };
+  const crewPick = typeof crewFilter === "number" ? crewFilter : null;
+
+  // Drag a job to another day: keeps its time and crew, with an Undo.
+  const move = useOpsMutation(postJobsSave);
+  const moveJob = (jobId: number, date: string) => {
+    const j = data?.jobs.find((x) => x.id === jobId);
+    if (!j || j.scheduledDate === date || !canMove(j)) return;
+    const from = j.scheduledDate;
+    move.mutate(
+      { id: j.id, scheduledDate: date },
+      {
+        onSuccess: () => {
+          setSelected(date);
+          toast.success(`${j.service || "Job"} moved to ${opsFormat.dateLabel(date)}`, {
+            description: `${j.customer}${j.scheduledTime ? ` · ${j.scheduledTime}` : ""}. Reminders are re-sent for the new day.`,
+            action: from ? { label: "Undo", onClick: () => move.mutate({ id: j.id, scheduledDate: from }) } : undefined,
+          });
+        },
+      },
+    );
+  };
 
   return (
     <div>
@@ -72,7 +117,7 @@ export default function SchedulePage() {
         title="Schedule"
         subtitle={mine ? "Your booked jobs" : "All crew bookings"}
         right={
-          <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
             {(selected !== today || monthKey !== today.slice(0, 7)) && (
               <Button variant="secondary" size="sm" onClick={goToday}>
                 Today
@@ -83,6 +128,11 @@ export default function SchedulePage() {
                 <Link to={selected === today ? "/dispatch" : `/dispatch?date=${selected}`}>
                   <MapIcon size={14} /> Map & routes
                 </Link>
+              </Button>
+            )}
+            {canBook && data && (
+              <Button size="sm" onClick={() => newBooking(selected)}>
+                <Plus size={15} /> New<span className={styles.wideOnly}>&nbsp;booking</span>
               </Button>
             )}
           </div>
@@ -96,6 +146,11 @@ export default function SchedulePage() {
               <span><Briefcase size={15} /> <b>{monthJobs.length}</b> jobs this month</span>
               <span><CircleDollarSign size={15} /> <b>{pricing.moneyShort(monthValue)}</b> booked</span>
               <span><CalendarDays size={15} /> <b>{busyDays}</b> working days</span>
+              {canBook && waiting.length > 0 && (
+                <button type="button" className={styles.ready} onClick={() => setReady(selected)}>
+                  <ClipboardCheck size={15} /> <b>{waiting.length}</b> ready to book
+                </button>
+              )}
               {unassigned > 0 && (
                 <button type="button" className={styles.warn} onClick={() => setCrewFilter("none")}>
                   <UserRoundX size={15} /> <b>{unassigned}</b> unassigned
@@ -136,6 +191,8 @@ export default function SchedulePage() {
                   jobsByDay={jobsByDay}
                   staffById={staffById}
                   onOpenJob={(j) => setOpenId(j.id)}
+                  onAdd={canBook ? newBooking : undefined}
+                  onMoveJob={canBook ? moveJob : undefined}
                 />
                 <MonthCalendar className={styles.smallCal} month={month} onMonthChange={setMonth} selected={selected} onSelect={setSelected} counts={counts} />
               </>
@@ -150,12 +207,21 @@ export default function SchedulePage() {
                 <span className={styles.eyebrow}>{selected === today ? "Today" : opsFormat.dateLabel(selected)}</span>
                 <h2>{opsFormat.longDate(selected)}</h2>
               </div>
-              {day.length > 0 && (
-                <div className={styles.dayMeta}>
-                  <b>{day.length}</b> job{day.length === 1 ? "" : "s"}
-                  <span>{pricing.moneyShort(dayValue)}</span>
-                </div>
-              )}
+              <div className={styles.headRight}>
+                {day.length > 0 && (
+                  <div className={styles.dayMeta}>
+                    <span className={styles.dayCount}>
+                      <b>{day.length}</b> job{day.length === 1 ? "" : "s"}
+                    </span>
+                    <span>{pricing.moneyShort(dayValue)}</span>
+                  </div>
+                )}
+                {canBook && data && (
+                  <Button variant="outline" size="sm" onClick={() => newBooking(selected)} aria-label={`Book a job on ${opsFormat.longDate(selected)}`}>
+                    <Plus size={14} /> Book
+                  </Button>
+                )}
+              </div>
             </div>
             <div className={styles.list}>
               {!data ? (
@@ -171,6 +237,11 @@ export default function SchedulePage() {
                       className={styles.item}
                       style={{ ["--c" as string]: st?.color ?? "var(--border)" }}
                       onClick={() => setOpenId(j.id)}
+                      draggable={canBook && canMove(j)}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData(JOB_DRAG, String(j.id));
+                        e.dataTransfer.effectAllowed = "move";
+                      }}
                     >
                       <span className={styles.time}><b>{t.time}</b><small>{t.ampm}</small></span>
                       <span className={styles.itemText}>
@@ -190,7 +261,17 @@ export default function SchedulePage() {
                   );
                 })
               ) : (
-                <EmptyState title="Nothing booked" body="Pick another day, or book a job from Jobs." />
+                <EmptyState
+                  title="Nothing booked"
+                  body={canBook ? `Book a job on ${opsFormat.dateLabel(selected)}, or pick another day.` : "Pick another day."}
+                  action={
+                    canBook && data ? (
+                      <Button size="sm" onClick={() => newBooking(selected)}>
+                        <Plus size={15} /> Book a job
+                      </Button>
+                    ) : undefined
+                  }
+                />
               )}
             </div>
           </aside>
@@ -202,7 +283,50 @@ export default function SchedulePage() {
         staff={openJob?.staffId ? staffById.get(openJob.staffId) : undefined}
         client={openJob?.clientId ? data?.clients.find((c) => c.id === openJob.clientId) : undefined}
         onOpenChange={(o) => !o && setOpenId(null)}
+        onEdit={
+          canBook && openJob
+            ? () => {
+                setForm({ date: openJob.scheduledDate ?? selected, job: openJob });
+                setOpenId(null);
+              }
+            : undefined
+        }
       />
+
+      {data && (
+        <JobFormSheet
+          open={!!form}
+          onOpenChange={(o) => !o && setForm(null)}
+          job={form?.job}
+          data={data}
+          book={form?.book}
+          initialDate={form?.date}
+          initialStaffId={crewPick}
+          onCreated={(id) => {
+            if (form?.date) setSelected(form.date);
+            setOpenId(id);
+          }}
+        />
+      )}
+
+      {data && canBook && (
+        <ReadyToBookSheet open={!!ready} onOpenChange={(o) => !o && setReady(null)} date={ready ?? selected} jobs={data.jobs} quotes={data.quotes} onPick={pick} />
+      )}
+      {data && quoteBook && (
+        <BookingSheet
+          open={!!quoteBook}
+          onOpenChange={(o) => !o && setQuoteBook(null)}
+          quote={quoteBook.quote}
+          data={data}
+          initialDate={quoteBook.date}
+          initialStaffId={crewPick}
+          onBooked={(id) => {
+            setSelected(quoteBook.date);
+            setMonth(quoteBook.date);
+            setOpenId(id);
+          }}
+        />
+      )}
     </div>
   );
 }
