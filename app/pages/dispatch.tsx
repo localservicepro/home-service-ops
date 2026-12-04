@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -33,7 +33,7 @@ import { formatTime, matrixTravel, parseTime, planRoutes, routeLinks, type LatLn
 import { decodePolyline } from "../helpers/roadRoute";
 import { useMyLocation, useRoads } from "../helpers/useRoads";
 import { DirectionsView, fmtDrive } from "../components/DirectionsView";
-import { OPS_QUERY_KEY } from "../helpers/useOpsData";
+import { OPS_QUERY_KEY, useOpsData } from "../helpers/useOpsData";
 import { DispatchMap, useMapEngine, type MapLine, type MapPin as Pin } from "../components/DispatchMap";
 import { getDispatchStreetView } from "../endpoints/dispatch/streetview_GET.schema";
 import { streetViewUrl } from "../helpers/googleMaps";
@@ -64,7 +64,20 @@ const loadPrefs = (): Prefs => {
   }
 };
 
+// The old Dispatch tab: Day and Week now live in Schedule.
 export default function DispatchPage() {
+  const [params] = useSearchParams();
+  const next = new URLSearchParams(params);
+  if (next.get("view") !== "week") next.set("view", "day");
+  return <Navigate to={`/schedule?${next}`} replace />;
+}
+
+/**
+ * The map board: jobs on the map with their routes, the day's or week's list, directions and route
+ * optimisation. Shown as Schedule's Day and Week views (`embedded`), which handle the page header
+ * and bookings; `onOpenJob` opens a job there instead of going to the job page.
+ */
+export function DispatchBoard({ embedded = false, onOpenJob }: { embedded?: boolean; onOpenJob?: (id: number) => void }) {
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
   const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get("date") ?? "") ? params.get("date")! : opsFormat.todayISO();
@@ -75,6 +88,7 @@ export default function DispatchPage() {
     const next: Record<string, string> = {};
     if (d !== opsFormat.todayISO()) next.date = d;
     if (week) next.view = "week";
+    else if (embedded) next.view = "day";
     setParams(next, { replace: true });
     setSelectedId(null);
     setPlan(null);
@@ -126,6 +140,13 @@ export default function DispatchPage() {
   const [streetView, setStreetView] = useState<{ lat: number; lng: number; key: number } | null>(null);
   const [openDay, setOpenDay] = useState<string | null>(null);
 
+  // A booking, edit or status change anywhere in the app: refresh the map now rather than at the
+  // next 30-second update.
+  const ops = useOpsData();
+  useEffect(() => {
+    if (ops.dataUpdatedAt) qc.invalidateQueries({ queryKey: ["dispatch"] });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ops.dataUpdatedAt]);
   const day = useQuery({
     queryKey: ["dispatch", from, isWeek ? 7 : 1],
     queryFn: () => getDispatchDay({ date: from, days: isWeek ? 7 : 1 }),
@@ -428,11 +449,15 @@ export default function DispatchPage() {
 
 
   return (
-    <div className={styles.page}>
-      <Helmet>
-        <title>Dispatch · Home Service Ops</title>
-      </Helmet>
-      <PageHeader title="Dispatch" subtitle="Where the jobs are, live, and the best route for each crew member" />
+    <div className={`${styles.page} ${embedded ? styles.embedded : ""}`}>
+      {!embedded && (
+        <>
+          <Helmet>
+            <title>Dispatch · Home Service Ops</title>
+          </Helmet>
+          <PageHeader title="Dispatch" subtitle="Where the jobs are, live, and the best route for each crew member" />
+        </>
+      )}
 
       <div className={styles.toolbar}>
         <div className={styles.dateNav}>
@@ -443,7 +468,10 @@ export default function DispatchPage() {
                 ["tomorrow", "Tomorrow", () => go(tomorrow, false)],
                 ["week", "Week", () => go(isWeek ? date : date, true)],
               ] as const
-            ).map(([k, label, onClick]) => (
+            )
+              // In Schedule the Day / Week / Month switch is in the header.
+              .filter(([k]) => !embedded || k !== "week")
+              .map(([k, label, onClick]) => (
               <button key={k} type="button" role="radio" aria-checked={range === k} className={range === k ? styles.rangeOn : ""} onClick={onClick}>
                 {label}
               </button>
@@ -631,9 +659,15 @@ export default function DispatchPage() {
                     </a>
                   </Button>
                 )}
-                <Button asChild size="sm">
-                  <Link to={`/jobs/${selected.id}`}>Open job</Link>
-                </Button>
+                {onOpenJob ? (
+                  <Button size="sm" onClick={() => onOpenJob(selected.id)}>
+                    Open job
+                  </Button>
+                ) : (
+                  <Button asChild size="sm">
+                    <Link to={`/jobs/${selected.id}`}>Open job</Link>
+                  </Button>
+                )}
               </div>
             </div>
           )}

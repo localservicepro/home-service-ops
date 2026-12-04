@@ -975,3 +975,11 @@
 .dayChevOpen {
   transform: rotate(90deg);
 }
+
+/* Inside Schedule: line up with its header on wide screens. */
+@media (min-width: 768px) {
+  .embedded.embedded {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
