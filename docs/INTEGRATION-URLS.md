@@ -1,5 +1,7 @@
 # Integration URL update: Floot → Supabase
 
+> **Setting something up for the first time?** Use the step-by-step guide in [INTEGRATIONS.md](./INTEGRATIONS.md). This sheet is only for moving providers that still point at the old Floot app.
+
 Your Stripe, Google, Square, GoCardless and HighLevel apps still point at the old Floot app. This sheet lists every URL to change, where to change it, and the secret each value goes into.
 
 **New API base (replaces `https://localservicepro.floot.app/_api`):**
@@ -34,7 +36,7 @@ Stripe has three URLs: one OAuth redirect and two webhooks. Do it in **Test mode
 1. **OAuth redirect:** Settings → Connect → Onboarding options → OAuth → Redirects. Add the new URL, then remove the old one once you've tested.
 2. **Webhooks:** Developers → Webhooks. Open each Floot endpoint → **⋯ → Update details** and change the **Endpoint URL**. The signing secret stays the same when you edit an endpoint.
    - The **connected accounts** endpoint listens to `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
-   - The **your account** endpoint listens to `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`.
+   - The **your account** endpoint listens to `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` and `charge.refunded`. Add `charge.refunded` if the Floot endpoint didn't have it: refunds go to Sales Brain.
 
 **Secrets:**
 
@@ -56,6 +58,7 @@ There are up to two OAuth clients here. One is **Calendar sync**. The other is *
 | What | Old (Floot) | New |
 | --- | --- | --- |
 | Calendar OAuth redirect URI | `https://localservicepro.floot.app/_api/gcal/callback` | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gcal/callback` |
+| Business Profile sign-in redirect URI (new, add to the Calendar client) | n/a | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gbp/callback` |
 | Sign-in OAuth redirect URI | `https://localservicepro.floot.app/_api/auth/google/callback` | `https://gcuzmuztikisxsmkgtbi.supabase.co/auth/v1/callback` |
 | Authorised JavaScript origin | `https://localservicepro.floot.app` | `https://home.localservicepro.com.au` |
 
@@ -72,7 +75,7 @@ Also check **OAuth consent screen → Branding**. The authorised domains should 
 | --- | --- |
 | Calendar client | Secrets `GCAL_CLIENT_ID` and `GCAL_CLIENT_SECRET`. If Floot only had `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and you use one client for both, set those two instead; Calendar falls back to them. |
 | Sign-in client | **Not a secret.** Go to Supabase → **Authentication → Sign In / Providers → Google**, turn it on, and paste the client ID and secret. |
-| Google reviews (Places API) | Secret `GOOGLE_MAPS_API_KEY`, the same key as before. It has no redirect URL. |
+| Google reviews, address search and directions | Secret `GOOGLE_MAPS_API_KEY`, the same key as before. It has no redirect URL. Enable Places API (New), Geocoding API and Routes API for it (see INTEGRATIONS.md section 7.5). |
 
 If you use one OAuth client for both sign-in and Calendar, it needs **both** new redirect URIs.
 
@@ -186,6 +189,7 @@ Stripe OAuth redirect          https://gcuzmuztikisxsmkgtbi.supabase.co/function
 Stripe webhook (connected)     https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/stripe/webhook
 Stripe webhook (billing)       https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/stripe/billing_webhook
 Google Calendar redirect       https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gcal/callback
+Google Business Profile        https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gbp/callback
 Google sign-in redirect        https://gcuzmuztikisxsmkgtbi.supabase.co/auth/v1/callback
 Google JS origin               https://home.localservicepro.com.au
 Square OAuth redirect          https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/square/callback

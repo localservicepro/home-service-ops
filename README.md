@@ -49,25 +49,28 @@ Then set the function's secrets (Dashboard → Edge Functions → Secrets, or `s
 | `XERO_CLIENT_ID`, `XERO_CLIENT_SECRET`, `XERO_WEBHOOK_KEY` | Xero invoices and payments |
 | `LC_CLIENT_ID`, `LC_CLIENT_SECRET` | LeadConnector / GoHighLevel |
 | `GCAL_CLIENT_ID`, `GCAL_CLIENT_SECRET` | Google Calendar sync |
-| `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET` | Optional. Google sign-in for Business Profile (reviews, replies, performance, posts). Without them the Calendar OAuth client (`GCAL_*`, else `GOOGLE_*`) is used. Add `API/gbp/callback` as a redirect URI on the client, enable the Business Profile APIs (Account Management, Business Information, Performance, and My Business for reviews and posts) and request Business Profile API access from Google: until Google approves the project, its quota is 0. |
+| `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET` | Optional. Google sign-in for Business Profile (reviews, replies, performance, posts). Without them the Calendar OAuth client (`GCAL_*`, else `GOOGLE_*`) is used. Add `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gbp/callback` as a redirect URI on the client, enable the Business Profile APIs (Account Management, Business Information, Performance, and My Business for reviews and posts) and request Business Profile API access from Google: until Google approves the project, its quota is 0. |
 | `GOOGLE_MAPS_API_KEY` | Google Business Profile rating and review requests. Also used by the Dispatch map: to place addresses when the Geocoding API is enabled for the key, and for directions with live traffic when the Routes API is enabled. Without those, OpenStreetMap is used. |
 | `OSRM_URL` | Optional. Your own OSRM server for Dispatch road routes and travel times. Default: the public server at `router.project-osrm.org`, which is free but meant for light use. |
 
 Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_DB_URL` automatically. Until an integration's keys are set, its card shows "isn't set up for this app yet".
 
-Callback and webhook URLs to register with each provider (`API = https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api`):
+Callback and webhook URLs to register with each provider. The full list, with where each one goes in the provider's dashboard, is in [docs/INTEGRATIONS.md, section 14](docs/INTEGRATIONS.md#14-checklists).
 
 | Provider | OAuth callback | Webhook |
 | --- | --- | --- |
-| Stripe | `API/stripe/callback` | `API/stripe/webhook`, `API/stripe/billing_webhook` |
-| Square | `API/square/callback` | `API/square/webhook` |
-| Google Business Profile | `API/gbp/callback` | |
-| GoCardless | `API/gocardless/callback` | `API/gocardless/webhook` |
-| Xero | `API/xero/callback` | `API/xero/webhook` |
-| LeadConnector | `API/crm/callback` | `API/crm/webhook` |
-| Google Calendar | `API/gcal/callback` | n/a |
+| Stripe | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/stripe/callback` | Connected accounts: `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/stripe/webhook`. Your account: `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/stripe/billing_webhook` |
+| Square | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/square/callback` | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/square/webhook` |
+| Google Business Profile | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gbp/callback` | n/a |
+| Google Calendar | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gcal/callback` | n/a |
+| GoCardless | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gocardless/callback` | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gocardless/webhook` |
+| Xero | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/xero/callback` | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/xero/webhook` |
+| LeadConnector | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/crm/callback` | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/crm/webhook` |
+| myCRMSIM | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/sms/callback` | n/a |
 
-Website enquiry form embed: `<script src="API/embed" data-hso-form="KEY" async></script>` (Settings → Website form shows the exact snippet).
+These must use the Supabase address. `home.localservicepro.com.au` only passes `/api/integrations/…` through to the API.
+
+Website enquiry form embed: `<script src="https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/embed" data-hso-form="KEY" async></script>` (Settings → Website form shows the exact snippet).
 
 **Supabase Auth settings:**
 - URL Configuration: Site URL is the app URL. Add `https://home-service-ops.vercel.app/**` to the redirect URLs.
@@ -119,7 +122,7 @@ The app pushes account, payment and support-ticket changes to Sales Brain (`POST
 
 **How it works.**
 - Each change writes an event to `hso.salesbrain_outbox` in the same transaction, with its id fixed at that point, so retries resend the same id.
-- The `hso-salesbrain` pg_cron job calls `API/cron/salesbrain` every minute. It sends up to 500 events per request, signed with `x-lsp-timestamp` and `x-lsp-signature: sha256=HMAC("<timestamp>.<body>")`.
+- The `hso-salesbrain` pg_cron job calls `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/cron/salesbrain` every minute. It sends up to 500 events per request, signed with `x-lsp-timestamp` and `x-lsp-signature: sha256=HMAC("<timestamp>.<body>")`.
 - 200 marks them sent. 207 marks only the named events as rejected. A 400 on a batch resends each event alone to find the bad one. 401 holds everything until the secret or clock is fixed. 503, other 5xx and network errors back off 1m, 5m, 30m, 2h, then email an alert and keep retrying every 2h.
 - `account.upserted` goes out on sign-up, plan change, every status change, profile changes, and once a day for usage (from the 15-minute `/cron/tick`). `payment.recorded` comes from Stripe `invoice.paid`, `invoice.payment_failed` and `charge.refunded`. `ticket.upserted` comes from Settings → Help & support and the staff replies in `/admin`.
 - Add `charge.refunded` to the Stripe billing webhook's events so refunds reach Sales Brain.
