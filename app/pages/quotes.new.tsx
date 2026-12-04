@@ -17,7 +17,7 @@ export default function NewQuotePage() {
       </Helmet>
       <PageHeader back title="New quote" subtitle={fromJob ? `For request ${fromJob.num}` : "Build and send a price"} />
       {data ? (
-        <QuoteBuilder data={data} fromJob={fromJob} />
+        <QuoteBuilder data={data} fromJob={fromJob} forClientId={Number(params.get("client")) || undefined} />
       ) : (
         <div className={styles.loading}>
           <Skeleton className={styles.skel} />
