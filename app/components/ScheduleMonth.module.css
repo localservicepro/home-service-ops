@@ -160,3 +160,51 @@
     display: none;
   }
 }
+
+/* ---- booking from the calendar ---- */
+.cellTopRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.add {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--primary);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.cell:hover .add,
+.selected .add,
+.add:focus-visible {
+  opacity: 1;
+}
+/* Touch screens have no hover: always show it. */
+@media (hover: none) {
+  .add {
+    opacity: 1;
+  }
+}
+.add:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.chipDrag {
+  cursor: grab;
+}
+.chipDrag:active {
+  cursor: grabbing;
+}
+.dropOn {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  outline: 2px dashed var(--primary);
+  outline-offset: -3px;
+}

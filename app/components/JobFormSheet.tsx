@@ -34,10 +34,10 @@ type Draft = {
   customFields: FieldRow[];
 };
 
-function blank(): Draft {
+function blank(date?: string | null, staffId?: number | null): Draft {
   return {
     clientId: null, customer: "", phone: "", email: "", address: "", service: "", serviceRefId: null,
-    date: opsFormat.todayISO(), time: "9:00 AM", freq: "One-time", staffId: null, price: "", notes: "", customFields: [],
+    date: date ?? opsFormat.todayISO(), time: "9:00 AM", freq: "One-time", staffId: staffId ?? null, price: "", notes: "", customFields: [],
   };
 }
 
@@ -47,12 +47,21 @@ export function JobFormSheet({
   job,
   data,
   className,
+  initialDate,
+  initialStaffId,
+  onCreated,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   job?: Job;
   data: Snapshot;
   className?: string;
+  /** A new booking starts on this day (default today). */
+  initialDate?: string | null;
+  /** …and with this crew member. */
+  initialStaffId?: number | null;
+  /** Called with the new job's id instead of opening the job page. */
+  onCreated?: (id: number) => void;
 }) {
   const navigate = useNavigate();
   const [d, setD] = useState<Draft>(blank);
@@ -73,9 +82,10 @@ export function JobFormSheet({
       });
       setCalMonth(job.scheduledDate ?? opsFormat.todayISO());
     } else {
-      setD(blank());
-      setCalMonth(opsFormat.todayISO());
+      setD(blank(initialDate, initialStaffId));
+      setCalMonth(initialDate ?? opsFormat.todayISO());
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, job]);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((p) => ({ ...p, [k]: v }));
@@ -126,7 +136,7 @@ export function JobFormSheet({
     } else {
       save.mutate(
         { ...base, lines: lines ?? [], price, status: d.date ? "Job Scheduled" : "New" },
-        { onSuccess: (out) => { onOpenChange(false); navigate(`/jobs/${out.id}`); } },
+        { onSuccess: (out) => { onOpenChange(false); if (onCreated) onCreated(out.id); else navigate(`/jobs/${out.id}`); } },
       );
     }
   };

@@ -124,9 +124,12 @@
   font-size: 16px;
   color: var(--navy-900);
 }
-.dayMeta span {
+.dayMeta > span:last-child {
   font-weight: 700;
   color: var(--primary);
+}
+.dayCount {
+  white-space: nowrap;
 }
 .list {
   display: flex;
@@ -250,5 +253,19 @@
 @media (min-width: 1440px) {
   .body {
     grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+.headRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.item[draggable="true"] {
+  cursor: grab;
+}
+@media (max-width: 639px) {
+  .wideOnly {
+    display: none;
   }
 }
