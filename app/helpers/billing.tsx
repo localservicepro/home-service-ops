@@ -180,7 +180,14 @@ async function priceFor(plan: PlanKey) {
 
 async function ensureCustomer(businessId: number, email: string) {
   const b = await db.selectFrom("businesses").select(["name", "stripeCustomerId"]).where("id", "=", businessId).executeTakeFirstOrThrow();
-  if (b.stripeCustomerId) return b.stripeCustomerId;
+  if (b.stripeCustomerId) {
+    // Still in this Stripe account? (Keys can change, e.g. test to live.)
+    const found = await stripeApi<{ id: string; deleted?: boolean }>(`/customers/${b.stripeCustomerId}`).catch((e) => {
+      if (isMissingCustomer(e)) return null;
+      throw e;
+    });
+    if (found && !found.deleted) return b.stripeCustomerId;
+  }
   const c = await stripeApi<{ id: string }>("/customers", {
     method: "POST",
     params: { name: b.name, email, metadata: { business_id: String(businessId) } },
@@ -286,10 +293,24 @@ async function applySub(businessId: number, sub: Sub | null, opts: { cancelReaso
 }
 
 /** Pulls the latest subscription for a business from Stripe. */
+export const isMissingCustomer = (e: unknown) => e instanceof Error && /No such customer/i.test(e.message);
+
 export async function syncSubscription(businessId: number) {
   const b = await db.selectFrom("businesses").select(["stripeCustomerId"]).where("id", "=", businessId).executeTakeFirstOrThrow();
   if (!b.stripeCustomerId) return;
-  const list = await stripeApi<{ data: Sub[] }>("/subscriptions", { params: { customer: b.stripeCustomerId, status: "all", limit: 5 } });
+  let list: { data: Sub[] };
+  try {
+    list = await stripeApi<{ data: Sub[] }>("/subscriptions", { params: { customer: b.stripeCustomerId, status: "all", limit: 5 } });
+  } catch (e) {
+    // The customer belongs to another Stripe account (the keys were changed, or test vs live):
+    // forget it, so choosing a plan creates a fresh customer in the current account.
+    if (isMissingCustomer(e)) {
+      await db.updateTable("businesses").set({ stripeCustomerId: null }).where("id", "=", businessId).execute();
+      await applySub(businessId, null);
+      return;
+    }
+    throw e;
+  }
   const order = ["active", "trialing", "past_due", "unpaid", "incomplete", "canceled", "incomplete_expired"];
   const best = [...list.data].sort((x, y) => order.indexOf(x.status) - order.indexOf(y.status))[0] ?? null;
   await applySub(businessId, best);
