@@ -110,7 +110,7 @@ In the app, send a quote to your own Gmail. It should arrive from `"<Business na
 
 ## 2. Stripe: plans and client card payments
 
-> **The complete Stripe walkthrough, with every screen, test card, test and go-live step, is in [STRIPE-SETUP.md](./STRIPE-SETUP.md).** This section is the short version.
+> **A simpler two-part Stripe guide (our account, and customers connecting) is in [STRIPE-SETUP.md](./STRIPE-SETUP.md).** This section is the short version.
 
 Stripe is used two ways, both from **your** Stripe account:
 
@@ -140,10 +140,6 @@ The links below go to test mode. For live mode, remove `/test` from the link, or
 - In **Settings → Business → Public details**: business name "Local Service Pro", a support email and phone, and the statement descriptor (for example `LOCALSERVICEPRO`). The descriptor is what appears on card statements.
 - In **Settings → Branding** (<https://dashboard.stripe.com/settings/branding>): logo, icon and brand colour. These show on checkout pages, invoices and receipts.
 
-**A2. Decide how GST works. Do this before taking real money.** The app shows "$49/month + GST", but checkout currently charges $49 or $129 flat, with no GST added. Pick one:
-- **GST on top:** turn on **Stripe Tax** (<https://dashboard.stripe.com/settings/tax>), add your Australian GST registration, then ask for automatic tax to be switched on in the app's checkout. That's a small code change.
-- **Prices include GST:** ask for the app's wording to change to "incl. GST". Nothing to do in Stripe.
-
 **A3. Secret key.**
 1. Open **Developers → API keys** (<https://dashboard.stripe.com/test/apikeys>).
 2. Under **Standard keys**, click **Reveal test key** next to **Secret key** and copy it. It starts with `sk_test_` (`sk_live_` in live mode).
@@ -155,8 +151,8 @@ Don't use the publishable key (`pk_…`) or a restricted key (`rk_…`).
 
 | Plan | Price | Lookup key |
 | --- | --- | --- |
-| Home Service Ops — Solo | $49 a month, AUD, GST exclusive | `hso_solo_monthly_aud` |
-| Home Service Ops — Team | $129 a month, AUD, GST exclusive | `hso_team_monthly_aud` |
+| Home Service Ops — Solo | $49 a month, AUD | `hso_solo_monthly_aud` |
+| Home Service Ops — Team | $129 a month, AUD | `hso_team_monthly_aud` |
 
 If you'd rather create them by hand, the lookup keys must match exactly. New businesses get a **14-day free trial**; if they subscribe early, they keep the rest of it.
 
