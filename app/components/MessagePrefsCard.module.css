@@ -1,4 +1,6 @@
 .card {
+  /* The rows lay out by the card's own width: it sits in a narrow column on wide screens. */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -45,20 +47,12 @@
   line-height: 1.4;
   color: var(--muted-foreground);
 }
-/* Phones: the choice sits under the label. */
+/* Narrow cards: the choice sits under the label; from 520px wide it sits beside it. */
 .picker {
   grid-column: 1 / -1;
   justify-self: start;
 }
 @container (min-width: 520px) {
-  .row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .picker {
-    grid-column: auto;
-  }
-}
-@media (min-width: 640px) {
   .row {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
