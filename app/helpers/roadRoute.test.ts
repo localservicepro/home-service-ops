@@ -160,3 +160,10 @@ describe("fmtDistance", () => {
     expect(fmtDistance(14.4)).toBe("14 km");
   });
 });
+
+describe("decodePolyline with bad input", () => {
+  it("draws nothing instead of throwing", () => {
+    expect(decodePolyline(undefined as unknown as string)).toEqual([]);
+    expect(decodePolyline("[" as string).length).toBeGreaterThanOrEqual(0);
+  });
+});

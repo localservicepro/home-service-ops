@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { db } from "./db";
+import type { Json } from "./schema";
 import { API_URL } from "./serverEnv";
 import { pushOffice } from "./push";
 import {
@@ -312,7 +313,7 @@ const dayParts = (iso: string, key: string) => {
 /** Views, calls, website clicks and directions for the last 30 days and the 30 before. Cached for 6 hours. */
 export async function gbpInsights(businessId: number, refresh = false): Promise<GbpInsights> {
   const c = await googleConn(businessId);
-  if (!refresh && c.insights && c.insightsAt && Date.now() - new Date(c.insightsAt).getTime() < INSIGHTS_TTL_MS) return c.insights as unknown as GbpInsights;
+  if (!refresh && c.insights && c.insightsAt && Date.now() - new Date(c.insightsAt).getTime() < INSIGHTS_TTL_MS) return (typeof c.insights === "string" ? JSON.parse(c.insights) : c.insights) as unknown as GbpInsights;
   const day = (offset: number) => new Date(Date.now() + 10 * 3_600_000 - offset * 86_400_000).toISOString().slice(0, 10);
   const to = day(2);
   const from = day(31);
@@ -320,7 +321,7 @@ export async function gbpInsights(businessId: number, refresh = false): Promise<
   const q = INSIGHT_METRICS.map((m) => `dailyMetrics=${m}`).join("&");
   const json = await g(businessId, `${PERF}/${c.locationName}:fetchMultiDailyMetricsTimeSeries?${q}&${dayParts(prevFrom, "dailyRange.startDate")}&${dayParts(to, "dailyRange.endDate")}`);
   const ins = parseInsights(json, from, to, prevFrom);
-  await db.updateTable("gbpConnection").set({ insights: JSON.stringify(ins), insightsAt: new Date() }).where("businessId", "=", businessId).execute();
+  await db.updateTable("gbpConnection").set({ insights: ins as unknown as Json, insightsAt: new Date() }).where("businessId", "=", businessId).execute();
   return ins;
 }
 
