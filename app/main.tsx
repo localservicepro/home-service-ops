@@ -6,6 +6,12 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { GlobalContextProviders } from "./components/_globalContextProviders";
 import { AuthLoadingState } from "./components/AuthLoadingState";
 import { startNativeApp } from "./helpers/nativeApp";
+import { AppErrorBoundary, reloadForUpdate } from "./components/AppErrorBoundary";
+
+// Vite reports a page file that couldn't be preloaded (usually: the app was updated while open).
+window.addEventListener("vite:preloadError", (e) => {
+  if (reloadForUpdate()) e.preventDefault();
+});
 
 // File-based routes: pages/jobs.$jobId.tsx → /jobs/:jobId, pages/_index.tsx → /.
 // pages/<name>.pageLayout.tsx exports the shells (outermost first) that wrap that page.
@@ -37,16 +43,18 @@ startNativeApp().catch(() => {});
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <GlobalContextProviders>
-        <Suspense fallback={<AuthLoadingState title="Loading" />}>
-          <Routes>
-            {routes.map((r) => (
-              <Route key={r.path} path={r.path} element={r.element} />
-            ))}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-      </GlobalContextProviders>
+      <AppErrorBoundary>
+        <GlobalContextProviders>
+          <Suspense fallback={<AuthLoadingState title="Loading" />}>
+            <Routes>
+              {routes.map((r) => (
+                <Route key={r.path} path={r.path} element={<AppErrorBoundary>{r.element}</AppErrorBoundary>} />
+              ))}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </GlobalContextProviders>
+      </AppErrorBoundary>
     </BrowserRouter>
   </StrictMode>,
 );
