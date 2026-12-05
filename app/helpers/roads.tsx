@@ -1,4 +1,5 @@
 import { db } from "./db";
+import type { Json } from "./schema";
 import { env } from "./serverEnv";
 import type { LatLng } from "./routePlanner";
 import { parseGoogle, parseOsrm, type RoadProvider, type RoadRoute } from "./roadRoute";
@@ -32,14 +33,19 @@ async function sha(s: string) {
 async function cached<T>(raw: string, ttlMs: number, load: () => Promise<T | null>): Promise<T | null> {
   const key = await sha(raw);
   const hit = await db.selectFrom("roadCache").select(["data", "expiresAt"]).where("key", "=", key).executeTakeFirst().catch(() => undefined);
-  if (hit && new Date(hit.expiresAt).getTime() > Date.now()) return hit.data as T;
+  // Rows saved before this fix hold the answer as JSON text inside the jsonb column: read both.
+  if (hit && new Date(hit.expiresAt).getTime() > Date.now()) {
+    const d = typeof hit.data === "string" ? (JSON.parse(hit.data) as T) : (hit.data as T);
+    if (d != null && typeof d === "object") return d;
+  }
   const fresh = await load();
   if (fresh != null) {
     const expiresAt = new Date(Date.now() + ttlMs);
     await db
       .insertInto("roadCache")
-      .values({ key, data: JSON.stringify(fresh), expiresAt })
-      .onConflict((oc) => oc.column("key").doUpdateSet({ data: JSON.stringify(fresh), expiresAt }))
+      // The object itself, so it's stored as JSON (not as a JSON string).
+      .values({ key, data: fresh as unknown as Json, expiresAt })
+      .onConflict((oc) => oc.column("key").doUpdateSet({ data: fresh as unknown as Json, expiresAt }))
       .execute()
       .catch(() => undefined);
   }

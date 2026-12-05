@@ -53,6 +53,8 @@ const round3 = (n: number) => Math.round(n * 1000) / 1000;
 export function decodePolyline(str: string, precision: 5 | 6 = 5): [number, number][] {
   const factor = 10 ** precision;
   const out: [number, number][] = [];
+  // Anything that isn't an encoded line (e.g. a bad cached answer) draws nothing rather than crashing.
+  if (typeof str !== "string") return out;
   let index = 0;
   let lat = 0;
   let lng = 0;
