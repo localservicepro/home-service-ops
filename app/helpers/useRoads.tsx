@@ -11,7 +11,11 @@ export function useRoads(routes: { points: RoadPoint[] }[], opts: { alternatives
   const key = JSON.stringify([usable.map((r) => r.points), !!opts.alternatives, !!opts.steps]);
   return useQuery({
     queryKey: ["roads", key],
-    queryFn: () => postDispatchRoads({ routes: usable, alternatives: opts.alternatives, steps: opts.steps }),
+    // Keep only well-formed answers: a bad one draws a straight line instead of breaking the page.
+    queryFn: () =>
+      postDispatchRoads({ routes: usable, alternatives: opts.alternatives, steps: opts.steps }).then((out) => ({
+        results: out.results.map((r) => (r && Array.isArray(r.routes) && r.routes.every((x) => x && typeof x.polyline === "string") ? r : null)),
+      })),
     enabled: (opts.enabled ?? true) && usable.length > 0,
     staleTime: opts.steps ? 5 * 60_000 : 30 * 60_000,
     gcTime: 60 * 60_000,
