@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Initials } from "./Initials";
 import { CustomFieldsEditor, type FieldRow } from "./CustomFieldsEditor";
 import { AddressInput } from "./AddressInput";
+import { isRepeating, repeatLabel } from "../helpers/repeatShared";
 import styles from "./JobFormSheet.module.css";
 
 type Draft = {
@@ -297,6 +298,7 @@ export function JobFormSheet({
               <Chip key={f} selected={d.freq === f} onClick={() => set("freq", f)}>{f}</Chip>
             ))}
           </div>
+          {isRepeating(d.freq) && <p className={styles.repeatHint}>The next visit ({repeatLabel(d.freq)}) is booked automatically when this one is finished.</p>}
         </div>
 
         <div className={styles.field}>

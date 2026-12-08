@@ -54,7 +54,7 @@ export const SCHEDULE: Guide[] = [
         steps: [
           "Pick the client. (Or choose **New customer or job** for someone new.)",
           "Choose the date on the calendar (it shows how many jobs each day has), a time and a crew member (you'll see their load that day).",
-          "Set **Repeats** if it's regular work.",
+          "Set **Repeats** if it's regular work. The next visit is then booked automatically each time one is finished. See [Repeat jobs](/guides/repeat-jobs).",
           "Tap **Confirm**. The job is **Job Scheduled**, the quote becomes **Converted**, and the crew member gets a notification.",
         ],
       },

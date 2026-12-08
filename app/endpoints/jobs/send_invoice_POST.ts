@@ -3,6 +3,7 @@ import { db } from "../../helpers/db";
 import { businessBrand, esc, isValidOrigin, layout, linkBase, sendAppEmail } from "../../helpers/mailer";
 import { invoiceNum } from "../../helpers/publicDocs";
 import { pricing } from "../../helpers/pricing";
+import { addDays, normalizeDocBrand } from "../../helpers/docBrand";
 import { errorResponse, requireMember } from "../../helpers/tenant";
 import { sendSms } from "../../helpers/sms";
 import { schema, OutputType } from "./send_invoice_POST.schema";
@@ -14,7 +15,14 @@ export async function handle(request: Request) {
     if (!isValidOrigin(input.origin)) throw new Error("Invalid origin");
     const j = await db.selectFrom("jobs").selectAll().where("id", "=", input.jobId).where("businessId", "=", ctx.businessId).executeTakeFirst();
     if (!j) throw new Error("Job not found");
-    const brand = await businessBrand(ctx.businessId);
+    const [brand, docRow] = await Promise.all([
+      businessBrand(ctx.businessId),
+      db.selectFrom("settings").select("docs").where("businessId", "=", ctx.businessId).executeTakeFirst(),
+    ]);
+    const dueDays = normalizeDocBrand(docRow?.docs).invoiceDueDays;
+    const dueLine = dueDays > 0
+      ? ` Due by ${addDays(new Date(), dueDays).toLocaleDateString("en-AU", { day: "numeric", month: "long", timeZone: "Australia/Brisbane" })}.`
+      : "";
     const url = `${linkBase(input.origin)}/i/${j.publicToken}`;
     const inv = invoiceNum(j.num);
     const first = j.customer.split(" ")[0];
@@ -42,9 +50,10 @@ export async function handle(request: Request) {
       to: input.to,
       fromName: brand.name,
       replyTo: brand.email || undefined,
+      cc: brand.cc,
       subject: paid ? `Receipt from ${brand.name} (${inv})` : `Invoice ${inv} from ${brand.name} · ${total}`,
       html: layout({
-        brand: brand.name,
+        brand,
         heading: paid ? `Receipt ${inv} · ${total} paid` : `Invoice ${inv} · ${total}`,
         paragraphs: [
           `Hi ${esc(first)},`,
@@ -53,7 +62,7 @@ export async function handle(request: Request) {
             : paid
               ? `Thanks for your payment for <b>${esc(j.service || "our work")}</b>. Your receipt is below.`
               : `Thanks for choosing us for <b>${esc(j.service || "the work")}</b>${j.address ? ` at ${esc(j.address)}` : ""}. Here's your invoice.`,
-          paid ? "" : `Amount due: <b>${total}</b>.`,
+          paid ? "" : `Amount due: <b>${total}</b>.${dueLine}`,
         ].filter(Boolean),
         cta: { label: paid ? "View receipt" : "View & pay invoice", url },
         footer: [brand.phone && `Questions? Call ${esc(brand.phone)}`, brand.email && `or reply to this email`].filter(Boolean).join(" "),

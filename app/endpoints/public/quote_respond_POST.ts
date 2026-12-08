@@ -13,6 +13,8 @@ export async function handle(request: Request) {
     const q = await db.selectFrom("quotes").selectAll().where("publicToken", "=", input.token).executeTakeFirst();
     if (!q) throw new Error("This link isn't valid any more.");
     if (q.status !== "Awaiting") throw new Error(q.status === "Declined" ? "This quote was declined." : "This quote has already been accepted. Thanks!");
+    if (input.action === "accept" && q.expiresAt && q.expiresAt.getTime() < Date.now())
+      throw new Error("This quote has expired. Please contact the business for an updated quote.");
     const status = input.action === "accept" ? "Accepted" : "Declined";
     await db
       .updateTable("quotes")

@@ -17,6 +17,49 @@ export const SETTINGS: Guide[] = [
     related: ["create-quote", "website-form"],
   },
   {
+    slug: "branding",
+    title: "Branding: your logo, colour and terms on quotes and invoices",
+    summary: "Make every quote, invoice and customer email look like your business, and choose what customers see.",
+    category: "settings",
+    audience: "office",
+    minutes: 4,
+    cover: "settings-branding.webp",
+    keywords: ["logo", "brand", "branding", "colour", "color", "terms", "conditions", "expiry", "due date", "cc", "bookkeeper", "gst", "hide prices", "unit price", "pdf"],
+    blocks: [
+      { p: "Go to **Settings → Branding & documents**. Changes show straight away in the preview on the right (tap **Quote** or **Invoice** to switch). Tap **Save** when you're happy." },
+      { img: "settings-branding.webp", caption: "Branding & documents: your logo, colour, columns and terms, with a live preview.", wide: true },
+      { h: "Your brand" },
+      {
+        list: [
+          "**Logo**: tap **Upload logo** and pick a PNG, JPEG or WebP (up to 2 MB). A wide logo on a white or clear background looks best. It appears at the top of quotes, invoices and every email your customers get.",
+          "**Brand colour**: pick a swatch or type your colour code (like #3F8F1F). It's used for the lines, headings and the Accept and Pay buttons.",
+          "**Business details**: your name, ABN, address, phone and email print on every document. Tap **Edit** to change them.",
+        ],
+      },
+      { h: "What customers see" },
+      { p: "Choose the columns: **Quantities**, **Unit prices**, **Line item totals**, and **Subtotal, discount and GST**. The total always shows. To keep your rates private, switch off quantities and unit prices." },
+      { h: "Quotes" },
+      {
+        list: [
+          "**Quote expiry**: how long the customer has to accept, from when you send it. After that the quote page says it's expired and asks them to contact you. Send the quote again to give them more time.",
+          "**Add GST to new quotes**: the starting setting for each new quote. You can still switch it on each quote.",
+          "**Quote terms**: printed at the bottom of every quote, for example what's included and your terms and conditions.",
+        ],
+      },
+      { h: "Invoices" },
+      {
+        list: [
+          "**Payment due**: on receipt, or within 7, 14 or 30 days. The due date shows on the invoice and in the email.",
+          "**Payment terms**: printed at the bottom of every invoice. Your bank details are added for you from [Payment settings](/guides/payment-settings).",
+        ],
+      },
+      { h: "Sending" },
+      { p: "**CC these addresses**: up to 5 addresses (for example your bookkeeper) are copied on every quote, invoice and receipt you email." },
+      { tip: "Customers can print or save any quote or invoice as a PDF from its page with **Print / save PDF**. It prints with your logo and colour." },
+    ],
+    related: ["create-quote", "collect-payment", "payment-settings"],
+  },
+  {
     slug: "payment-settings",
     title: "Payment settings",
     summary: "Choose how clients can pay, which card provider to use, direct debit and your bank details.",

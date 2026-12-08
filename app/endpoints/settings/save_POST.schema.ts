@@ -1,6 +1,7 @@
 import { z } from "zod";
 import superjson from "superjson";
 import { apiFetch } from "../../helpers/apiFetch";
+import { INVOICE_DUE_OPTIONS, QUOTE_EXPIRY_OPTIONS } from "../../helpers/docBrand";
 
 const str = (max = 200) => z.string().trim().max(max);
 
@@ -20,6 +21,22 @@ export const schema = z.object({
   remindersEnabled: z.boolean().optional(),
   reminderHours: z.union([z.literal(2), z.literal(24), z.literal(48)]).optional(),
   reminderMessage: z.string().trim().max(300).nullable().optional(),
+  docs: z
+    .object({
+      logoUrl: z.string().url().max(500).nullable(),
+      color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+      showQty: z.boolean(),
+      showUnitPrice: z.boolean(),
+      showLineTotals: z.boolean(),
+      showTotals: z.boolean(),
+      quoteTerms: z.string().trim().max(2000),
+      invoiceTerms: z.string().trim().max(2000),
+      quoteExpiryDays: z.number().int().refine((n) => QUOTE_EXPIRY_OPTIONS.includes(n)),
+      invoiceDueDays: z.number().int().refine((n) => INVOICE_DUE_OPTIONS.includes(n)),
+      cc: z.array(z.string().trim().email().max(200)).max(5),
+      gstDefault: z.boolean(),
+    })
+    .optional(),
 });
 export type InputType = z.infer<typeof schema>;
 export type OutputType = { ok: true };

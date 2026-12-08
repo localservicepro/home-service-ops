@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, XCircle, Printer } from "lucide-react";
+import { CheckCircle2, Clock, XCircle, Printer } from "lucide-react";
 import { getPublicDoc } from "../endpoints/public/doc_GET.schema";
 import { postQuoteRespond } from "../endpoints/public/quote_respond_POST.schema";
 import { DocView } from "../components/DocView";
@@ -33,10 +33,14 @@ export default function PublicQuotePage() {
       <div className={`${styles.banner} ${styles.ok}`}><CheckCircle2 size={18} /> Quote accepted. {doc.business.name} will be in touch to book it in.</div>
     ) : s === "Declined" ? (
       <div className={`${styles.banner} ${styles.no}`}><XCircle size={18} /> This quote was declined.</div>
+    ) : doc.expired ? (
+      <div className={`${styles.banner} ${styles.no}`}>
+        <Clock size={18} /> This quote has expired. Please contact {doc.business.name}{doc.business.phone ? ` on ${doc.business.phone}` : ""} for an updated quote.
+      </div>
     ) : null;
 
   const actions =
-    s === "Awaiting" ? (
+    s === "Awaiting" && !doc.expired ? (
       declining ? (
         <>
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder="Anything we should know? (optional)" />

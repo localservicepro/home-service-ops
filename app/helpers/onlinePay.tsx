@@ -26,6 +26,8 @@ export async function markJobPaidOnline(jobId: number, provider: PayProvider) {
     await maybeSendReviews(updated.businessId);
     const { maybeSyncXero } = await import("./xero");
     await maybeSyncXero(updated.businessId);
+    const { maybeBookNextVisit } = await import("./repeatJobs");
+    await maybeBookNextVisit(jobId);
     await pushJobPaid(jobId, { stripe: "card", square: "Square", gocardless: "direct debit", xero: "Xero" }[provider]);
   }
   return !!updated;

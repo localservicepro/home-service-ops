@@ -1,5 +1,6 @@
 import { db } from "./db";
 import { APP_URL, env } from "./serverEnv";
+import { DEFAULT_BRAND_COLOR, normalizeDocBrand, textOn } from "./docBrand";
 
 // Server-only. Branded transactional email via Resend. Sends from hello@EMAIL_DOMAIN with the
 // business's name as the sender and replies going to the business's own inbox.
@@ -21,12 +22,21 @@ export function isValidOrigin(o: string) {
   return /^https:\/\/[^/]+$/.test(o) || /^http:\/\/localhost(:\d+)?$/.test(o);
 }
 
-type Brand = { name: string; email: string; phone: string };
+export type Brand = {
+  name: string;
+  email: string;
+  phone: string;
+  /** From Branding & documents: shown in the header of customer emails. */
+  logoUrl: string | null;
+  color: string;
+  /** Copied on quote and invoice emails. */
+  cc: string[];
+};
 
 export async function businessBrand(businessId: number): Promise<Brand> {
   const [b, s, owner] = await Promise.all([
     db.selectFrom("businesses").select("name").where("id", "=", businessId).executeTakeFirstOrThrow(),
-    db.selectFrom("settings").select("business").where("businessId", "=", businessId).executeTakeFirst(),
+    db.selectFrom("settings").select(["business", "docs"]).where("businessId", "=", businessId).executeTakeFirst(),
     db
       .selectFrom("memberships")
       .innerJoin("users", "users.id", "memberships.userId")
@@ -36,21 +46,49 @@ export async function businessBrand(businessId: number): Promise<Brand> {
       .executeTakeFirst(),
   ]);
   const info = (s?.business ?? {}) as { name?: string; email?: string; phone?: string };
-  return { name: info.name || b.name, email: info.email || owner?.email || "", phone: info.phone || "" };
+  const docs = normalizeDocBrand(s?.docs);
+  return {
+    name: info.name || b.name,
+    email: info.email || owner?.email || "",
+    phone: info.phone || "",
+    logoUrl: docs.logoUrl,
+    color: docs.color,
+    cc: docs.cc,
+  };
 }
 
-/** Simple, mobile-friendly email body with an optional call-to-action button. */
-export function layout(opts: { brand: string; heading: string; paragraphs: string[]; cta?: { label: string; url: string }; footer?: string }) {
+/**
+ * Simple, mobile-friendly email body with an optional call-to-action button.
+ * `brand` as a plain name is the app's own look (account emails). Pass the business's
+ * Brand for customer emails: their logo, name and colour.
+ */
+export function layout(opts: {
+  brand: string | Pick<Brand, "name" | "logoUrl" | "color">;
+  heading: string;
+  paragraphs: string[];
+  cta?: { label: string; url: string };
+  footer?: string;
+}) {
+  const custom = typeof opts.brand === "object";
+  const name = typeof opts.brand === "string" ? opts.brand : opts.brand.name;
+  const color = custom ? (opts.brand as Brand).color || DEFAULT_BRAND_COLOR : DEFAULT_BRAND_COLOR;
+  const logo = custom ? (opts.brand as Brand).logoUrl : null;
   const ps = opts.paragraphs.map((p) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#33475e">${p}</p>`).join("");
+  const btnBg = custom ? `background:${color}` : `background:#0C6FD0;background-image:linear-gradient(135deg,#0C6FD0,#35C6F4)`;
   const cta = opts.cta
-    ? `<p style="margin:22px 0"><a href="${esc(opts.cta.url)}" style="display:inline-block;background:#0C6FD0;background-image:linear-gradient(135deg,#0C6FD0,#35C6F4);color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 22px;border-radius:12px">${esc(opts.cta.label)}</a></p>` +
-      `<p style="margin:0 0 14px;font-size:12px;color:#7a8ba0">Or open this link: <a href="${esc(opts.cta.url)}" style="color:#0C6FD0;word-break:break-all">${esc(opts.cta.url)}</a></p>`
+    ? `<p style="margin:22px 0"><a href="${esc(opts.cta.url)}" style="display:inline-block;${btnBg};color:${custom ? textOn(color) : "#fff"};text-decoration:none;font-weight:700;font-size:15px;padding:13px 22px;border-radius:12px">${esc(opts.cta.label)}</a></p>` +
+      `<p style="margin:0 0 14px;font-size:12px;color:#7a8ba0">Or open this link: <a href="${esc(opts.cta.url)}" style="color:${custom ? color : "#0C6FD0"};word-break:break-all">${esc(opts.cta.url)}</a></p>`
     : "";
+  const header = custom
+    ? `<tr><td style="border-top:5px solid ${color};padding:20px 24px 14px;border-bottom:1px solid #eef3f9">` +
+      (logo ? `<img src="${esc(logo)}" alt="${esc(name)}" height="56" style="display:block;height:56px;max-width:220px;width:auto;border:0;margin:0 0 8px">` : "") +
+      `<div style="font-weight:800;font-size:17px;color:#08172B">${esc(name)}</div></td></tr>`
+    : `<tr><td style="background:#08172B;padding:18px 24px;color:#fff;font-weight:800;font-size:17px">${esc(name)}</td></tr>`;
   return [
     `<!doctype html><html><body style="margin:0;background:#F4F8FC;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif">`,
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F8FC;padding:24px 12px"><tr><td align="center">`,
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #DCE6F2">`,
-    `<tr><td style="background:#08172B;padding:18px 24px;color:#fff;font-weight:800;font-size:17px">${esc(opts.brand)}</td></tr>`,
+    header,
     `<tr><td style="padding:26px 24px 10px"><h1 style="margin:0 0 16px;font-size:21px;color:#08172B">${esc(opts.heading)}</h1>${ps}${cta}</td></tr>`,
     `<tr><td style="padding:14px 24px 22px;font-size:12px;color:#8fa3bc;border-top:1px solid #eef3f9">${opts.footer ? `${opts.footer}<br>` : ""}Sent with Home Service Ops by Local Service Pro</td></tr>`,
     `</table></td></tr></table></body></html>`,
@@ -64,11 +102,13 @@ export class EmailNotConfiguredError extends Error {
   }
 }
 
-export async function sendAppEmail(opts: { to: string; subject: string; html: string; text: string; fromName: string; replyTo?: string }) {
+export async function sendAppEmail(opts: { to: string; subject: string; html: string; text: string; fromName: string; replyTo?: string; cc?: string[] }) {
+  const cc = (opts.cc ?? []).filter((c) => c.toLowerCase() !== opts.to.toLowerCase()).slice(0, 5);
   const fromName = opts.fromName.replace(/[<>"]/g, "").slice(0, 60) || "Home Service Ops";
   const message = {
     from: `${fromName} <hello@${SEND_DOMAIN}>`,
     to: [opts.to],
+    ...(cc.length ? { cc } : {}),
     subject: opts.subject,
     html: opts.html,
     text: opts.text,

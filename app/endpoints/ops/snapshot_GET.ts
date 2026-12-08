@@ -1,4 +1,5 @@
 import superjson from "superjson";
+import { normalizeDocBrand } from "../../helpers/docBrand";
 import type { PayProof } from "./snapshot_GET.schema";
 import { sql } from "kysely";
 import { db } from "../../helpers/db";
@@ -71,6 +72,9 @@ export async function handle(request: Request) {
         workElapsedMs: j.workElapsedMs,
         photos: arr<string>(j.photos),
         payProof: arr<PayProof>(j.payProof).filter((p) => p && typeof p.url === "string"),
+        nextJobId: j.nextJobId,
+        repeatOfId: j.repeatOfId,
+        repeatNote: office ? j.repeatNote : null,
         customFields: arr<{ label: string; value: string }>(j.customFields).filter((f) => f && typeof f.label === "string" && typeof f.value === "string"),
         stripeLinkUrl: j.stripeLinkUrl,
         stripeLinkAmount: j.stripeLinkAmount == null ? null : Number(j.stripeLinkAmount),
@@ -108,6 +112,7 @@ export async function handle(request: Request) {
         sentAt: q.sentAt,
         sentTo: q.sentTo,
         viewedAt: q.viewedAt,
+        expiresAt: q.expiresAt,
         jobNum: q.jobNum,
         requestJobId: q.requestJobId,
         lines: lines(q.lines),
@@ -160,6 +165,7 @@ export async function handle(request: Request) {
           : { name: "", bank: "", bsb: "", acct: "" },
         cardProvider: settings?.cardProvider === "square" ? "square" : "stripe",
         directDebit: settings?.directDebit ?? true,
+        docs: normalizeDocBrand(settings?.docs),
       },
     };
     return new Response(superjson.stringify(out satisfies OutputType));

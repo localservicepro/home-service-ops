@@ -46,7 +46,8 @@ export function QuoteBuilder({
   const [addingAddr, setAddingAddr] = useState(false);
   const [lines, setLines] = useState<EditLine[]>([]);
   const [discount, setDiscount] = useState("");
-  const [gst, setGst] = useState(true);
+  // New quotes start with the business's GST setting (Branding & documents).
+  const [gst, setGst] = useState(quote ? quote.gst : (data.settings.docs?.gstDefault ?? true));
   const [note, setNote] = useState("");
   const [customName, setCustomName] = useState("");
   const [customPrice, setCustomPrice] = useState("");

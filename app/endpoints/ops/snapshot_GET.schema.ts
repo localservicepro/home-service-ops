@@ -1,3 +1,4 @@
+import type { DocBrand } from "../../helpers/docBrand";
 import { apiFetch } from "../../helpers/apiFetch";
 import { z } from "zod";
 import superjson from "superjson";
@@ -55,6 +56,11 @@ export type Job = {
   photos: string[];
   /** Proof of payment photos (a bank transfer screenshot, a cash receipt). */
   payProof: PayProof[];
+  /** Repeating jobs: the visit booked after this one, and the one this follows. */
+  nextJobId?: number | null;
+  repeatOfId?: number | null;
+  /** Why the next visit couldn't be booked automatically (office). */
+  repeatNote?: string | null;
   /** Extra details as label/value pairs (entered in the app or synced from LeadConnector). */
   customFields: { label: string; value: string }[];
   stripeLinkUrl: string | null;
@@ -99,6 +105,8 @@ export type Quote = {
   sentAt: Date | null;
   sentTo: string | null;
   viewedAt: Date | null;
+  /** Last day the customer can accept it (set when sent, if the business uses quote expiry). */
+  expiresAt?: Date | null;
   jobNum: string | null;
   /** The request job this quote was written for (booking it books that job). */
   requestJobId?: number | null;
@@ -143,6 +151,8 @@ export type Settings = {
   cardProvider?: "stripe" | "square";
   /** Offer GoCardless direct debit on invoices (when connected). */
   directDebit?: boolean;
+  /** Branding & documents: logo, colour, columns, terms, expiry, CC, GST default. */
+  docs: DocBrand;
 };
 
 export type OutputType = {
