@@ -55,6 +55,11 @@ export type Job = {
   photos: string[];
   /** Proof of payment photos (a bank transfer screenshot, a cash receipt). */
   payProof: PayProof[];
+  /** Repeating jobs: the visit booked after this one, and the one this follows. */
+  nextJobId?: number | null;
+  repeatOfId?: number | null;
+  /** Why the next visit couldn't be booked automatically (office). */
+  repeatNote?: string | null;
   /** Extra details as label/value pairs (entered in the app or synced from LeadConnector). */
   customFields: { label: string; value: string }[];
   stripeLinkUrl: string | null;

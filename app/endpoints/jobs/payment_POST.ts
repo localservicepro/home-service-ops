@@ -5,6 +5,7 @@ import { syncJobsToCalendar } from "../../helpers/calendarSync";
 import { pushToLc } from "../../helpers/lcSync";
 import { maybeSendReviews } from "../../helpers/reviews";
 import { maybeSyncXero } from "../../helpers/xero";
+import { maybeBookNextVisit } from "../../helpers/repeatJobs";
 import type { Json } from "../../helpers/schema";
 import type { PayProof } from "../ops/snapshot_GET.schema";
 import { ANY_MEMBER, ForbiddenError, assertJobAccess, errorResponse, isOffice, requireMember } from "../../helpers/tenant";
@@ -52,6 +53,7 @@ export async function handle(request: Request) {
         await pushToLc(biz, { jobIds: [job.id] });
         await maybeSendReviews(biz);
         await maybeSyncXero(biz);
+        await maybeBookNextVisit(job.id);
       }
     } else if (input.action === "sent") {
       if (job.status !== "Done") throw new Error("Only a finished job that isn't paid yet can be waiting for payment.");

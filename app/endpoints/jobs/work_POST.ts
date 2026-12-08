@@ -3,6 +3,7 @@ import { db } from "../../helpers/db";
 import { syncJobsToCalendar } from "../../helpers/calendarSync";
 import { pushToLc } from "../../helpers/lcSync";
 import { maybeSendReviews } from "../../helpers/reviews";
+import { maybeBookNextVisit } from "../../helpers/repeatJobs";
 import { maybeSyncXero } from "../../helpers/xero";
 import { ANY_MEMBER, assertJobAccess, errorResponse, requireMember } from "../../helpers/tenant";
 import { schema, OutputType } from "./work_POST.schema";
@@ -67,6 +68,7 @@ export async function handle(request: Request) {
     await pushToLc(ctx.businessId, { jobIds: [input.id] });
     if (input.action !== "start") await maybeSendReviews(ctx.businessId);
     if (input.action !== "start") await maybeSyncXero(ctx.businessId);
+    if (input.action !== "start") await maybeBookNextVisit(input.id);
     return new Response(superjson.stringify({ ok: true } satisfies OutputType));
   } catch (error) {
     return errorResponse(error);

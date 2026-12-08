@@ -25,6 +25,7 @@ import { AssignCrewSheet } from "../components/AssignCrewSheet";
 import { AddExtraSheet } from "../components/AddExtraSheet";
 import { PaymentSheet } from "../components/PaymentSheet";
 import { ProofOfPayment } from "../components/ProofOfPayment";
+import { RepeatCard } from "../components/RepeatCard";
 import { PhotoGallery } from "../components/PhotoGallery";
 import { JobReviewPanel } from "../components/GbpCard";
 import { JobXeroPanelInner } from "../components/XeroCard";
@@ -279,6 +280,9 @@ export default function JobDetailPage() {
             </>
           )}
         </div>
+
+        {/* repeating jobs: the next visit */}
+        <RepeatCard job={job} jobs={data.jobs} office={isAdmin} />
 
         {/* crew */}
         <div className={styles.card}>

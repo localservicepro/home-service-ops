@@ -277,6 +277,7 @@ export interface Jobs {
   payProvider: string | null;
   payState: PayState | null;
   phone: Generated<string>;
+  nextJobId: number | null;
   payProof: Generated<Json>;
   photos: Generated<Json>;
   price: Generated<Numeric>;
@@ -288,6 +289,8 @@ export interface Jobs {
   reminderSentAt: Timestamp | null;
   reminderSentTo: string | null;
   reminderStatus: string | null;
+  repeatNote: string | null;
+  repeatOfId: number | null;
   scheduledDate: Timestamp | null;
   scheduledTime: Generated<string>;
   service: Generated<string>;

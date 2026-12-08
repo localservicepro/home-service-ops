@@ -9,6 +9,7 @@ import { MonthCalendar } from "./MonthCalendar";
 import { Chip } from "./Chip";
 import { Initials } from "./Initials";
 import { Button } from "./Button";
+import { isRepeating, repeatLabel } from "../helpers/repeatShared";
 import styles from "./BookingSheet.module.css";
 
 const QUICK_TIMES = ["7:00 AM", "8:00 AM", "9:00 AM", "10:30 AM", "12:00 PM", "1:30 PM", "3:00 PM"];
@@ -114,6 +115,7 @@ export function BookingSheet({
               <Chip key={f} selected={freq === f} onClick={() => setFreq(f)}>{f}</Chip>
             ))}
           </div>
+          {isRepeating(freq) && <p className={styles.repeatHint}>The next visit ({repeatLabel(freq)}) is booked automatically when this one is finished.</p>}
         </div>
       </div>
     </BottomSheet>

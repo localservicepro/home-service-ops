@@ -6,6 +6,7 @@ import { syncJobsToCalendar } from "../../helpers/calendarSync";
 import { assertJobCapacity } from "../../helpers/billing";
 import { pushToLc } from "../../helpers/lcSync";
 import { maybeSendReviews } from "../../helpers/reviews";
+import { maybeBookNextVisit } from "../../helpers/repeatJobs";
 import { maybeSyncXero } from "../../helpers/xero";
 import { pushJobAssigned } from "../../helpers/push";
 import { ANY_MEMBER, ForbiddenError, assertJobAccess, errorResponse, isOffice, requireMember } from "../../helpers/tenant";
@@ -132,6 +133,8 @@ export async function handle(request: Request) {
     await syncJobsToCalendar([result.id]);
     await pushToLc(biz, { jobIds: [result.id] });
     if (input.status === "Done" || input.status === "Paid") await maybeSendReviews(biz);
+    // A repeating visit finished (or a finished visit set to repeat): book the next one.
+    if (input.status === "Done" || input.status === "Paid" || input.freq !== undefined) await maybeBookNextVisit(result.id);
     if (input.status === "Paid" || input.status === "Done") await maybeSyncXero(biz);
     if (input.staffId && input.staffId !== prevStaffId) await pushJobAssigned(result.id);
     return new Response(superjson.stringify(result satisfies OutputType));
