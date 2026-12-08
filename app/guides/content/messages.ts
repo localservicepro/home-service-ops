@@ -1,0 +1,67 @@
+import type { Guide } from "../types";
+
+export const MESSAGES: Guide[] = [
+  {
+    slug: "inbox",
+    title: "Inbox: text your clients",
+    summary: "See and reply to client texts from your own business number.",
+    category: "messages",
+    audience: "office",
+    minutes: 2,
+    cover: "inbox.webp",
+    keywords: ["sms", "text", "inbox", "messages", "chat", "mycrmsim"],
+    blocks: [
+      { p: "Inbox shows text conversations with your clients, one per phone number, matched to the client when we know them. It needs **SMS Gateway** connected in [Integrations](/guides/integrations)." },
+      { img: "inbox.webp", caption: "Inbox: conversations on the left, the chat and reply box on the right.", wide: true },
+      { list: ["Unread conversations are marked, and the menu shows a count. Read status is shared with your whole office team.", "Reply in the box at the bottom. Photos they send show in the chat.", "Call them or open their client record from the top of the conversation.", "It refreshes by itself every few seconds."] },
+      { note: "Inbox covers texts through SMS Gateway only. Conversations inside LeadConnector stay there." },
+    ],
+    related: ["message-prefs", "integrations"],
+  },
+  {
+    slug: "message-prefs",
+    title: "How clients hear from you: email or text",
+    summary: "Choose email, SMS or both for quotes, invoices, review requests and reminders.",
+    category: "messages",
+    audience: "office",
+    minutes: 2,
+    cover: "settings.webp",
+    keywords: ["email", "sms", "both", "preferences", "channel"],
+    blocks: [
+      { p: "In **Settings → How clients hear from you**, choose **Email**, **SMS** or **Both** for each kind of message:" },
+      { table: [["Quotes", "With a link to view and accept"], ["Invoices & receipts", "With a link to view and pay"], ["Google review requests", "Sent after a job"], ["Job reminders", "Before each booking"]], head: ["Message", "What it includes"] },
+      { note: "Without SMS Gateway, everything goes by email, but your choice is kept for when you connect it. You can still choose differently each time you send." },
+    ],
+    related: ["reminders", "inbox"],
+  },
+  {
+    slug: "reminders",
+    title: "Job reminders",
+    summary: "Remind clients before each booking automatically.",
+    category: "messages",
+    audience: "office",
+    minutes: 2,
+    keywords: ["reminder", "appointment", "confirmation", "day before"],
+    blocks: [
+      { steps: ["Go to **Settings → Job reminders** and switch on **Remind clients before a job**.", "Choose when: **2 hours before**, **The day before** or **2 days before**.", "Add an optional note (up to 300 characters), such as *Please leave the side gate unlocked*, and tap **Save note**.", "Tap **Send me a sample** to see it."] },
+      { list: ["If a job moves, the client gets a fresh reminder with the new time.", "A reminder never goes out once the job has started.", "Jobs with no time count as 8:00 am."] },
+    ],
+    related: ["message-prefs", "book-a-job"],
+  },
+  {
+    slug: "notifications",
+    title: "Phone notifications",
+    summary: "Get a buzz for new enquiries, quote replies, payments, reviews and new jobs.",
+    category: "messages",
+    audience: "everyone",
+    minutes: 2,
+    keywords: ["push", "notifications", "alerts", "phone"],
+    blocks: [
+      { p: "Notifications come to the Android app. Turn them on in **Settings → Notifications** (crew: **Profile**). Choose what you get:" },
+      { table: [["New enquiries and leads", "Website form and LeadConnector"], ["Quote replies", "Accepted or declined"], ["Payments received", "Invoices paid online"], ["New Google reviews", "When your profile is connected with Google"], ["Jobs assigned to me", "Crew"]], head: ["Notification", "When"] },
+      { p: "Tap **Send a test** to check. If it's blocked, turn notifications on for the app in your phone's Settings." },
+      { tip: "With SMS Gateway you can also get a text for new enquiries: **Text me about new enquiries** in its settings." },
+    ],
+    related: ["android-app", "requests"],
+  },
+];
