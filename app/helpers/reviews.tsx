@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { db } from "./db";
-import { PUBLIC_APP_URL, businessBrand, esc, layout, sendAppEmail } from "./mailer";
+import { PUBLIC_APP_URL, businessBrand, esc, layout, sendAppEmail, type Brand } from "./mailer";
 import { API_URL } from "./serverEnv";
 import { sendSms, smsState } from "./sms";
 import { getMessagePrefs } from "./messagePrefs";
@@ -151,7 +151,7 @@ async function unsubscribeUrl(clientId: number) {
   return `${API_URL}/public/review_optout?t=${token}`;
 }
 
-function buildEmail(o: { brand: string; firstName: string; message: string; url: string; optOut?: string }) {
+function buildEmail(o: { brand: Brand; firstName: string; message: string; url: string; optOut?: string }) {
   const hi = o.firstName ? `Hi ${esc(o.firstName)},` : "Hi there,";
   const body = esc(o.message).replace(/\n+/g, "<br>");
   const html = layout({
@@ -162,7 +162,7 @@ function buildEmail(o: { brand: string; firstName: string; message: string; url:
     footer: o.optOut ? `Don't want these emails? <a href="${esc(o.optOut)}" style="color:#8fa3bc">Unsubscribe from review requests</a>.` : undefined,
   });
   const text = `${o.firstName ? `Hi ${o.firstName},` : "Hi there,"}\n\n${o.message}\n\nLeave a Google review: ${o.url}${o.optOut ? `\n\nUnsubscribe from review requests: ${o.optOut}` : ""}`;
-  return { html, text, subject: `How did we do? — ${o.brand}` };
+  return { html, text, subject: `How did we do? — ${o.brand.name}` };
 }
 
 type SendResult = { status: "sent" | "skipped"; reason?: string };
@@ -211,7 +211,7 @@ export async function sendReviewRequest(businessId: number, jobId: number, opts:
     db.selectFrom("settings").select("reviewMessage").where("businessId", "=", businessId).executeTakeFirst(),
   ]);
   const mail = buildEmail({
-    brand: brand.name,
+    brand,
     firstName: (job.clientName || job.customer || "").trim().split(/\s+/)[0] ?? "",
     message: s?.reviewMessage?.trim() || DEFAULT_REVIEW_MESSAGE,
     url: linkFor(gbp),
@@ -252,7 +252,7 @@ export async function sendReviewTest(businessId: number, to: string) {
     businessBrand(businessId),
     db.selectFrom("settings").select("reviewMessage").where("businessId", "=", businessId).executeTakeFirst(),
   ]);
-  const mail = buildEmail({ brand: brand.name, firstName: "", message: s?.reviewMessage?.trim() || DEFAULT_REVIEW_MESSAGE, url: linkFor(gbp) });
+  const mail = buildEmail({ brand, firstName: "", message: s?.reviewMessage?.trim() || DEFAULT_REVIEW_MESSAGE, url: linkFor(gbp) });
   await sendAppEmail({ to, subject: `[Test] ${mail.subject}`, html: mail.html, text: mail.text, fromName: brand.name });
 }
 

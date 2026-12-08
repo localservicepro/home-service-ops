@@ -1,4 +1,5 @@
 import superjson from "superjson";
+import { normalizeDocBrand } from "../../helpers/docBrand";
 import type { PayProof } from "./snapshot_GET.schema";
 import { sql } from "kysely";
 import { db } from "../../helpers/db";
@@ -111,6 +112,7 @@ export async function handle(request: Request) {
         sentAt: q.sentAt,
         sentTo: q.sentTo,
         viewedAt: q.viewedAt,
+        expiresAt: q.expiresAt,
         jobNum: q.jobNum,
         requestJobId: q.requestJobId,
         lines: lines(q.lines),
@@ -163,6 +165,7 @@ export async function handle(request: Request) {
           : { name: "", bank: "", bsb: "", acct: "" },
         cardProvider: settings?.cardProvider === "square" ? "square" : "stripe",
         directDebit: settings?.directDebit ?? true,
+        docs: normalizeDocBrand(settings?.docs),
       },
     };
     return new Response(superjson.stringify(out satisfies OutputType));

@@ -42,7 +42,7 @@ export async function handle(request: Request) {
         to: ctx.user.email,
         fromName: brand.name,
         subject: `[Sample] ${copy.subject}`,
-        html: layout({ brand: brand.name, heading: copy.heading, paragraphs: copy.paragraphs.map((p) => esc(p)) }),
+        html: layout({ brand, heading: copy.heading, paragraphs: copy.paragraphs.map((p) => esc(p)) }),
         text: copy.paragraphs.join("\n\n"),
       });
       sentTo.push(ctx.user.email);

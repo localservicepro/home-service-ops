@@ -64,6 +64,13 @@ export default function QuoteDetailPage() {
         <div className={styles.stamp}>
           {quote.status === "Converted" ? `Booked as ${quote.jobNum}` : `${quote.status} · ${opsFormat.timeAgo(quote.statusChangedAt)}`}
         </div>
+        {quote.status === "Awaiting" && quote.sentAt && quote.expiresAt && (
+          <div className={`${styles.stamp} ${new Date(quote.expiresAt).getTime() < Date.now() ? styles.expired : ""}`}>
+            {new Date(quote.expiresAt).getTime() < Date.now() ? "Expired" : "Valid until"}{" "}
+            {new Date(quote.expiresAt).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}
+            {new Date(quote.expiresAt).getTime() < Date.now() ? ". Send it again to give them more time." : ""}
+          </div>
+        )}
       </section>
 
       <div className={styles.body}>

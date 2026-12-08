@@ -1,10 +1,16 @@
 import { db } from "./db";
 import { pricing } from "./pricing";
+import { addDays, normalizeDocBrand, type DocBrand } from "./docBrand";
 
 // Server-only. Customer-facing view of a quote or an invoice (a job), looked up by its
 // unguessable public token. Only fields a customer should see are returned.
 
 export type PublicLine = { name: string; qty: number; price: number; addon: boolean };
+/** How the document looks, from the business's Branding & documents settings. */
+export type DocStyle = Pick<DocBrand, "logoUrl" | "color" | "showQty" | "showUnitPrice" | "showLineTotals" | "showTotals"> & {
+  /** Quote terms or invoice terms, printed at the bottom. */
+  terms: string;
+};
 export type PublicDoc = {
   kind: "quote" | "invoice";
   num: string;
@@ -18,7 +24,14 @@ export type PublicDoc = {
   total: number;
   note: string;
   business: { name: string; phone: string; email: string; abn: string; address: string; website: string };
+  style: DocStyle;
   quoteStatus?: "Awaiting" | "Accepted" | "Declined" | "Converted";
+  /** Quote: last day it can be accepted (null = no expiry). */
+  validUntil?: Date | null;
+  /** Quote: past its expiry and not yet answered. */
+  expired?: boolean;
+  /** Invoice: when payment is due (null = on receipt). */
+  dueDate?: Date | null;
   invoice?: {
     paid: boolean;
     payOnline: boolean;
@@ -42,6 +55,18 @@ const toLines = (v: unknown): PublicLine[] =>
     addon: l.kind === "addon",
   }));
 
+export function styleFor(d: DocBrand, kind: "quote" | "invoice"): DocStyle {
+  return {
+    logoUrl: d.logoUrl,
+    color: d.color,
+    showQty: d.showQty,
+    showUnitPrice: d.showUnitPrice,
+    showLineTotals: d.showLineTotals,
+    showTotals: d.showTotals,
+    terms: kind === "quote" ? d.quoteTerms : d.invoiceTerms,
+  };
+}
+
 export const invoiceNum = (jobNum: string) => "INV-" + jobNum.replace(/^LC-/, "");
 
 async function brand(businessId: number) {
@@ -50,6 +75,7 @@ async function brand(businessId: number) {
   const biz = await db.selectFrom("businesses").select("name").where("id", "=", businessId).executeTakeFirstOrThrow();
   return {
     settings: s,
+    docs: normalizeDocBrand(s?.docs),
     business: {
       name: b.name || biz.name,
       phone: b.phone || "",
@@ -65,8 +91,9 @@ export async function loadPublicDoc(kind: "quote" | "invoice", token: string): P
   if (kind === "quote") {
     const q = await db.selectFrom("quotes").selectAll().where("publicToken", "=", token).executeTakeFirst();
     if (!q) return null;
-    const { business } = await brand(q.businessId);
+    const { business, docs } = await brand(q.businessId);
     const lines = toLines(q.lines);
+    const expired = q.status === "Awaiting" && !!q.expiresAt && q.expiresAt.getTime() < Date.now();
     const t = pricing.calcTotals(lines, q.discount, q.gst);
     return {
       id: q.id,
@@ -81,12 +108,15 @@ export async function loadPublicDoc(kind: "quote" | "invoice", token: string): P
       total: lines.length ? t.total : Number(q.price),
       note: q.note,
       business,
+      style: styleFor(docs, "quote"),
       quoteStatus: q.status,
+      validUntil: q.expiresAt,
+      expired,
     };
   }
   const j = await db.selectFrom("jobs").selectAll().where("publicToken", "=", token).executeTakeFirst();
   if (!j) return null;
-  const { business, settings } = await brand(j.businessId);
+  const { business, settings, docs } = await brand(j.businessId);
   const lines = toLines(j.lines);
   const t = pricing.calcTotals(lines, j.discount, j.gst);
   const accept = (settings?.accept ?? {}) as { online?: boolean; bank?: boolean };
@@ -114,6 +144,8 @@ export async function loadPublicDoc(kind: "quote" | "invoice", token: string): P
     total: Number(j.price),
     note: "",
     business,
+    style: styleFor(docs, "invoice"),
+    dueDate: j.status !== "Paid" && docs.invoiceDueDays > 0 && j.invoiceSentAt ? addDays(j.invoiceSentAt, docs.invoiceDueDays) : null,
     invoice: {
       paid: j.status === "Paid",
       payOnline: !!card,

@@ -21,7 +21,20 @@
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 18px;
-  border-bottom: 2px solid var(--navy-900);
+  border-bottom: 3px solid var(--brand, var(--navy-900));
+}
+.from {
+  min-width: 0;
+}
+.logo {
+  display: block;
+  max-width: 180px;
+  max-height: 72px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+.logo + .biz {
+  font-size: 16px;
 }
 .biz {
   font-size: 20px;
@@ -45,7 +58,15 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--brand, var(--primary));
+}
+.docType .late {
+  color: var(--error);
+  font-weight: 700;
+}
+.docType .due {
+  color: var(--foreground);
+  font-weight: 600;
 }
 .docType b {
   font-size: 17px;
@@ -92,15 +113,14 @@
   padding: 0 0 8px;
   border-bottom: 1px solid var(--border);
 }
-.table th:nth-child(2),
-.table td:nth-child(2) {
+.table .num {
   text-align: center;
   width: 48px;
 }
-.table th:last-child,
-.table td:last-child {
+.table .money {
   text-align: right;
-  width: 100px;
+  width: 96px;
+  white-space: nowrap;
 }
 .table td {
   padding: 11px 0;
@@ -127,7 +147,7 @@
 .grand {
   margin-top: 4px;
   padding-top: 10px;
-  border-top: 2px solid var(--navy-900);
+  border-top: 2px solid var(--brand, var(--navy-900));
   font-size: 18px;
   font-weight: 800;
   color: var(--foreground);
@@ -147,6 +167,34 @@
   flex-direction: column;
   gap: 10px;
 }
+.terms {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.terms h3 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.terms p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+  white-space: pre-wrap;
+}
+.compact {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+.compact .sheet {
+  box-shadow: none;
+  max-width: none;
+}
 .footer {
   margin: 18px 0 0;
   text-align: center;
@@ -163,7 +211,35 @@
     box-shadow: none;
   }
   .actions,
-  .footer {
+  .terms {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.terms h3 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.terms p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+  white-space: pre-wrap;
+}
+.compact {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+.compact .sheet {
+  box-shadow: none;
+  max-width: none;
+}
+.footer {
     display: none;
   }
 }

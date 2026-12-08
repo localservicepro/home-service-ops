@@ -20,6 +20,7 @@ import {
   MapPin,
   BadgeCheck,
   Link as LinkIcon,
+  Palette,
   type LucideIcon,
 } from "lucide-react";
 import { useMe } from "../helpers/useMe";
@@ -109,6 +110,7 @@ export default function SettingsPage() {
     { to: "/settings/services", icon: Leaf, title: "Services & add-ons", sub: `${data?.services.length ?? 0} services · ${data?.addons.length ?? 0} add-ons` },
     { to: "/crew", icon: HardHat, title: "Crew", sub: "Your team, rates and who's available" },
     { to: "/settings/integrations", icon: Plug, title: "Integrations", sub: "Calendar, LeadConnector, payments, Xero, reviews" },
+    { to: "/settings/documents", icon: Palette, title: "Branding & documents", sub: "Logo, colour, terms and what customers see" },
     { to: "/settings/payments", icon: CreditCard, title: "Payment settings", sub: "Methods, card provider, bank details" },
     { to: "/settings/form", icon: Globe, title: "Website form", sub: "Quote request form for your website" },
     { to: "/settings/billing", icon: Receipt, title: "Plan & billing", sub: "Subscription, limits and invoices" },

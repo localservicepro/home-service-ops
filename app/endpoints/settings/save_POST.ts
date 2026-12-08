@@ -2,7 +2,10 @@ import superjson from "superjson";
 import { db } from "../../helpers/db";
 import { errorResponse, requireMember } from "../../helpers/tenant";
 import { queueAccountSync } from "../../helpers/salesBrain";
+import { STORAGE_URL } from "../../helpers/serverEnv";
 import { schema, OutputType } from "./save_POST.schema";
+
+const logoPrefix = (biz: number) => `${STORAGE_URL}/object/public/hso-public/brand/${biz}/`;
 
 export async function handle(request: Request) {
   try {
@@ -14,6 +17,8 @@ export async function handle(request: Request) {
       const cur = await db.selectFrom("settings").select("reviewRequestsEnabled").where("businessId", "=", ctx.businessId).executeTakeFirst();
       if (!cur?.reviewRequestsEnabled) patch.reviewEnabledAt = new Date();
     }
+    // The logo must be one this business uploaded (not any link on the internet).
+    if (input.docs?.logoUrl && !input.docs.logoUrl.startsWith(logoPrefix(ctx.businessId))) throw new Error("Please upload the logo again.");
     if (patch.reviewMessage === "") patch.reviewMessage = null;
     if (patch.reminderMessage === "") patch.reminderMessage = null;
     await db.transaction().execute(async (trx) => {

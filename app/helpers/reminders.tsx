@@ -76,7 +76,7 @@ export async function sendReminder(businessId: number, jobId: number): Promise<R
         fromName: brand.name,
         replyTo: brand.email || undefined,
         subject: copy.subject,
-        html: layout({ brand: brand.name, heading: copy.heading, paragraphs: copy.paragraphs.map((p) => esc(p)) }),
+        html: layout({ brand, heading: copy.heading, paragraphs: copy.paragraphs.map((p) => esc(p)) }),
         text: `${copy.paragraphs.join("\n\n")}`,
       });
       sentTo.push(job.email!);

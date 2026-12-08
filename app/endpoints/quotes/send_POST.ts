@@ -2,9 +2,13 @@ import superjson from "superjson";
 import { db } from "../../helpers/db";
 import { businessBrand, esc, isValidOrigin, layout, linkBase, sendAppEmail } from "../../helpers/mailer";
 import { pricing } from "../../helpers/pricing";
+import { addDays, normalizeDocBrand } from "../../helpers/docBrand";
 import { errorResponse, requireMember } from "../../helpers/tenant";
 import { sendSms } from "../../helpers/sms";
 import { schema, OutputType } from "./send_POST.schema";
+
+// A quote stays valid to the end of its last day (11:59 pm in eastern Australia, 13:59 UTC).
+const endOfDay = (d: Date) => new Date(d.toISOString().slice(0, 10) + "T13:59:59.000Z");
 
 export async function handle(request: Request) {
   try {
@@ -14,14 +18,21 @@ export async function handle(request: Request) {
     const q = await db.selectFrom("quotes").selectAll().where("id", "=", input.quoteId).where("businessId", "=", ctx.businessId).executeTakeFirst();
     if (!q) throw new Error("Quote not found");
     if (q.status === "Converted") throw new Error("This quote has already been booked as a job.");
-    const brand = await businessBrand(ctx.businessId);
+    const [brand, docRow] = await Promise.all([
+      businessBrand(ctx.businessId),
+      db.selectFrom("settings").select("docs").where("businessId", "=", ctx.businessId).executeTakeFirst(),
+    ]);
+    const docs = normalizeDocBrand(docRow?.docs);
+    // Each send starts the quote's validity from today (when the business sets an expiry).
+    const expiresAt = docs.quoteExpiryDays > 0 ? endOfDay(addDays(new Date(), docs.quoteExpiryDays)) : null;
+    const validLine = expiresAt ? ` It's valid until ${expiresAt.toLocaleDateString("en-AU", { day: "numeric", month: "long", timeZone: "Australia/Brisbane" })}.` : "";
     const url = `${linkBase(input.origin)}/q/${q.publicToken}`;
     const first = q.customer.split(" ")[0];
     const total = pricing.fmtMoney(Number(q.price));
     const paragraphs = [
       `Hi ${esc(first)},`,
       input.message ? esc(input.message).replace(/\n/g, "<br>") : `Thanks for the opportunity. Here's your quote for <b>${esc(q.service || "the work")}</b>${q.address ? ` at ${esc(q.address)}` : ""}.`,
-      `Total: <b>${total}</b>. You can view the full breakdown and accept it online.`,
+      `Total: <b>${total}</b>. You can view the full breakdown and accept it online.${validLine}`,
     ];
     const wantEmail = input.channel !== "sms";
     const wantSms = input.channel !== "email";
@@ -44,9 +55,10 @@ export async function handle(request: Request) {
       to: input.to,
       fromName: brand.name,
       replyTo: brand.email || undefined,
+      cc: brand.cc,
       subject: `Your quote from ${brand.name} (${q.num})`,
       html: layout({
-        brand: brand.name,
+        brand,
         heading: `Quote ${q.num} · ${total}`,
         paragraphs,
         cta: { label: "View & accept quote", url },
@@ -58,7 +70,7 @@ export async function handle(request: Request) {
     const sentTo = [emailedTo, textedTo && input.phone].filter(Boolean).join(" and ");
     await db
       .updateTable("quotes")
-      .set({ sentAt: new Date(), sentTo, ...(textedTo ? { smsSentAt: new Date(), smsSentTo: input.phone } : {}) })
+      .set({ sentAt: new Date(), sentTo, expiresAt, ...(textedTo ? { smsSentAt: new Date(), smsSentTo: input.phone } : {}) })
       .where("id", "=", q.id)
       .execute();
     if (q.clientId) {
