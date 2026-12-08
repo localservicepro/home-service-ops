@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { ChevronLeft, CalendarCheck, Pencil, ThumbsUp, ThumbsDown } from "lucide-react";
 import { useOpsData } from "../helpers/useOpsData";
@@ -26,6 +26,13 @@ export default function QuoteDetailPage() {
   const quote = data?.quotes.find((q) => q.id === Number(quoteId));
   const [sheet, setSheet] = useState<null | "book" | "decline">(null);
   const [reason, setReason] = useState("");
+  // Arrived from "Send quote" in the builder: open the send screen once, then drop the flag.
+  const [params, setParams] = useSearchParams();
+  const [sendNow] = useState(params.get("send") === "1");
+  useEffect(() => {
+    if (params.get("send")) setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const setStatus = useOpsMutation(postQuotesSave, (_o, i) => `Quote marked ${i.status?.toLowerCase()}`);
 
   if (!data) return <div className={styles.pad}><Skeleton className={styles.skel} /></div>;
@@ -71,6 +78,7 @@ export default function QuoteDetailPage() {
             sentAt={quote.sentAt}
             sentTo={quote.sentTo}
             viewedAt={quote.viewedAt}
+            autoOpen={sendNow}
           />
         )}
         <div className={styles.card}>

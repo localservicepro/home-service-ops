@@ -28,6 +28,7 @@ export function SendDocCard({
   sentTo,
   viewedAt,
   paid,
+  autoOpen,
   className,
 }: {
   kind: "quote" | "invoice";
@@ -40,9 +41,11 @@ export function SendDocCard({
   sentTo: string | null;
   viewedAt: Date | null;
   paid?: boolean;
+  /** Open the send screen straight away (e.g. just after writing the quote). */
+  autoOpen?: boolean;
   className?: string;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!autoOpen);
   const [to, setTo] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
