@@ -109,7 +109,7 @@ export const START: Guide[] = [
       { h: "1. The enquiry" },
       { p: "Sophie fills in the quote form on your website. Her details become a client, and a **New** request appears in **Quotes → New requests**. If notifications are on, your phone buzzes." },
       { h: "2. The quote" },
-      { p: "You open the request and tap **Create quote**. Pick the services, adjust the price, and save. On the quote's page, tap **Send quote**: Sophie gets an email or text with a link to view and accept it. When she opens it, the quote shows **Viewed**." },
+      { p: "You open the request and tap **Create quote**. Pick the services, adjust the price and tap **Send quote**: choose email or text, and Sophie gets a link to view and accept it. When she opens it, the quote shows **Viewed**." },
       { h: "3. The booking" },
       { p: "Sophie accepts. You get a notification, and the quote moves to **Jobs → To schedule**. Tap it, choose a day, time and crew member, and confirm. The job is now **Job Scheduled** and shows on the Schedule and on your crew member's phone." },
       { h: "4. The day of the job" },

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Minus, Plus, X, Check } from "lucide-react";
+import { Minus, Plus, X, Send } from "lucide-react";
+import { toast } from "sonner";
 import type { OutputType as Snapshot, Quote, Job, LineItem } from "../endpoints/ops/snapshot_GET.schema";
 import { postQuotesSave } from "../endpoints/quotes/save_POST.schema";
 import { useOpsMutation } from "../helpers/useOpsMutation";
@@ -147,9 +148,13 @@ export function QuoteBuilder({
   };
 
   const totals = pricing.calcTotals(lines, discount, gst);
-  const save = useOpsMutation(postQuotesSave, (_o, i) => `${i.id ? "Quote resent" : "Quote sent"} · ${pricing.fmtMoney(totals.total)}`);
+  // Saving doesn't email or text anything. "Send" saves, then opens the quote's send screen
+  // (email, SMS or both) so it actually goes out; "Save draft" just saves.
+  const save = useOpsMutation(postQuotesSave);
+  const [mode, setMode] = useState<"send" | "draft">("send");
 
-  const submit = () => {
+  const submit = (how: "send" | "draft") => {
+    setMode(how);
     const clean = lines
       .filter((l) => l.name.trim())
       .map((l) => ({ ...l, name: l.name.trim(), price: pricing.toNum(l.price), qty: Math.max(1, l.qty) }));
@@ -167,7 +172,12 @@ export function QuoteBuilder({
         gst,
         ...(!quote && fromJob ? { fromJobId: fromJob.id } : {}),
       },
-      { onSuccess: (out) => navigate(`/quotes/${out.id}`, { replace: true }) },
+      {
+        onSuccess: (out) => {
+          if (how === "draft") toast.success(quote ? "Changes saved" : "Quote saved as a draft");
+          navigate(`/quotes/${out.id}${how === "send" ? "?send=1" : ""}`, { replace: true });
+        },
+      },
     );
   };
 
@@ -344,8 +354,11 @@ export function QuoteBuilder({
       </section>
 
       <div className={styles.sendBar}>
-        <Button size="lg" onClick={submit} disabled={!canSend} className={styles.send}>
-          <Check size={18} /> {save.isPending ? "Sending…" : `${quote ? "Resend" : "Send"} quote · ${pricing.fmtMoney(totals.total)}`}
+        <Button size="lg" variant="outline" onClick={() => submit("draft")} disabled={!canSend} className={styles.draft}>
+          {save.isPending && mode === "draft" ? "Saving…" : quote ? "Save changes" : "Save draft"}
+        </Button>
+        <Button size="lg" onClick={() => submit("send")} disabled={!canSend} className={styles.send}>
+          <Send size={17} /> {save.isPending && mode === "send" ? "Saving…" : `${quote ? "Save & resend" : "Send quote"} · ${pricing.fmtMoney(totals.total)}`}
         </Button>
       </div>
     </div>

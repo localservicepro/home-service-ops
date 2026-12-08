@@ -46,7 +46,7 @@ export const QUOTES: Guide[] = [
     cover: "quote-new.webp",
     keywords: ["quote", "estimate", "price", "send", "gst", "discount"],
     blocks: [
-      { video: "demo-quote.mp4", poster: "demo-quote-poster.webp", caption: "Demo: pick a client, add services and add-ons." },
+      { video: "demo-quote.mp4", poster: "demo-quote-poster.webp", caption: "Demo: pick a client, add a service and an add-on, then Send quote." },
       { h: "Build the quote" },
       {
         steps: [
@@ -56,19 +56,20 @@ export const QUOTES: Guide[] = [
           "Need something that's not on your list? Add a **Custom item** with its own price.",
           "Set a **Discount** if you want, and switch **GST 10%** on or off. The total updates as you go.",
           "Add a **Note to customer** if there's anything they should know.",
-          "Tap the button at the bottom. The quote is saved and its page opens.",
+          "Tap **Send quote** to send it now, or **Save draft** to finish it later.",
         ],
       },
       { img: "quote-new.webp", caption: "The quote builder: customer, property, services, add-ons and totals.", wide: true },
       { h: "Send it" },
       {
         steps: [
-          "On the quote's page, tap **Send quote**.",
+          "After **Send quote**, the send screen opens straight away. (For a draft, open the quote and tap **Send quote**.)",
           "Choose **Email**, **SMS** or **Both** (it starts on your default from Settings), check the address or mobile, and add an optional message. The total and the accept link are added for you.",
           "Tap send. The quote moves to **Sent**.",
         ],
       },
-      { warn: "Saving a quote does not send it. Until you tap **Send quote** on its page it stays in **Draft**." },
+      { img: "quote-send.webp", caption: "The send screen opens straight after **Send quote**: email, SMS or both.", wide: true },
+      { note: "**Save draft** keeps the quote in **Draft** without sending anything. Editing a quote gives you **Save changes** and **Save & resend**." },
       { img: "quote-detail.webp", caption: "A quote's page: send it, see when it was opened, adjust it or book it.", wide: true },
       { h: "What the client sees" },
       { p: "A clean page with your logo, the items and total, and three buttons: **Accept quote**, **Decline** (with an optional reason) and **Print / save PDF**. Tap **Customer view** on the quote to see it yourself." },

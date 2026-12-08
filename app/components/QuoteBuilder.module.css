@@ -249,8 +249,15 @@
   padding: 10px var(--spacing-6);
   background: linear-gradient(to top, var(--background) 70%, transparent);
 }
+.sendBar {
+  display: flex;
+  gap: 10px;
+}
+.draft {
+  flex: 0 0 auto;
+}
 .send {
-  width: 100%;
+  flex: 1;
 }
 
 @media (min-width: 768px) {
