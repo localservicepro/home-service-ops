@@ -69,7 +69,7 @@ export function PaymentSheet({
 
   const methods = METHODS.filter((m) => settings.accept[m.key]).map((m) =>
     m.key === "online" && cardProvider
-      ? { ...m, label: "Card payment", desc: `${cardProvider === "square" ? "Square" : "Stripe"} pay-now link, marked paid automatically` }
+      ? { ...m, label: "Take card payment now", desc: `QR code to scan on site, or text or email the ${cardProvider === "square" ? "Square" : "Stripe"} link · marked paid automatically` }
       : m,
   );
   const inv = opsFormat.invoiceNum(job.num);
@@ -79,7 +79,7 @@ export function PaymentSheet({
     <BottomSheet
       open={open}
       onOpenChange={onOpenChange}
-      title={step === "dd" ? "Direct debit" : step ? opsFormat.methodLabel(step) : "Collect payment"}
+      title={step === "dd" ? "Direct debit" : step === "online" && cardProvider ? "Card payment" : step ? opsFormat.methodLabel(step) : "Collect payment"}
       description={`${inv} · ${job.customer} · ${pricing.fmtMoney(job.price)}`}
       className={className}
     >
@@ -147,7 +147,7 @@ export function PaymentSheet({
 
       {step === "online" && cardProvider && (
         <div className={styles.step}>
-          <CardPayLink job={job} settings={settings} provider={job.payProvider === "square" && job.squareLinkUrl ? "square" : job.payProvider === "stripe" && job.stripeLinkUrl ? "stripe" : cardProvider} onPaid={() => onOpenChange(false)} />
+          <CardPayLink job={job} settings={settings} email={ops?.clients.find((c) => c.id === job.clientId)?.email} provider={job.payProvider === "square" && job.squareLinkUrl ? "square" : job.payProvider === "stripe" && job.stripeLinkUrl ? "stripe" : cardProvider} onPaid={() => onOpenChange(false)} />
           <div className={styles.actions}>
             <Button variant="ghost" onClick={() => markPaid("online")} disabled={save.isPending}>Paid another way? Mark as paid</Button>
             <Button variant="ghost" onClick={() => setStep(null)}>Back</Button>
