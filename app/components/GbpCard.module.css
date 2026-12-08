@@ -321,3 +321,4 @@
   color: var(--status-done);
   font-weight: 700;
 }
+.askCard { border-color: color-mix(in srgb, #f5b301 45%, var(--border)); background: color-mix(in srgb, #f5b301 7%, var(--card)); }

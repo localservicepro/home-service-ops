@@ -597,3 +597,78 @@ export function ReviewRequestsCard() {
   );
 }
 
+
+/**
+ * Office: ask for a Google review now, e.g. straight after recording a cash or bank payment
+ * (which the app can't detect on its own). Says what automatic requests will do, if they're on.
+ */
+export function ReviewAsk({
+  jobId,
+  customer,
+  status,
+  at,
+  compact,
+  paidAt,
+  onDone,
+}: {
+  jobId: number;
+  customer: string;
+  status?: string | null;
+  at?: Date | null;
+  /** When the job was paid or done: automatic requests only go out for recent ones. */
+  paidAt?: Date | string | null;
+  /** A single row (panels) instead of the full prompt. */
+  compact?: boolean;
+  onDone?: () => void;
+}) {
+  const qc = useQueryClient();
+  const { data } = useGbpStatus();
+  const [sending, setSending] = useState(false);
+  if (!data?.connected) return null;
+  const first = customer.trim().split(/\s+/)[0] || "them";
+  const sent = status === "sent";
+  const send = async () => {
+    setSending(true);
+    try {
+      const r = await postGbpManage({ action: "send", jobId });
+      toast.success(r.message ?? `Review request sent to ${first}`);
+      qc.invalidateQueries({ queryKey: ["ops"] });
+      qc.invalidateQueries({ queryKey: GBP_STATUS_KEY });
+      onDone?.();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't send");
+    } finally {
+      setSending(false);
+    }
+  };
+  const delay = data.review.delayMinutes;
+  // Automatic requests go out shortly after payment; an older job without one won't get one.
+  const recent = !paidAt || Date.now() - new Date(paidAt).getTime() < (Math.max(0, delay) + 15) * 60_000;
+  const auto = data.review.enabled && recent;
+  const when = delay <= 0 ? "now" : delay < 60 ? `in ${delay} min` : delay < 1440 ? `in ${Math.round(delay / 60)} h` : `in ${Math.round(delay / 1440)} day${delay >= 2880 ? "s" : ""}`;
+  const line = sent
+    ? `Review request sent${at ? ` ${new Date(at).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}` : ""}.`
+    : status && REVIEW_STATUS[status]
+      ? `${REVIEW_STATUS[status]}.`
+      : auto
+        ? `${first} gets a Google review request automatically ${when}.`
+        : recent
+          ? `Ask ${first} for a Google review while the job's fresh.`
+          : `${first} hasn't been asked for a review yet.`;
+  return (
+    <div className={`${styles.card} ${compact ? "" : styles.askCard}`}>
+      <div className={styles.head}>
+        <span className={`${styles.icon} ${sent ? styles.iconOn : ""}`}>
+          <Star size={17} />
+        </span>
+        <div className={styles.text}>
+          <b>{compact ? "Google review" : sent ? "Review requested" : `Ask ${first} for a review?`}</b>
+          <small>{line}</small>
+        </div>
+        <Button size="sm" variant={sent ? "outline" : "primary"} onClick={send} disabled={sending}>
+          {sending ? "Sending…" : sent ? "Send again" : auto ? "Send now" : "Ask for review"}
+        </Button>
+      </div>
+    </div>
+  );
+}
