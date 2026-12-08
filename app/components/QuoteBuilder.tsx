@@ -26,6 +26,8 @@ export function QuoteBuilder({
   quote,
   fromJob,
   forClientId,
+  onSaved,
+  inSheet,
   className,
 }: {
   data: Snapshot;
@@ -33,6 +35,10 @@ export function QuoteBuilder({
   fromJob?: Job;
   /** Start a new quote for this client (e.g. from the client panel). */
   forClientId?: number;
+  /** Called after saving instead of opening the quote's page (e.g. the quote panel on a client). */
+  onSaved?: (id: number, how: "send" | "draft") => void;
+  /** Shown inside a side panel: the buttons stick to the panel's bottom. */
+  inSheet?: boolean;
   className?: string;
 }) {
   const navigate = useNavigate();
@@ -175,6 +181,7 @@ export function QuoteBuilder({
       },
       {
         onSuccess: (out) => {
+          if (onSaved) return onSaved(out.id, how);
           if (how === "draft") toast.success(quote ? "Changes saved" : "Quote saved as a draft");
           navigate(`/quotes/${out.id}${how === "send" ? "?send=1" : ""}`, { replace: true });
         },
@@ -189,7 +196,7 @@ export function QuoteBuilder({
   const requestPhotos = requestJob?.photos ?? [];
 
   return (
-    <div className={`${styles.wrap} ${className ?? ""}`}>
+    <div className={`${styles.wrap} ${inSheet ? styles.inSheet : ""} ${className ?? ""}`}>
       {/* customer */}
       <section className={styles.card}>
         <SectionLabel>Customer</SectionLabel>
@@ -204,7 +211,7 @@ export function QuoteBuilder({
           </div>
         ) : (
           <>
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search clients or type a new name" autoFocus />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search clients or type a new name" autoFocus={!forClientId} />
             {query.trim() && (
               <div className={styles.suggest}>
                 {matches.map((c) => (

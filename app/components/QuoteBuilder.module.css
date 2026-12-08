@@ -315,3 +315,19 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Inside the quote panel (side sheet): no page chrome, buttons pinned to the panel's bottom. */
+.wrap.inSheet {
+  padding: 0;
+}
+.inSheet .sendBar,
+.inSheet .sendBar.sendBar {
+  position: sticky;
+  left: auto;
+  bottom: 0;
+  transform: none;
+  max-width: none;
+  margin-top: 4px;
+  padding: 12px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--background) 75%, transparent);
+}

@@ -46,6 +46,69 @@ export function SendDocCard({
   className?: string;
 }) {
   const [open, setOpen] = useState(!!autoOpen);
+  const settings = useQuery({ queryKey: MESSAGE_SETTINGS_KEY, queryFn: () => getMessageSettings(), staleTime: 60_000 });
+  const smsReady = !!settings.data?.smsReady;
+  const noun = kind === "quote" ? "quote" : paid ? "receipt" : "invoice";
+
+  return (
+    <div className={`${styles.card} ${className ?? ""}`}>
+      <div className={styles.row}>
+        <span className={`${styles.icon} ${viewedAt ? styles.viewed : sentAt ? styles.sent : ""}`}>{viewedAt ? <Eye size={16} /> : <Mail size={16} />}</span>
+        <div className={styles.text}>
+          <b>{sentAt ? `Sent to ${sentTo}` : `Send the ${noun} to ${customer.split(" ")[0]}`}</b>
+          <small>
+            {sentAt
+              ? `${opsFormat.timeAgo(sentAt)}${viewedAt ? ` · opened ${opsFormat.timeAgo(viewedAt)}` : " · not opened yet"}`
+              : kind === "quote"
+                ? "They can view it and accept online."
+                : "They can view it and pay by card or bank transfer."}
+          </small>
+        </div>
+      </div>
+      <div className={styles.actions}>
+        <Button size="sm" variant={sentAt ? "outline" : "primary"} onClick={() => setOpen(true)}>{smsReady ? <MessageSquare size={14} /> : <Mail size={14} />} {sentAt ? "Send again" : `Send ${noun}`}</Button>
+        <Button asChild size="sm" variant="ghost"><Link to={`/${kind === "quote" ? "q" : "i"}/${token}`}><ExternalLink size={14} /> Customer view</Link></Button>
+      </div>
+      <SendDocSheet
+        open={open}
+        onOpenChange={setOpen}
+        kind={kind}
+        id={id}
+        defaultEmail={defaultEmail}
+        defaultPhone={defaultPhone}
+        sentTo={sentTo}
+        paid={paid}
+      />
+    </div>
+  );
+}
+
+/**
+ * The send screen on its own: email and/or text a quote or invoice. Used by SendDocCard, and
+ * straight after writing a quote from a client's page (no trip to the quote page).
+ */
+export function SendDocSheet({
+  open,
+  onOpenChange,
+  kind,
+  id,
+  defaultEmail,
+  defaultPhone,
+  sentTo = null,
+  paid,
+  onSent,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  kind: "quote" | "invoice";
+  id: number;
+  defaultEmail?: string;
+  defaultPhone?: string;
+  sentTo?: string | null;
+  paid?: boolean;
+  onSent?: () => void;
+}) {
+  const setOpen = onOpenChange;
   const [to, setTo] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
@@ -83,25 +146,8 @@ export function SendDocCard({
   const valid = (ch === "sms" || emailOk) && (ch === "email" || phoneOk);
   const verb = ch === "sms" ? "Text" : ch === "both" ? "Send" : "Email";
 
+
   return (
-    <div className={`${styles.card} ${className ?? ""}`}>
-      <div className={styles.row}>
-        <span className={`${styles.icon} ${viewedAt ? styles.viewed : sentAt ? styles.sent : ""}`}>{viewedAt ? <Eye size={16} /> : <Mail size={16} />}</span>
-        <div className={styles.text}>
-          <b>{sentAt ? `Sent to ${sentTo}` : `Send the ${noun} to ${customer.split(" ")[0]}`}</b>
-          <small>
-            {sentAt
-              ? `${opsFormat.timeAgo(sentAt)}${viewedAt ? ` · opened ${opsFormat.timeAgo(viewedAt)}` : " · not opened yet"}`
-              : kind === "quote"
-                ? "They can view it and accept online."
-                : "They can view it and pay by card or bank transfer."}
-          </small>
-        </div>
-      </div>
-      <div className={styles.actions}>
-        <Button size="sm" variant={sentAt ? "outline" : "primary"} onClick={() => setOpen(true)}>{smsReady ? <MessageSquare size={14} /> : <Mail size={14} />} {sentAt ? "Send again" : `Send ${noun}`}</Button>
-        <Button asChild size="sm" variant="ghost"><Link to={`/${kind === "quote" ? "q" : "i"}/${token}`}><ExternalLink size={14} /> Customer view</Link></Button>
-      </div>
       <BottomSheet
         open={open}
         onOpenChange={setOpen}
@@ -112,7 +158,7 @@ export function SendDocCard({
             onClick={() =>
               send.mutate(
                 { to: ch === "sms" ? "" : to.trim(), phone: ch === "email" ? "" : phone.trim(), channel: ch, message: message.trim() || undefined },
-                { onSuccess: () => setOpen(false) },
+                { onSuccess: () => { onSent?.(); setOpen(false); } },
               )
             }
             disabled={!valid || send.isPending}
@@ -143,6 +189,5 @@ export function SendDocCard({
           </label>
         </div>
       </BottomSheet>
-    </div>
   );
 }

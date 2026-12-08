@@ -19,6 +19,7 @@ import { Skeleton } from "../components/Skeleton";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { ClientSheet } from "../components/ClientSheet";
+import { ClientQuickCreate, type QuickCreate } from "../components/ClientQuickCreate";
 import { ConfirmSheet } from "../components/ConfirmSheet";
 import { ClientReviewToggle } from "../components/GbpCard";
 import { AddressInput } from "../components/AddressInput";
@@ -32,6 +33,7 @@ export default function ClientDetailPage() {
   const navigate = useNavigate();
   const { data } = useOpsData();
   const [edit, setEdit] = useState(false);
+  const [create, setCreate] = useState<QuickCreate>(null);
   const [del, setDel] = useState(false);
   const [addr, setAddr] = useState("");
   const [adding, setAdding] = useState(false);
@@ -112,6 +114,11 @@ export default function ClientDetailPage() {
           ) : <span className={styles.contactMuted}><Mail size={16} /> No email</span>}
         </div>
 
+        <div className={styles.create}>
+          <Button variant="outline" onClick={() => setCreate("quote")}><FileText size={16} /> New quote</Button>
+          <Button onClick={() => setCreate("job")}><Plus size={16} /> New job</Button>
+        </div>
+
         <SectionLabel action={<button className={styles.linkBtn} onClick={() => setAdding((v) => !v)}><Plus size={14} /> Add</button>}>
           Properties
         </SectionLabel>
@@ -157,7 +164,7 @@ export default function ClientDetailPage() {
           )}
         </div>
 
-        <SectionLabel action={<Link to="/quotes/new" className={styles.linkBtn}><FileText size={14} /> New quote</Link>}>
+        <SectionLabel action={<button className={styles.linkBtn} onClick={() => setCreate("job")}><Plus size={14} /> New job</button>}>
           Jobs
         </SectionLabel>
         <div className={styles.list}>
@@ -166,7 +173,7 @@ export default function ClientDetailPage() {
 
         {quotes.length > 0 && (
           <>
-            <SectionLabel>Quotes</SectionLabel>
+            <SectionLabel action={<button className={styles.linkBtn} onClick={() => setCreate("quote")}><FileText size={14} /> New quote</button>}>Quotes</SectionLabel>
             <div className={styles.list}>
               {quotes.map((q) => (
                 <Link key={q.id} to={`/quotes/${q.id}`} className={styles.quoteRow}>
@@ -189,6 +196,7 @@ export default function ClientDetailPage() {
       </div>
 
       <ClientSheet open={edit} onOpenChange={setEdit} client={client} />
+      <ClientQuickCreate data={data} clientId={client.id} open={create} onClose={() => setCreate(null)} />
       <ConfirmSheet
         open={del}
         onOpenChange={setDel}

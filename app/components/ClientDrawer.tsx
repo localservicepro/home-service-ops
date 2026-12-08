@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarDays, Eye, FileText, Mail, MapPin, MessageSquare, Navigation, Pencil, Phone } from "lucide-react";
+import { ArrowRight, CalendarDays, Eye, FileText, Mail, MapPin, MessageSquare, Navigation, Pencil, Phone, Plus } from "lucide-react";
 import type { Client, Job, Quote } from "../endpoints/ops/snapshot_GET.schema";
 import type { ClientStats } from "../helpers/clientStats";
 import { opsFormat } from "../helpers/opsFormat";
@@ -23,11 +23,16 @@ export function ClientDrawer({
   stats,
   onOpenChange,
   onEdit,
+  onNewQuote,
+  onNewJob,
 }: {
   client: Client | null;
   stats: ClientStats | null;
   onOpenChange: (open: boolean) => void;
   onEdit: () => void;
+  /** New quote / job for this client, opened over the list (no page change). */
+  onNewQuote: () => void;
+  onNewJob: () => void;
 }) {
   const tel = client?.phone.replace(/\s/g, "");
   const addresses = client?.addresses ?? [];
@@ -193,17 +198,18 @@ export function ClientDrawer({
             </div>
 
             <footer className={base.footer}>
-              <Button variant="outline" onClick={onEdit}>
-                <Pencil size={15} /> Edit
+              <Button variant="outline" aria-label="Edit client" title="Edit client" onClick={onEdit}>
+                <Pencil size={15} />
               </Button>
-              <Button asChild variant="outline">
-                <Link to={`/quotes/new?client=${client.id}`}>
-                  <FileText size={15} /> Quote
-                </Link>
+              <Button variant="outline" onClick={onNewQuote}>
+                <FileText size={15} /> Quote
+              </Button>
+              <Button variant="outline" onClick={onNewJob}>
+                <Plus size={15} /> Job
               </Button>
               <Button asChild>
                 <Link to={`/clients/${client.id}`}>
-                  Full details <ArrowRight size={16} />
+                  Details <ArrowRight size={16} />
                 </Link>
               </Button>
             </footer>
