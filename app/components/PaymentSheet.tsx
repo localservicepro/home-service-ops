@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Banknote, Link2, Landmark, Repeat, CheckCircle2 } from "lucide-react";
 import type { Job, Settings } from "../endpoints/ops/snapshot_GET.schema";
 import type { PayMethod } from "../helpers/schema";
-import { postJobsSave } from "../endpoints/jobs/save_POST.schema";
+import { postJobsPayment } from "../endpoints/jobs/payment_POST.schema";
 import { getStripeStatus } from "../endpoints/stripe/status_GET.schema";
 import { getSquareStatus } from "../endpoints/square/status_GET.schema";
 import { getGcStatus } from "../endpoints/gocardless/status_GET.schema";
@@ -16,6 +16,7 @@ import { CardPayLink } from "./CardPayLink";
 import { DirectDebitPanel } from "./DirectDebitPanel";
 import { SendDocCard } from "./SendDocCard";
 import { ReviewAsk, useGbpStatus } from "./GbpCard";
+import { ProofOfPayment } from "./ProofOfPayment";
 import { useOpsData } from "../helpers/useOpsData";
 import { useRole } from "../helpers/useRole";
 import styles from "./PaymentSheet.module.css";
@@ -62,22 +63,23 @@ export function PaymentSheet({
     else setStep(job.payState === "awaiting" && job.payMethod && job.payMethod !== "cash" ? job.payMethod : null);
   }, [open, job.payState, job.payMethod, job.payProvider]);
 
-  const save = useOpsMutation(postJobsSave, (_o, i) =>
-    i.status === "Paid" ? `${pricing.fmtMoney(job.price)} received · ${opsFormat.methodLabel(i.payMethod ?? null)}` : "Invoice marked as sent",
+  // Crew record payments on their own jobs too, through jobs/payment.
+  const save = useOpsMutation(postJobsPayment, (_o, i) =>
+    i.action === "paid" ? `${pricing.fmtMoney(job.price)} received · ${opsFormat.methodLabel(i.method)}` : "Invoice marked as sent",
   );
   // Cash and bank payments can't be detected, so recording one is the moment to ask for a review.
   const gbp = useGbpStatus();
   const askReview = office && !!gbp.data?.connected;
   const [paidVia, setPaidVia] = useState<PayMethod | null>(null);
+  // Cash and bank: show the proof of payment step (anyone); card: only for the review prompt.
   const finished = (m: PayMethod) => {
-    if (askReview) {
+    if (m !== "online" || askReview) {
       setPaidVia(m);
       setStep("paid");
     } else onOpenChange(false);
   };
-  const markPaid = (m: PayMethod) => save.mutate({ id: job.id, status: "Paid", payMethod: m, payState: "paid" }, { onSuccess: () => finished(m) });
-  const markSent = (m: PayMethod) =>
-    save.mutate({ id: job.id, payMethod: m, payState: "awaiting" }, { onSuccess: () => setStep(m) });
+  const markPaid = (m: PayMethod) => save.mutate({ action: "paid", id: job.id, method: m }, { onSuccess: () => finished(m) });
+  const markSent = (m: "bank" | "online") => save.mutate({ action: "sent", id: job.id, method: m }, { onSuccess: () => setStep(m) });
 
   const methods = METHODS.filter((m) => settings.accept[m.key]).map((m) =>
     m.key === "online" && cardProvider
@@ -168,6 +170,8 @@ export function PaymentSheet({
               </span>
             </div>
           </div>
+          {/* Cash and bank: keep a photo as proof (a receipt, the transfer confirmation). */}
+          {paidVia !== "online" && <ProofOfPayment job={job} />}
           <ReviewAsk jobId={job.id} customer={job.customer} status={job.reviewStatus} at={job.reviewRequestedAt} onDone={() => onOpenChange(false)} />
           <div className={styles.actions}>
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
@@ -228,6 +232,7 @@ export function PaymentSheet({
           <div className={styles.status}>
             Status: <b>{job.payState === "awaiting" && job.payMethod === "bank" ? "Details sent · awaiting transfer" : "Not sent yet"}</b>
           </div>
+          <ProofOfPayment job={job} />
           <div className={styles.actions}>
             {!(job.payState === "awaiting" && job.payMethod === "bank") && (
               <Button variant="secondary" onClick={() => markSent("bank")} disabled={save.isPending}>Mark details sent</Button>

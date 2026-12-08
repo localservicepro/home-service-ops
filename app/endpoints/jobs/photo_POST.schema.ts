@@ -8,6 +8,8 @@ export const schema = z.object({
   jobId: z.number().int(),
   contentType: z.string().regex(/^image\/(jpeg|png|webp|heic|heif|gif)$/, "Photos must be JPEG, PNG, WebP, HEIC or GIF"),
   sizeBytes: z.number().int().min(1).max(25 * 1024 * 1024, "Photos must be under 25 MB"),
+  /** "proof": a proof of payment photo, kept in its own folder (attach it with jobs/payment). */
+  purpose: z.enum(["job", "proof"]).optional(),
 });
 export type InputType = z.infer<typeof schema>;
 export type OutputType = { presignedUrl: string; url: string };

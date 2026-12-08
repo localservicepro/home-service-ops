@@ -24,6 +24,9 @@ export type LineItem = {
   price: number;
 };
 
+/** A proof of payment photo: when it was added and by whom. */
+export type PayProof = { url: string; at: string; by: string };
+
 export type Job = {
   id: number;
   num: string;
@@ -50,6 +53,8 @@ export type Job = {
   workStartedAt: Date | null;
   workElapsedMs: number;
   photos: string[];
+  /** Proof of payment photos (a bank transfer screenshot, a cash receipt). */
+  payProof: PayProof[];
   /** Extra details as label/value pairs (entered in the app or synced from LeadConnector). */
   customFields: { label: string; value: string }[];
   stripeLinkUrl: string | null;

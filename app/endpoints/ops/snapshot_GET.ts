@@ -1,4 +1,5 @@
 import superjson from "superjson";
+import type { PayProof } from "./snapshot_GET.schema";
 import { sql } from "kysely";
 import { db } from "../../helpers/db";
 import { ANY_MEMBER, errorResponse, isOffice, requireMember } from "../../helpers/tenant";
@@ -69,6 +70,7 @@ export async function handle(request: Request) {
         workStartedAt: j.workStartedAt,
         workElapsedMs: j.workElapsedMs,
         photos: arr<string>(j.photos),
+        payProof: arr<PayProof>(j.payProof).filter((p) => p && typeof p.url === "string"),
         customFields: arr<{ label: string; value: string }>(j.customFields).filter((f) => f && typeof f.label === "string" && typeof f.value === "string"),
         stripeLinkUrl: j.stripeLinkUrl,
         stripeLinkAmount: j.stripeLinkAmount == null ? null : Number(j.stripeLinkAmount),
