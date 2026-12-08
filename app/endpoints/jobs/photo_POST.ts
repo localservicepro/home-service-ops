@@ -12,7 +12,7 @@ export async function handle(request: Request) {
     const ext = input.contentType.split("/")[1].replace("jpeg", "jpg");
     const res = await upload({
       visibility: "public",
-      filename: `job-photos/${ctx.businessId}/${job.id}/${nanoid(16)}.${ext}`,
+      filename: `${input.purpose === "proof" ? "pay-proof" : "job-photos"}/${ctx.businessId}/${job.id}/${nanoid(16)}.${ext}`,
       contentType: input.contentType,
       sizeBytes: input.sizeBytes,
     });

@@ -67,3 +67,54 @@
     transform: rotate(360deg);
   }
 }
+.qrBox {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--status-scheduled-bg);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+}
+.qr {
+  flex: none;
+  padding: 8px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(8, 23, 43, 0.1);
+}
+.qrText {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.qrText .linkLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.qrAmt {
+  font: 800 24px var(--font-family-display);
+  color: var(--navy-900);
+}
+.grid3 {
+  display: flex;
+  gap: 9px;
+}
+.grid3 > * {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .qrBox {
+    flex-direction: column;
+    text-align: center;
+  }
+  .qrText {
+    align-items: center;
+  }
+}

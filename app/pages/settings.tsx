@@ -12,6 +12,7 @@ import {
   HardHat,
   Smartphone,
   LifeBuoy,
+  BookOpen,
   ShieldCheck,
   Pencil,
   Phone,
@@ -112,6 +113,7 @@ export default function SettingsPage() {
     { to: "/settings/form", icon: Globe, title: "Website form", sub: "Quote request form for your website" },
     { to: "/settings/billing", icon: Receipt, title: "Plan & billing", sub: "Subscription, limits and invoices" },
     { to: "/download", icon: Smartphone, title: "Get the Android app", sub: "For your phone, or send the link to your crew", show: !isNativeApp() },
+    { to: "/guides", icon: BookOpen, title: "Guides", sub: "How every feature works, with screenshots" },
     { to: "/support", icon: LifeBuoy, title: "Help & support", sub: "Ask a question or report a problem" },
     { to: "/admin", icon: ShieldCheck, title: "Staff admin", sub: "Every business's requests · Sales Brain", show: !!me?.platformAdmin },
   ];

@@ -24,6 +24,7 @@ import { JobFormSheet } from "../components/JobFormSheet";
 import { AssignCrewSheet } from "../components/AssignCrewSheet";
 import { AddExtraSheet } from "../components/AddExtraSheet";
 import { PaymentSheet } from "../components/PaymentSheet";
+import { ProofOfPayment } from "../components/ProofOfPayment";
 import { PhotoGallery } from "../components/PhotoGallery";
 import { JobReviewPanel } from "../components/GbpCard";
 import { JobXeroPanelInner } from "../components/XeroCard";
@@ -379,6 +380,7 @@ export default function JobDetailPage() {
                 <span>{pricing.fmtMoney(job.price)}</span>
               </div>
               {job.status === "Paid" && <div className={styles.paid}>Paid via {opsFormat.methodLabel(job.payMethod) || "—"}</div>}
+              {(job.status === "Paid" || (job.payProof ?? []).length > 0) && <ProofOfPayment job={job} className={styles.proof} />}
               {job.status !== "Paid" && job.payState === "awaiting" && (
                 <div className={styles.awaiting}>{opsFormat.methodLabel(job.payMethod)} sent · awaiting payment</div>
               )}

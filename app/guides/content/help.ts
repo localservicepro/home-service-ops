@@ -1,0 +1,47 @@
+import type { Guide } from "../types";
+
+export const HELP: Guide[] = [
+  {
+    slug: "troubleshooting",
+    title: "Common problems and fixes",
+    summary: "Quick answers when something doesn't look right.",
+    category: "help",
+    audience: "everyone",
+    minutes: 4,
+    keywords: ["problem", "error", "not working", "fix", "blank", "help", "faq"],
+    blocks: [
+      { h: "A page is blank or says the app was updated" },
+      { p: "Press **Ctrl + Shift + R** (Mac: **Cmd + Shift + R**) to reload. After we update the app, an old copy in your browser can be out of date; the app reloads itself once, and shows a **Reload** button if needed." },
+      { h: "A job isn't on the map" },
+      { p: "The map shows **Couldn't be placed on the map** for addresses it can't find. Check the street and suburb on the job. New addresses take a few seconds to place." },
+      { h: "The client didn't get the quote or invoice" },
+      { list: ["Check their email and mobile on the quote or job.", "Look at the send card: it says when it was sent and whether they opened it.", "Ask them to check junk mail, or send it by text instead."] },
+      { h: "A card payment isn't showing as paid" },
+      { p: "Keep the payment screen open or tap **Check payment now**. If they paid a different amount or by another method, tap **Paid another way? Mark as paid**." },
+      { h: "Crew can't sign in" },
+      { p: "Invite links work once and expire after 14 days. On the crew member's page, tap **Create a new link** and send it again. They must use the same email they joined with." },
+      { h: "Notifications don't arrive" },
+      { p: "In **Settings → Notifications**, tap **Send a test**. If it says blocked, allow notifications for the app in your phone's Settings." },
+      { h: "Google Business Profile won't connect" },
+      { p: "Sign in with the Google account that's an owner or manager on the profile. Until then, use **Find my listing by name** for your rating and review link." },
+      { h: "I can't schedule more jobs" },
+      { p: "You've reached your plan's jobs for this month. Upgrade in **Settings → Plan & billing**, or move work to next month." },
+    ],
+    related: ["contact-support"],
+  },
+  {
+    slug: "contact-support",
+    title: "Contact Local Service Pro support",
+    summary: "Send us a message from the app and follow the replies.",
+    category: "help",
+    audience: "office",
+    minutes: 1,
+    keywords: ["support", "help", "contact", "ticket"],
+    blocks: [
+      { steps: ["Tap **Support** at the bottom of the menu (on a phone, the lifebuoy at the top).", "Write what you need. Optionally pick a topic and add a subject.", "Mark it **Urgent** only if you can't work.", "Send. Replies arrive in the app and by email."] },
+      { p: "See all your requests in **Settings → Help & support**. Reply to one, or mark it solved (you can reopen it). We usually reply within one business day." },
+      { tip: "Say what you were trying to do and what happened, and add the job or quote number. A screenshot helps." },
+    ],
+    related: ["troubleshooting"],
+  },
+];

@@ -1,0 +1,96 @@
+import type { Guide } from "../types";
+
+export const CREW: Guide[] = [
+  {
+    slug: "invite-crew",
+    title: "Add your crew and invite them to the app",
+    summary: "Create crew members with pay rates, then send each one an app login.",
+    category: "crew",
+    audience: "office",
+    minutes: 4,
+    cover: "crew.webp",
+    keywords: ["crew", "staff", "team", "invite", "login", "rate", "pay", "admin"],
+    blocks: [
+      { h: "Add a crew member" },
+      {
+        steps: [
+          "Go to **Crew** and tap **Add**.",
+          "Enter their **name**, **role** (Crew Lead, Lawn Technician, Garden Hand, Apprentice, or type your own) and **mobile**.",
+          "Set their pay: **Per hour** or **Per job**, and the amount. This is the starting crew pay on each job you assign them.",
+          "Save. They now appear when you assign jobs.",
+        ],
+      },
+      { img: "crew.webp", caption: "Crew: who's on a job, who's available, and each person's rate.", wide: true },
+      { h: "Give them an app login" },
+      {
+        steps: [
+          "Open the crew member and find **App login**. It says *{name} can't sign in yet*.",
+          "Tap **Invite {name} to the app**.",
+          "Send the link by **Email**, **SMS** or **Both**, or **Copy link** to send it yourself.",
+          "They open the link, choose **Join with Google** or set a password, and they're in. The card then shows *Signed up as {email}*.",
+        ],
+      },
+      { note: "Each invite link works once and expires after 14 days. If it's lost, tap **Create a new link**." },
+      { h: "Office admins" },
+      { p: "Owners can invite office admins from **Settings → Team & logins → Invite someone**, choosing **Office admin** (full access except billing and Stripe). See [Who can do what](/guides/roles)." },
+      { h: "Removing someone" },
+      { list: ["**Remove app access** signs them out; their crew record and job history stay.", "**Remove from crew** deletes the crew member; their upcoming jobs become unassigned."] },
+      { tip: "Your plan sets how many logins you can have: Solo has the owner and 2 crew, Team has 3 office and 15 crew. See [Plan & billing](/guides/billing)." },
+    ],
+    related: ["crew-day", "roles", "crew-pay"],
+  },
+  {
+    slug: "crew-day",
+    title: "The crew's day on the phone",
+    summary: "What crew see: today's route, starting and finishing jobs, photos and payment.",
+    category: "crew",
+    audience: "everyone",
+    minutes: 5,
+    cover: "field.webp",
+    keywords: ["field", "crew app", "my jobs", "route", "start", "finish", "phone"],
+    blocks: [
+      { p: "Crew sign in on their phone and land on **My Jobs**. They only ever see their own work." },
+      { img: "field.webp", caption: "My Jobs: the day's progress and numbered stops in route order." },
+      { h: "Today's route" },
+      {
+        list: [
+          "The top shows **Assigned**, **Done** and **Route value** with a progress bar.",
+          "**Today's route** lists stops in order with the time, status, service and customer.",
+          "**Navigate** opens directions in the app; the map icon opens Google Maps. **Whole route in Google Maps** sends every stop at once.",
+          "**Coming up** shows the next few jobs on other days.",
+        ],
+      },
+      { h: "Doing a job" },
+      {
+        steps: [
+          "Tap **Start job** when you arrive. The timer starts and the office sees you're on site.",
+          "Check **Job notes** for gate codes, pets and access.",
+          "Tap **Add** under **Job photos** for before and after photos.",
+          "Tap **Finish job** when you're done.",
+          "Tap **Collect payment** to take card payment by QR code, record cash or a bank transfer, and add a photo as proof. See [Collect payment](/guides/collect-payment).",
+        ],
+      },
+      { img: "field-job.webp", caption: "A job on the crew's phone: timer, notes, photos and the next-step button." },
+      { h: "My profile" },
+      { p: "**Profile** shows jobs done, time logged and your rate. Set **My status** to **Available**, **On job** or **Off today**; the office sees it on the crew board. Turn on phone notifications for jobs assigned to you, or **Call the office**." },
+      { img: "field-profile.webp", caption: "Profile: your status, stats and notifications." },
+    ],
+    related: ["collect-payment", "directions", "android-app"],
+  },
+  {
+    slug: "crew-pay",
+    title: "Crew pay and time logged",
+    summary: "How crew pay is worked out per job, and where to see it.",
+    category: "crew",
+    audience: "office",
+    minutes: 2,
+    cover: "crew-member.webp",
+    keywords: ["wages", "pay", "hourly", "timesheet", "time logged"],
+    blocks: [
+      { list: ["Each crew member has a usual rate, **per hour** or **per job**.", "When you assign a job, its crew pay starts at that rate. Change it on the job under **Assign** if this one is different.", "Hourly pay is the rate times the time logged between **Start job** and **Finish job**."] },
+      { p: "Open a crew member to see **Assigned**, **Active**, **Done** and **Logged** time, and **Crew pay on completed jobs**. Filter their jobs by **All**, **Assigned**, **In progress** or **Completed**." },
+      { img: "crew-member.webp", caption: "A crew member's page: stats, status, pay and their jobs.", wide: true },
+    ],
+    related: ["invite-crew", "job-page"],
+  },
+];

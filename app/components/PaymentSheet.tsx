@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Banknote, Link2, Landmark, Repeat } from "lucide-react";
+import { Banknote, Link2, Landmark, Repeat, CheckCircle2 } from "lucide-react";
 import type { Job, Settings } from "../endpoints/ops/snapshot_GET.schema";
 import type { PayMethod } from "../helpers/schema";
-import { postJobsSave } from "../endpoints/jobs/save_POST.schema";
+import { postJobsPayment } from "../endpoints/jobs/payment_POST.schema";
 import { getStripeStatus } from "../endpoints/stripe/status_GET.schema";
 import { getSquareStatus } from "../endpoints/square/status_GET.schema";
 import { getGcStatus } from "../endpoints/gocardless/status_GET.schema";
@@ -15,11 +15,14 @@ import { Button } from "./Button";
 import { CardPayLink } from "./CardPayLink";
 import { DirectDebitPanel } from "./DirectDebitPanel";
 import { SendDocCard } from "./SendDocCard";
+import { ReviewAsk, useGbpStatus } from "./GbpCard";
+import { ProofOfPayment } from "./ProofOfPayment";
 import { useOpsData } from "../helpers/useOpsData";
 import { useRole } from "../helpers/useRole";
 import styles from "./PaymentSheet.module.css";
 
-type Step = PayMethod | "dd";
+// "paid": the payment is recorded; the office can ask for a Google review straight away.
+type Step = PayMethod | "dd" | "paid";
 
 const METHODS: { key: PayMethod; label: string; desc: string; Icon: typeof Banknote }[] = [
   { key: "cash", label: "Cash", desc: "Collected on site by the crew", Icon: Banknote },
@@ -55,21 +58,32 @@ export function PaymentSheet({
   const hasMandate = !!ops?.clients.find((c) => c.id === job.clientId)?.hasDirectDebit;
   useEffect(() => {
     if (!open) return;
+    setPaidVia(null);
     if (job.payState === "awaiting" && job.payProvider === "gocardless") setStep("dd");
     else setStep(job.payState === "awaiting" && job.payMethod && job.payMethod !== "cash" ? job.payMethod : null);
   }, [open, job.payState, job.payMethod, job.payProvider]);
 
-  const save = useOpsMutation(postJobsSave, (_o, i) =>
-    i.status === "Paid" ? `${pricing.fmtMoney(job.price)} received · ${opsFormat.methodLabel(i.payMethod ?? null)}` : "Invoice marked as sent",
+  // Crew record payments on their own jobs too, through jobs/payment.
+  const save = useOpsMutation(postJobsPayment, (_o, i) =>
+    i.action === "paid" ? `${pricing.fmtMoney(job.price)} received · ${opsFormat.methodLabel(i.method)}` : "Invoice marked as sent",
   );
-  const markPaid = (m: PayMethod) =>
-    save.mutate({ id: job.id, status: "Paid", payMethod: m, payState: "paid" }, { onSuccess: () => onOpenChange(false) });
-  const markSent = (m: PayMethod) =>
-    save.mutate({ id: job.id, payMethod: m, payState: "awaiting" }, { onSuccess: () => setStep(m) });
+  // Cash and bank payments can't be detected, so recording one is the moment to ask for a review.
+  const gbp = useGbpStatus();
+  const askReview = office && !!gbp.data?.connected;
+  const [paidVia, setPaidVia] = useState<PayMethod | null>(null);
+  // Cash and bank: show the proof of payment step (anyone); card: only for the review prompt.
+  const finished = (m: PayMethod) => {
+    if (m !== "online" || askReview) {
+      setPaidVia(m);
+      setStep("paid");
+    } else onOpenChange(false);
+  };
+  const markPaid = (m: PayMethod) => save.mutate({ action: "paid", id: job.id, method: m }, { onSuccess: () => finished(m) });
+  const markSent = (m: "bank" | "online") => save.mutate({ action: "sent", id: job.id, method: m }, { onSuccess: () => setStep(m) });
 
   const methods = METHODS.filter((m) => settings.accept[m.key]).map((m) =>
     m.key === "online" && cardProvider
-      ? { ...m, label: "Card payment", desc: `${cardProvider === "square" ? "Square" : "Stripe"} pay-now link, marked paid automatically` }
+      ? { ...m, label: "Take card payment now", desc: `QR code to scan on site, or text or email the ${cardProvider === "square" ? "Square" : "Stripe"} link · marked paid automatically` }
       : m,
   );
   const inv = opsFormat.invoiceNum(job.num);
@@ -79,7 +93,17 @@ export function PaymentSheet({
     <BottomSheet
       open={open}
       onOpenChange={onOpenChange}
-      title={step === "dd" ? "Direct debit" : step ? opsFormat.methodLabel(step) : "Collect payment"}
+      title={
+        step === "paid"
+          ? "Payment recorded"
+          : step === "dd"
+            ? "Direct debit"
+            : step === "online" && cardProvider
+              ? "Card payment"
+              : step
+                ? opsFormat.methodLabel(step)
+                : "Collect payment"
+      }
       description={`${inv} · ${job.customer} · ${pricing.fmtMoney(job.price)}`}
       className={className}
     >
@@ -135,9 +159,31 @@ export function PaymentSheet({
         </div>
       )}
 
+      {step === "paid" && (
+        <div className={styles.step}>
+          <div className={styles.paidBox}>
+            <CheckCircle2 size={22} />
+            <div>
+              <b>{pricing.fmtMoney(job.price)} received</b>
+              <span>
+                {opsFormat.methodLabel(paidVia)} · {inv} is marked paid
+              </span>
+            </div>
+          </div>
+          {/* Cash and bank: keep a photo as proof (a receipt, the transfer confirmation). */}
+          {paidVia !== "online" && <ProofOfPayment job={job} />}
+          <ReviewAsk jobId={job.id} customer={job.customer} status={job.reviewStatus} at={job.reviewRequestedAt} onDone={() => onOpenChange(false)} />
+          <div className={styles.actions}>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              Done
+            </Button>
+          </div>
+        </div>
+      )}
+
       {step === "dd" && (
         <div className={styles.step}>
-          <DirectDebitPanel job={job} settings={settings} hasMandate={hasMandate} onPaid={() => onOpenChange(false)} />
+          <DirectDebitPanel job={job} settings={settings} hasMandate={hasMandate} onPaid={() => finished("online")} />
           <div className={styles.actions}>
             <Button variant="ghost" onClick={() => markPaid("online")} disabled={save.isPending}>Paid another way? Mark as paid</Button>
             <Button variant="ghost" onClick={() => setStep(null)}>Back</Button>
@@ -147,7 +193,7 @@ export function PaymentSheet({
 
       {step === "online" && cardProvider && (
         <div className={styles.step}>
-          <CardPayLink job={job} settings={settings} provider={job.payProvider === "square" && job.squareLinkUrl ? "square" : job.payProvider === "stripe" && job.stripeLinkUrl ? "stripe" : cardProvider} onPaid={() => onOpenChange(false)} />
+          <CardPayLink job={job} settings={settings} email={ops?.clients.find((c) => c.id === job.clientId)?.email} provider={job.payProvider === "square" && job.squareLinkUrl ? "square" : job.payProvider === "stripe" && job.stripeLinkUrl ? "stripe" : cardProvider} onPaid={() => finished("online")} />
           <div className={styles.actions}>
             <Button variant="ghost" onClick={() => markPaid("online")} disabled={save.isPending}>Paid another way? Mark as paid</Button>
             <Button variant="ghost" onClick={() => setStep(null)}>Back</Button>
@@ -186,6 +232,7 @@ export function PaymentSheet({
           <div className={styles.status}>
             Status: <b>{job.payState === "awaiting" && job.payMethod === "bank" ? "Details sent · awaiting transfer" : "Not sent yet"}</b>
           </div>
+          <ProofOfPayment job={job} />
           <div className={styles.actions}>
             {!(job.payState === "awaiting" && job.payMethod === "bank") && (
               <Button variant="secondary" onClick={() => markSent("bank")} disabled={save.isPending}>Mark details sent</Button>

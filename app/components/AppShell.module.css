@@ -479,13 +479,20 @@
   top: -4px;
   right: -6px;
 }
+/* Guides then Support, pushed to the bottom of the sidebar together. */
+.sideGuides {
+  margin-top: auto;
+  margin-bottom: 2px;
+}
+.sideGuidesLast {
+  margin-bottom: 6px;
+}
 .sideSupport {
   width: 100%;
   border: 0;
   background: transparent;
   font-family: var(--font-family-base);
   cursor: pointer;
-  margin-top: auto;
   margin-bottom: 6px;
 }
 .sideSupport:hover {
@@ -493,6 +500,7 @@
   background: rgba(255, 255, 255, 0.06);
 }
 @media (min-width: 768px) {
+  .sideGuidesLast + .sideFoot,
   .sideSupport + .sideFoot {
     margin-top: 0;
   }

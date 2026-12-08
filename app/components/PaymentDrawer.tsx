@@ -6,6 +6,8 @@ import { pricing } from "../helpers/pricing";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./Sheet";
 import { StatusBadge } from "./StatusBadge";
 import { Button } from "./Button";
+import { ReviewAsk } from "./GbpCard";
+import { ProofOfPayment } from "./ProofOfPayment";
 import base from "./JobDrawer.module.css";
 import styles from "./PaymentDrawer.module.css";
 
@@ -117,6 +119,8 @@ function JobPayment({ job }: { job: Job }) {
             ]}
           />
         </section>
+        <ProofOfPayment job={job} readOnly compact />
+        <ReviewAsk jobId={job.id} customer={job.customer} status={job.reviewStatus} at={job.reviewRequestedAt} paidAt={job.statusChangedAt} compact />
         <section className={base.block}>
           <h3>Job</h3>
           <Rows

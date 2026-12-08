@@ -1,27 +1,32 @@
 import { useEffect, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Copy, MessageSquare, Share2, RefreshCw, CheckCircle2 } from "lucide-react";
+import { Copy, MessageSquare, Share2, RefreshCw, CheckCircle2, Mail, QrCode as QrIcon } from "lucide-react";
 import type { Job, Settings } from "../endpoints/ops/snapshot_GET.schema";
 import { postPayLink } from "../endpoints/payments/link_POST.schema";
 import { postPayCheck } from "../endpoints/payments/check_POST.schema";
 import { pricing } from "../helpers/pricing";
 import { opsFormat } from "../helpers/opsFormat";
 import { Button } from "./Button";
+import { QrCode } from "./QrCode";
 import styles from "./CardPayLink.module.css";
 
-// Card pay-now link for one job through the business's card provider (Stripe or Square).
-// Polls the provider while open and closes itself once the job is paid.
+// Card pay-now link for one job through the business's card provider (Stripe or Square), for
+// taking the money now: the customer scans the QR code on the crew's screen, or gets the link by
+// text or email. Polls the provider while open and closes itself once the job is paid.
 export function CardPayLink({
   job,
   settings,
   provider,
+  email,
   onPaid,
   className,
 }: {
   job: Job;
   settings: Settings;
   provider: "stripe" | "square";
+  /** The customer's email, for sending the link. */
+  email?: string;
   onPaid?: () => void;
   className?: string;
 }) {
@@ -93,7 +98,8 @@ export function CardPayLink({
       <div className={`${styles.wrap} ${className ?? ""}`}>
         <p className={styles.note}>
           {url ? "The job total changed since the last link. " : ""}
-          Create a secure {name} link {first} can pay by card. The job is marked paid automatically when the money comes through.
+          Create a secure {name} card payment for {first}. They scan a QR code on your screen, or you text or email them the link. The job is marked paid
+          automatically when the money comes through.
         </p>
         <Button size="lg" onClick={() => create.mutate()} disabled={create.isPending}>
           {create.isPending ? "Creating link…" : `Create ${pricing.fmtMoney(job.price)} payment link`}
@@ -104,22 +110,27 @@ export function CardPayLink({
 
   return (
     <div className={`${styles.wrap} ${className ?? ""}`}>
-      <div className={styles.linkBox}>
-        <span className={styles.linkLabel}>
-          {name} pay-now link · {pricing.fmtMoney(job.price)}
-        </span>
-        <a href={url} target="_blank" rel="noreferrer" className={styles.url}>
-          {url.replace(/^https:\/\//, "")}
-        </a>
+      {/* On site: the customer scans this with their phone camera and pays there and then. */}
+      <div className={styles.qrBox}>
+        <QrCode value={url} size={196} className={styles.qr} />
+        <div className={styles.qrText}>
+          <span className={styles.linkLabel}>
+            <QrIcon size={13} /> Scan to pay
+          </span>
+          <b className={styles.qrAmt}>{pricing.fmtMoney(job.price)}</b>
+          <span>
+            Ask {first} to point their phone camera at the code. It opens a secure {name} checkout for {inv}.
+          </span>
+          <a href={url} target="_blank" rel="noreferrer" className={styles.url}>
+            {url.replace(/^https:\/\//, "")}
+          </a>
+        </div>
       </div>
-      <div className={styles.grid}>
-        <Button variant="outline" onClick={copy}>
-          <Copy size={15} /> Copy
-        </Button>
+      <div className={styles.grid3}>
         {tel ? (
           <Button asChild variant="outline">
             <a href={`sms:${tel}?&body=${encodeURIComponent(message)}`}>
-              <MessageSquare size={15} /> Text {first}
+              <MessageSquare size={15} /> Text
             </a>
           </Button>
         ) : canShare ? (
@@ -127,6 +138,14 @@ export function CardPayLink({
             <Share2 size={15} /> Share
           </Button>
         ) : null}
+        <Button asChild variant="outline">
+          <a href={`mailto:${email ?? ""}?subject=${encodeURIComponent(`${inv} payment link`)}&body=${encodeURIComponent(message)}`}>
+            <Mail size={15} /> Email
+          </a>
+        </Button>
+        <Button variant="outline" onClick={copy}>
+          <Copy size={15} /> Copy link
+        </Button>
       </div>
       <div className={styles.waiting}>
         <span className={styles.pulse} />

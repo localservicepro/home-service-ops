@@ -18,6 +18,7 @@ import {
   Smartphone,
   X,
   LifeBuoy,
+  BookOpen,
   Star,
 } from "lucide-react";
 import { useAuth } from "../helpers/useAuth";
@@ -289,6 +290,15 @@ export function AppShell({ children, className }: { children: ReactNode; classNa
             );
           })}
         </nav>
+        {/* Guides sits just above Support (and at the bottom for crew, who don't have Support). */}
+        <Link
+          to="/guides"
+          title="Guides: how to use the app"
+          className={`${styles.sideItem} ${styles.sideGuides} ${pathname.startsWith("/guides") ? styles.sideActive : ""} ${crew ? styles.sideGuidesLast : ""}`}
+        >
+          <BookOpen size={19} strokeWidth={1.9} />
+          <span>Guides</span>
+        </Link>
         {!crew && (
           <button type="button" className={`${styles.sideItem} ${styles.sideSupport}`} onClick={() => setSupportOpen(true)} title="Message Local Service Pro support">
             <LifeBuoy size={19} strokeWidth={1.9} />
@@ -329,6 +339,9 @@ export function AppShell({ children, className }: { children: ReactNode; classNa
             </span>
           </Link>
           <span className={styles.headActions}>
+            <Link to="/guides" className={styles.supportBtn} aria-label="Guides">
+              <BookOpen size={19} strokeWidth={1.9} />
+            </Link>
             {!crew && (
               <button type="button" className={styles.supportBtn} onClick={() => setSupportOpen(true)} aria-label="Message support">
                 <LifeBuoy size={19} strokeWidth={1.9} />

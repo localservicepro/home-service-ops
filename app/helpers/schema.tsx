@@ -277,6 +277,7 @@ export interface Jobs {
   payProvider: string | null;
   payState: PayState | null;
   phone: Generated<string>;
+  payProof: Generated<Json>;
   photos: Generated<Json>;
   price: Generated<Numeric>;
   publicToken: Generated<string>;
