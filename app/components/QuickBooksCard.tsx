@@ -10,6 +10,7 @@ import { Skeleton } from "./Skeleton";
 import { ConfirmSheet } from "./ConfirmSheet";
 import styles from "./XeroCard.module.css";
 import { openPopupWindow } from "../helpers/nativeApp";
+import { useMe } from "../helpers/useMe";
 
 export const QBO_STATUS_KEY = ["qbo", "status"];
 // OAuth popups finish on this app's own /done page, so only same-origin messages count.
@@ -18,6 +19,7 @@ const APP_ORIGINS: string[] = [];
 /** Settings: connect QuickBooks Online and choose how invoices and payments flow. */
 export function QuickBooksCard() {
   const qc = useQueryClient();
+  const { data: me } = useMe();
   const { data, isLoading } = useQuery({ queryKey: QBO_STATUS_KEY, queryFn: () => getQboStatus({ accounts: "1" }), staleTime: 60_000 });
   const [connecting, setConnecting] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -88,7 +90,8 @@ export function QuickBooksCard() {
     }
   };
 
-  if (!isLoading && data && !data.configured && !data.connected) return null;
+  // Businesses don't see it until the app's keys are set; the platform admin does, with what's missing.
+  if (!isLoading && data && !data.configured && !data.connected && !me?.platformAdmin) return null;
   const ready = !!data?.incomeAccountId && !!data?.depositAccountId;
 
   return (
@@ -234,9 +237,16 @@ export function QuickBooksCard() {
         </>
       ) : (
         data && (
+          <>
+          {!data.configured && (
+            <p className={styles.warn}>
+              <AlertCircle size={14} /> Not set up for the app yet, so businesses can't see this. Add QBO_CLIENT_ID, QBO_CLIENT_SECRET and QBO_ENV in Supabase → Edge Functions → Secrets (see docs/INTEGRATIONS.md, section 5b). Only platform admins see this card until then.
+            </p>
+          )}
           <Button className={styles.connect} onClick={connect} disabled={connecting || !data.configured}>
             {connecting ? "Waiting for QuickBooks…" : "Connect QuickBooks"}
           </Button>
+          </>
         )
       )}
 

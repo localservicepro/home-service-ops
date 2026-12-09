@@ -10,6 +10,7 @@ import { Skeleton } from "./Skeleton";
 import { ConfirmSheet } from "./ConfirmSheet";
 import styles from "./XeroCard.module.css";
 import { openPopupWindow } from "../helpers/nativeApp";
+import { useMe } from "../helpers/useMe";
 
 export const XERO_STATUS_KEY = ["xero", "status"];
 // OAuth popups finish on this app's own /done page, so only same-origin messages count.
@@ -18,6 +19,7 @@ const APP_ORIGINS: string[] = [];
 /** Settings: connect Xero and choose where paid jobs are posted. */
 export function XeroCard() {
   const qc = useQueryClient();
+  const { data: me } = useMe();
   const { data, isLoading } = useQuery({ queryKey: XERO_STATUS_KEY, queryFn: () => getXeroStatus({ accounts: "1" }), staleTime: 60_000 });
   const [connecting, setConnecting] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -88,7 +90,8 @@ export function XeroCard() {
     }
   };
 
-  if (!isLoading && data && !data.configured && !data.connected) return null;
+  // Businesses don't see it until the app's keys are set; the platform admin does, with what's missing.
+  if (!isLoading && data && !data.configured && !data.connected && !me?.platformAdmin) return null;
   const ready = !!data?.salesAccountCode && !!data?.bankAccountId;
 
   return (
@@ -229,9 +232,16 @@ export function XeroCard() {
         </>
       ) : (
         data && (
+          <>
+          {!data.configured && (
+            <p className={styles.warn}>
+              <AlertCircle size={14} /> Not set up for the app yet, so businesses can't see this. Add XERO_CLIENT_ID and XERO_CLIENT_SECRET in Supabase → Edge Functions → Secrets (see docs/INTEGRATIONS.md, section 5). Only platform admins see this card until then.
+            </p>
+          )}
           <Button className={styles.connect} onClick={connect} disabled={connecting || !data.configured}>
             {connecting ? "Waiting for Xero…" : "Connect Xero"}
           </Button>
+          </>
         )
       )}
 
