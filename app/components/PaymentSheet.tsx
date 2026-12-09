@@ -54,7 +54,9 @@ export function PaymentSheet({
   const cardProvider: "stripe" | "square" | null =
     pref === "square" && square?.connected ? "square" : stripe?.connected ? "stripe" : square?.connected ? "square" : null;
   const stripeOn = !!cardProvider;
-  const ddOn = office && !!gc?.connected && settings.directDebit !== false;
+  // The office can always collect by direct debit once GoCardless is connected. ("Offer direct
+  // debit on invoices" only controls the button customers see on their invoice.)
+  const ddOn = office && !!gc?.connected;
   const hasMandate = !!ops?.clients.find((c) => c.id === job.clientId)?.hasDirectDebit;
   useEffect(() => {
     if (!open) return;
