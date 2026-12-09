@@ -100,8 +100,9 @@ export const JOBS: Guide[] = [
         ],
       },
       { warn: "If your plan's monthly job limit is reached, the next visit can't be booked. The job says so; upgrade or free up room, then tap **Book next visit**." },
+      { tip: "Want regular clients billed by themselves too? Turn on [Automatic billing](/guides/auto-billing): each finished visit is charged by direct debit or sent its invoice." },
       { note: "Visits finished before this feature arrived didn't book a next visit. Upcoming repeating jobs will book theirs when finished. For a series whose last visit is already done, open it and tap **Book next visit**." },
     ],
-    related: ["book-a-job", "job-page", "billing"],
+    related: ["book-a-job", "auto-billing", "job-page"],
   },
 ];

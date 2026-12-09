@@ -2,6 +2,7 @@ import { z } from "zod";
 import superjson from "superjson";
 import { apiFetch } from "../../helpers/apiFetch";
 import { INVOICE_DUE_OPTIONS, QUOTE_EXPIRY_OPTIONS } from "../../helpers/docBrand";
+import { AUTO_BILL_DELAYS } from "../../helpers/autoBillShared";
 
 const str = (max = 200) => z.string().trim().max(max);
 
@@ -21,6 +22,14 @@ export const schema = z.object({
   remindersEnabled: z.boolean().optional(),
   reminderHours: z.union([z.literal(2), z.literal(24), z.literal(48)]).optional(),
   reminderMessage: z.string().trim().max(300).nullable().optional(),
+  autoBill: z
+    .object({
+      invoice: z.boolean(),
+      debit: z.boolean(),
+      scope: z.enum(["repeat", "all"]),
+      delayMinutes: z.number().int().refine((n) => AUTO_BILL_DELAYS.includes(n)),
+    })
+    .optional(),
   docs: z
     .object({
       logoUrl: z.string().url().max(500).nullable(),

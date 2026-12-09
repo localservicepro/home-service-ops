@@ -3,6 +3,7 @@ import { db } from "../../helpers/db";
 import { errorResponse, requireMember } from "../../helpers/tenant";
 import { queueAccountSync } from "../../helpers/salesBrain";
 import { STORAGE_URL } from "../../helpers/serverEnv";
+import { normalizeAutoBill, type AutoBill } from "../../helpers/autoBillShared";
 import { schema, OutputType } from "./save_POST.schema";
 
 const logoPrefix = (biz: number) => `${STORAGE_URL}/object/public/hso-public/brand/${biz}/`;
@@ -11,7 +12,15 @@ export async function handle(request: Request) {
   try {
     const ctx = await requireMember(request);
     const input = schema.parse(superjson.parse(await request.text()));
-    const patch: typeof input & { updatedAt: Date; reviewEnabledAt?: Date } = { ...input, updatedAt: new Date() };
+    const { autoBill, ...rest } = input;
+    const patch: typeof rest & { updatedAt: Date; reviewEnabledAt?: Date; autoBill?: AutoBill } = { ...rest, updatedAt: new Date() };
+    // Automatic billing starts its clock when switched on: visits finished before then are left alone.
+    if (autoBill) {
+      const cur = await db.selectFrom("settings").select("autoBill").where("businessId", "=", ctx.businessId).executeTakeFirst();
+      const prev = normalizeAutoBill(cur?.autoBill);
+      const on = autoBill.invoice || autoBill.debit;
+      patch.autoBill = { ...autoBill, enabledAt: on ? (prev.enabledAt && (prev.invoice || prev.debit) ? prev.enabledAt : new Date().toISOString()) : null };
+    }
     // Turning review requests on starts the clock: only jobs finished from now on are asked.
     if (input.reviewRequestsEnabled) {
       const cur = await db.selectFrom("settings").select("reviewRequestsEnabled").where("businessId", "=", ctx.businessId).executeTakeFirst();

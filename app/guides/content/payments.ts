@@ -99,6 +99,50 @@ export const PAYMENTS: Guide[] = [
     related: ["collect-payment", "payment-settings"],
   },
   {
+    slug: "auto-billing",
+    title: "Automatic billing for regular clients",
+    summary: "Send the invoice and charge direct debit by themselves when a visit is finished.",
+    category: "payments",
+    audience: "office",
+    minutes: 3,
+    cover: "auto-bill-settings.webp",
+    keywords: ["automatic", "auto", "recurring", "repeat", "invoice", "direct debit", "bill", "billing", "regular", "subscription"],
+    blocks: [
+      { p: "For regular clients you don't have to collect payment after every visit. Switch on automatic billing in **Settings → Payment settings → Automatic billing**." },
+      { img: "auto-bill-settings.webp", caption: "Automatic billing: send the invoice, charge direct debit, which jobs and when.", wide: true },
+      {
+        table: [
+          ["Send the invoice when a visit is finished", "The invoice goes out by email or text, the way you send invoices (Settings → How clients hear from you)."],
+          ["Charge direct debit automatically", "Clients who've set up direct debit (GoCardless) are charged for the visit. It's marked paid when the money clears, 2 to 3 business days later."],
+          ["Which jobs", "**Repeating jobs** (weekly, fortnightly, monthly, seasonal) or **All jobs**."],
+          ["When", "Straight away, or 1, 3 or 12 hours after the visit is marked **Done**, so you can fix one marked done by mistake."],
+        ],
+        head: ["Setting", "What it does"],
+      },
+      { h: "What happens to each visit" },
+      {
+        steps: [
+          "The crew finish the visit and it's marked **Done**.",
+          "After the waiting time, clients with direct debit are charged. Their invoice says it'll be paid by direct debit, so they don't pay twice.",
+          "Everyone else is sent the invoice to pay by card or bank transfer.",
+          "The job page shows what happened, for example **Invoice sent to ben@example.com**.",
+        ],
+      },
+      { img: "auto-bill-job.webp", caption: "On a finished visit: when it'll be billed, with Bill now and Don't bill automatically.", wide: true },
+      { h: "One client, or one visit" },
+      {
+        list: [
+          "On a client's page, **Bill automatically** can follow Settings, be **Always** (every visit, repeating or not) or **Never**.",
+          "On a job waiting to be billed, tap **Bill now** to skip the wait, or **Don't bill automatically** to collect payment yourself.",
+        ],
+      },
+      { img: "auto-bill-client.webp", caption: "A client's page: follow Settings, always, or never.", wide: true },
+      { note: "Only visits finished after you switch it on are billed, and each visit is billed once. A visit already marked paid, or with an invoice you've sent yourself, isn't sent again. Clients without an email (or a mobile, with SMS connected) are skipped, and the job says why." },
+      { tip: "Direct debit is set up by the client once, from **Pay by direct debit** on any invoice. After that, every visit can be charged without them doing anything. See [Direct debit](/guides/direct-debit)." },
+    ],
+    related: ["direct-debit", "repeat-jobs", "collect-payment"],
+  },
+  {
     slug: "payments-page",
     title: "The Payments page",
     summary: "Money in, invoices to collect and quotes waiting, with the details of each.",

@@ -26,6 +26,7 @@ import { AddExtraSheet } from "../components/AddExtraSheet";
 import { PaymentSheet } from "../components/PaymentSheet";
 import { ProofOfPayment } from "../components/ProofOfPayment";
 import { RepeatCard } from "../components/RepeatCard";
+import { AutoBillCard } from "../components/AutoBillCard";
 import { PhotoGallery } from "../components/PhotoGallery";
 import { JobReviewPanel } from "../components/GbpCard";
 import { JobXeroPanelInner } from "../components/XeroCard";
@@ -282,6 +283,7 @@ export default function JobDetailPage() {
         </div>
 
         {/* repeating jobs: the next visit */}
+        {isAdmin && <AutoBillCard job={job} client={job.clientId ? data.clients.find((c) => c.id === job.clientId) : undefined} settings={data.settings} />}
         <RepeatCard job={job} jobs={data.jobs} office={isAdmin} />
 
         {/* crew */}

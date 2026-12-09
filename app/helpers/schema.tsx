@@ -122,6 +122,7 @@ export interface Businesses {
 
 export interface Clients {
   addresses: Generated<Json>;
+  autoBill: Generated<string>;
   businessId: number;
   createdAt: Generated<Timestamp>;
   email: Generated<string>;
@@ -246,6 +247,8 @@ export interface Invites {
 
 export interface Jobs {
   address: Generated<string>;
+  autoBilledAt: Timestamp | null;
+  autoBillNote: string | null;
   businessId: number;
   clientId: number | null;
   createdAt: Generated<Timestamp>;
@@ -480,6 +483,7 @@ export interface Services {
 
 export interface Settings {
   accept: Generated<Json>;
+  autoBill: Generated<Json>;
   bankInfo: Generated<Json>;
   business: Generated<Json>;
   businessId: number;

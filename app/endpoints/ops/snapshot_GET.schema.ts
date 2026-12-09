@@ -1,3 +1,4 @@
+import type { AutoBill, ClientAutoBill } from "../../helpers/autoBillShared";
 import type { DocBrand } from "../../helpers/docBrand";
 import { apiFetch } from "../../helpers/apiFetch";
 import { z } from "zod";
@@ -61,6 +62,9 @@ export type Job = {
   repeatOfId?: number | null;
   /** Why the next visit couldn't be booked automatically (office). */
   repeatNote?: string | null;
+  /** Automatic billing: when this visit was handled, and what happened (office only). */
+  autoBilledAt?: Date | null;
+  autoBillNote?: string | null;
   /** Extra details as label/value pairs (entered in the app or synced from LeadConnector). */
   customFields: { label: string; value: string }[];
   stripeLinkUrl: string | null;
@@ -117,7 +121,17 @@ export type Quote = {
   createdAt: Date;
 };
 
-export type Client = { id: number; name: string; phone: string; email: string; addresses: string[]; hasDirectDebit?: boolean; reviewOptOut?: boolean };
+export type Client = {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+  addresses: string[];
+  hasDirectDebit?: boolean;
+  reviewOptOut?: boolean;
+  /** Automatic billing for this client: follow Settings, always, or never. */
+  autoBill?: ClientAutoBill;
+};
 
 export type StaffMember = {
   id: number;
@@ -153,6 +167,8 @@ export type Settings = {
   directDebit?: boolean;
   /** Branding & documents: logo, colour, columns, terms, expiry, CC, GST default. */
   docs: DocBrand;
+  /** Automatic billing of finished visits (office only). */
+  autoBill?: AutoBill;
 };
 
 export type OutputType = {

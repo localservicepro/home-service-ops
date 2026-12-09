@@ -19,6 +19,7 @@ import { Skeleton } from "../components/Skeleton";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { ClientSheet } from "../components/ClientSheet";
+import { ClientAutoBill } from "../components/ClientAutoBill";
 import { ClientQuickCreate, type QuickCreate } from "../components/ClientQuickCreate";
 import { ConfirmSheet } from "../components/ConfirmSheet";
 import { ClientReviewToggle } from "../components/GbpCard";
@@ -191,6 +192,7 @@ export default function ClientDetailPage() {
           </>
         )}
 
+        <ClientAutoBill client={client} settings={data.settings} />
         <ClientReviewToggle clientId={client.id} optOut={!!client.reviewOptOut} />
         <button className={styles.danger} onClick={() => setDel(true)}><Trash2 size={15} /> Delete client</button>
       </div>
