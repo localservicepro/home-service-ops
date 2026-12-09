@@ -9,6 +9,9 @@ describe("checkBusinessAddress", () => {
     expect(checkBusinessAddress("jo@gmail.com").ok).toBe(false);
     expect(checkBusinessAddress("jo@bigpond.com").ok).toBe(false);
     expect(checkBusinessAddress("x@home.localservicepro.com.au").ok).toBe(false);
+    // The parent of the app's sending domain is a normal business domain.
+    expect(checkBusinessAddress("hi@parent.example", "mail.parent.example")).toMatchObject({ ok: true, domain: "parent.example" });
+    expect(checkBusinessAddress("hi@mail.parent.example", "mail.parent.example").ok).toBe(false);
     expect(checkBusinessAddress("not an email").ok).toBe(false);
     expect(checkBusinessAddress("r-abc@reply.greenedge.com.au").ok).toBe(false);
   });

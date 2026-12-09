@@ -186,7 +186,7 @@ export function BusinessEmailCard() {
           )}
           {both ? (
             <p className={card.info}>
-              Quotes, invoices, reminders and review requests now come from {data.fromEmail}. Client replies show up in the Inbox under Email, and a copy goes to {data.fromEmail}.
+              Quotes, invoices, reminders and review requests now come from {data.fromEmail}. Client replies show up in the Inbox next to their texts, and a copy goes to {data.fromEmail}.
             </p>
           ) : null}
           {!both && (

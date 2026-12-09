@@ -23,7 +23,8 @@ const NOT_OWNED = [
 
 export type AddressCheck = { ok: true; email: string; domain: string } | { ok: false; error: string };
 
-export function checkBusinessAddress(raw: string, appDomain = "localservicepro.com.au"): AddressCheck {
+/** appDomain: the app's own sending domain (EMAIL_DOMAIN), which no business can take over. */
+export function checkBusinessAddress(raw: string, appDomain = "home.localservicepro.com.au"): AddressCheck {
   const email = raw.trim().toLowerCase();
   const m = /^([a-z0-9._%+-]+)@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/.exec(email);
   if (!m) return { ok: false, error: "Enter a full email address, like office@yourbusiness.com.au." };
@@ -31,7 +32,7 @@ export function checkBusinessAddress(raw: string, appDomain = "localservicepro.c
   if (NOT_OWNED.includes(domain)) {
     return { ok: false, error: `You can't add records for ${domain}. Use an address on your own domain, or connect Gmail or Outlook instead.` };
   }
-  if (domain === appDomain || domain.endsWith(`.${appDomain}`)) return { ok: false, error: "Use your own business's domain." };
+  if (domain === appDomain || domain.endsWith(`.${appDomain}`)) return { ok: false, error: `${domain} is the app's own sending address. Use your business's domain.` };
   if (domain.startsWith("reply.")) return { ok: false, error: "Use the address you send from, not a reply address." };
   return { ok: true, email, domain };
 }
