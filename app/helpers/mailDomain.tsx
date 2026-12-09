@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { db } from "./db";
 import { env } from "./serverEnv";
+import { SEND_DOMAIN } from "./mailer";
 import type { Json } from "./schema";
 import { checkBusinessAddress, toDnsRecord, type DnsRecord } from "./mailDomainShared";
 
@@ -34,6 +35,8 @@ async function resend<T>(path: string, init: { method?: string; body?: unknown }
   });
   const json = (await res.json().catch(() => ({}))) as T & { message?: string; name?: string };
   if (!res.ok) {
+    if (/restricted to only send/i.test(json.message ?? ""))
+      throw new Error("The app's Resend API key can only send emails, so it can't add your domain. Ask Local Service Pro support to switch it to a full access key.");
     if (res.status === 403 && /domain/i.test(json.message ?? "")) throw new Error(`Email provider: ${json.message}`);
     throw new Error(`Email provider: ${json.message || `request failed (${res.status})`}`);
   }
@@ -63,9 +66,28 @@ export async function domainStatus(businessId: number) {
   };
 }
 
+/**
+ * Registers a domain with Resend, or picks up the one already in the account (added by hand,
+ * or left over from an earlier try) so it isn't refused as a duplicate.
+ */
+async function createOrReuse(name: string, capabilities: { sending: string; receiving: string }): Promise<ResendDomain & { created: boolean }> {
+  try {
+    const d = await resend<ResendDomain>("/domains", { method: "POST", body: { name, region: REGION, capabilities } });
+    return { ...d, created: true };
+  } catch (e) {
+    const list = await resend<{ data?: ResendDomain[] }>("/domains").catch(() => ({ data: [] as ResendDomain[] }));
+    const found = (list.data ?? []).find((d) => d.name.toLowerCase() === name);
+    if (!found) throw e;
+    if (capabilities.receiving === "enabled") {
+      await resend(`/domains/${found.id}`, { method: "PATCH", body: { capabilities } }).catch(() => undefined);
+    }
+    return { ...(await resend<ResendDomain>(`/domains/${found.id}`)), created: false };
+  }
+}
+
 /** Adds (or changes) the business's address: registers the domain and its reply subdomain with Resend. */
 export async function setupDomain(businessId: number, rawEmail: string) {
-  const c = checkBusinessAddress(rawEmail);
+  const c = checkBusinessAddress(rawEmail, SEND_DOMAIN);
   if (!c.ok) throw new Error(c.error);
   const cur = await db.selectFrom("mailDomain").selectAll().where("businessId", "=", businessId).executeTakeFirst();
   if (cur && cur.domain === c.domain) {
@@ -81,18 +103,12 @@ export async function setupDomain(businessId: number, rawEmail: string) {
   if (taken && taken.businessId !== businessId) throw new Error(`${c.domain} is already set up by another business.`);
   if (cur) await removeDomain(businessId);
 
-  const send = await resend<ResendDomain>("/domains", {
-    method: "POST",
-    body: { name: c.domain, region: REGION, capabilities: { sending: "enabled", receiving: "disabled" } },
-  });
-  let reply: ResendDomain | null = null;
+  const send = await createOrReuse(c.domain, { sending: "enabled", receiving: "disabled" });
+  let reply: (ResendDomain & { created: boolean }) | null = null;
   try {
-    reply = await resend<ResendDomain>("/domains", {
-      method: "POST",
-      body: { name: `${REPLY_SUB}.${c.domain}`, region: REGION, capabilities: { sending: "disabled", receiving: "enabled" } },
-    });
+    reply = await createOrReuse(`${REPLY_SUB}.${c.domain}`, { sending: "disabled", receiving: "enabled" });
   } catch (e) {
-    await resend(`/domains/${send.id}`, { method: "DELETE" }).catch(() => undefined);
+    if (send.created) await resend(`/domains/${send.id}`, { method: "DELETE" }).catch(() => undefined);
     throw e;
   }
   const records = [...recordsOf(send, "send", c.domain), ...recordsOf(reply, "reply", c.domain)];
@@ -106,6 +122,8 @@ export async function setupDomain(businessId: number, rawEmail: string) {
       sendStatus: send.status,
       replyDomainId: reply.id,
       replyStatus: reply.status,
+      sendOwned: send.created,
+      replyOwned: reply.created,
       records: JSON.stringify(records) as unknown as Json,
       lastError: null,
     })
@@ -117,6 +135,8 @@ export async function setupDomain(businessId: number, rawEmail: string) {
         sendStatus: send.status,
         replyDomainId: reply!.id,
         replyStatus: reply!.status,
+        sendOwned: send.created,
+        replyOwned: reply!.created,
         records: JSON.stringify(records) as unknown as Json,
         verifiedAt: null,
         lastError: null,
@@ -177,9 +197,15 @@ export async function checkPendingDomains() {
 }
 
 export async function removeDomain(businessId: number) {
-  const d = await db.selectFrom("mailDomain").select(["sendDomainId", "replyDomainId"]).where("businessId", "=", businessId).executeTakeFirst();
+  const d = await db
+    .selectFrom("mailDomain")
+    .select(["sendDomainId", "replyDomainId", "sendOwned", "replyOwned"])
+    .where("businessId", "=", businessId)
+    .executeTakeFirst();
   if (!d) return;
-  for (const id of [d.sendDomainId, d.replyDomainId]) if (id) await resend(`/domains/${id}`, { method: "DELETE" }).catch(() => undefined);
+  // Only domains the app created; ones that were already in the Resend account stay.
+  for (const [id, owned] of [[d.sendDomainId, d.sendOwned], [d.replyDomainId, d.replyOwned]] as const)
+    if (id && owned) await resend(`/domains/${id}`, { method: "DELETE" }).catch(() => undefined);
   await db.deleteFrom("mailDomain").where("businessId", "=", businessId).execute();
 }
 

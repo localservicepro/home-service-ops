@@ -596,8 +596,10 @@ export interface MailDomain {
   lastError: string | null;
   records: Generated<Json>;
   replyDomainId: string | null;
+  replyOwned: Generated<boolean>;
   replyStatus: Generated<string>;
   sendDomainId: string | null;
+  sendOwned: Generated<boolean>;
   sendStatus: Generated<string>;
   verifiedAt: Timestamp | null;
 }
