@@ -200,7 +200,7 @@ export const PAYMENTS: Guide[] = [
         list: [
           "**Income account**: where the sales go (often *Sales* or *Services*). Invoice lines use a service item called *Home Service Ops services*, created for you.",
           "**Payments go into**: the bank account (or *Undeposited Funds*) payments are recorded in.",
-          "**Email the invoice from QuickBooks**: on by default. With QuickBooks Payments switched on in QuickBooks, customers can pay by card or bank from the email.",
+          "**Email the invoice from QuickBooks**: on by default. To let customers pay it by card, set up the **Accept Card Payments with PayPal** app in QuickBooks. Bank payments you match in QuickBooks count too.",
           "GST: jobs with GST use your **GST** tax code; jobs without use **GST free**.",
         ],
       },

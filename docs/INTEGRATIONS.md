@@ -431,7 +431,7 @@ In the app, each business chooses **Invoice & collect in Xero** or **Record paid
 1. Sign up at <https://developer.intuit.com> with Local Service Pro's details. You get a free **sandbox** QuickBooks company to test with.
 2. **My Hub → App dashboard** → the card with **+**:
    - Choose **QuickBooks Online and Payments**, name it "Home Service Ops".
-   - Scope: **Accounting** only (com.intuit.quickbooks.accounting). Leave Payments off.
+   - Scope: **Accounting** only (com.intuit.quickbooks.accounting). Leave **com.intuit.quickbooks.payment** off: it's for QuickBooks Payments, which isn't offered in Australia. Australian businesses take card payments on QuickBooks invoices with the **Accept Card Payments with PayPal** app, and those payments still mark jobs paid here.
 3. **Keys and credentials → Development**:
    - Add the **Redirect URI** above.
    - Copy the **Client ID** → secret **`QBO_CLIENT_ID`**, and the **Client secret** → secret **`QBO_CLIENT_SECRET`**.

@@ -205,7 +205,7 @@ export function QuickBooksCard() {
             <div className={styles.toggleRow}>
               <div className={styles.text}>
                 <b className={styles.small}>Email the invoice from QuickBooks</b>
-                <small>QuickBooks emails the customer its invoice. With QuickBooks Payments switched on, they can pay by card or bank from it.</small>
+                <small>QuickBooks emails the customer its invoice. To let them pay it by card, set up the Accept Card Payments with PayPal app in QuickBooks.</small>
               </div>
               <Switch
                 checked={data.emailInvoices}
