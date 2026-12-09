@@ -58,7 +58,17 @@ async function billOne(businessId: number, jobId: number, s: ReturnType<typeof n
   }
 
   let sentTo: string | null = null;
-  if (s.invoice && !claimed.invoiceSentAt) {
+  // Invoicing through Xero: Xero raises and emails the invoice, and its payment marks the job paid.
+  const xeroInvoices = await db
+    .selectFrom("xeroConnection")
+    .select("businessId")
+    .where("businessId", "=", businessId)
+    .where("invoiceMode", "=", "invoice")
+    .where("autoSync", "=", true)
+    .executeTakeFirst();
+  if (s.invoice && xeroInvoices) {
+    parts.push("Invoice raised in Xero");
+  } else if (s.invoice && !claimed.invoiceSentAt) {
     const { prefs, smsReady } = await getMessagePrefs(businessId);
     const email = client?.email?.includes("@") ? client.email : "";
     const rawPhone = client?.phone || claimed.phone || "";
