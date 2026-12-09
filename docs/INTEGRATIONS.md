@@ -652,7 +652,7 @@ This key finds a listing by name (Places), places addresses on the Dispatch map 
 **What it does:** in **Settings → Integrations → Messaging → Your business email**, a business enters an address on its own domain (for example `office@greenedge.com.au`). The app registers two Resend domains for it:
 
 - `greenedge.com.au` with **sending** only: DKIM (`resend._domainkey` TXT) and SPF (`send` MX + TXT). Client emails then come from `office@greenedge.com.au`.
-- `reply.greenedge.com.au` with **receiving** only: one MX record. Client emails carry `Reply-To: r-<token>@reply.greenedge.com.au`, so a reply comes to Resend, then to the app's webhook. It's stored in **Inbox → Email** (matched to the client, job or quote by the token) and a copy is forwarded to `office@greenedge.com.au` with Reply-To set to the client.
+- `reply.greenedge.com.au` with **receiving** only: one MX record. Client emails carry `Reply-To: r-<token>@reply.greenedge.com.au`, so a reply comes to Resend, then to the app's webhook. It's stored in the client's **Inbox** conversation alongside their texts (matched to the client, job or quote by the token) and a copy is forwarded to `office@greenedge.com.au` with Reply-To set to the client.
 
 Their main MX records are never touched, so their mailbox keeps working. The cron re-checks pending domains about hourly for 14 days. If Gmail/Outlook is also connected, the mailbox sends and replies still come back through `reply.`.
 

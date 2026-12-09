@@ -96,7 +96,7 @@ export async function handleInbound(evt: ReceivedEvent) {
   if (!row) return "duplicate";
 
   const who = name || from.email;
-  const inboxUrl = `${linkBase()}/inbox?tab=email&e=${encodeURIComponent(from.email)}`;
+  const inboxUrl = `${linkBase()}/inbox?c=${encodeURIComponent(client ? `client:${client.id}` : from.email)}`;
   // A copy to the business's own address, so nothing is missed if they never open the app.
   try {
     const brand = await businessBrand(businessId);
@@ -123,7 +123,7 @@ export async function handleInbound(evt: ReceivedEvent) {
   await pushOffice(businessId, sent?.kind === "quote" ? "quotes" : "jobs", {
     title: `Email from ${who}`,
     body: (body || subject).slice(0, 140),
-    url: `/inbox?tab=email&e=${encodeURIComponent(from.email)}`,
+    url: `/inbox?c=${encodeURIComponent(client ? `client:${client.id}` : from.email)}`,
   });
   return "stored";
 }
