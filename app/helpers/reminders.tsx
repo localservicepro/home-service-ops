@@ -72,6 +72,7 @@ export async function sendReminder(businessId: number, jobId: number): Promise<R
   if (wantEmail) {
     try {
       await sendAppEmail({
+        businessId,
         to: job.email!,
         fromName: brand.name,
         replyTo: brand.email || undefined,

@@ -613,6 +613,40 @@ This key finds a listing by name (Places), places addresses on the Dispatch map 
 | Business Profile says "This Google account doesn't manage any listings" | Sign in with the account that owns or manages the listing on Google Maps. |
 | "Business Profile API isn't switched on" | An API from 7.4 step 1 isn't enabled. |
 
+### 7.6 Send client emails from the business's Gmail or Outlook
+
+**What it does:** a business connects its own Gmail / Google Workspace or Outlook / Microsoft 365 mailbox in **Settings → Integrations → Messaging**. Quotes, invoices, receipts, reminders and review requests then come from their own address and sit in their Sent folder; replies go to their inbox. The app can only send, never read. If the mailbox can't send, the email still goes out the usual way (Resend, business name, replies to their inbox).
+
+**Gmail (uses the Calendar client from 7.4):**
+1. Enable the **Gmail API**: <https://console.cloud.google.com/apis/library/gmail.googleapis.com>.
+2. **Credentials** → open the "HSO calendar & business profile" client → **Authorised redirect URIs** → add:
+   ```
+   https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/mail/google_callback
+   ```
+3. **Data access** → **Add or remove scopes** → add `https://www.googleapis.com/auth/gmail.send` (Google lists it as sensitive, not restricted: no paid security assessment).
+4. Testing: add the Google accounts you'll test with under **Audience → Test users**.
+5. Verification (before other businesses can use it): in **Verification centre**, submit the app. Google asks why the app needs `gmail.send` and for a short screen recording. Use: "Businesses connect their own Gmail so the quotes, invoices and appointment reminders the app sends to their clients come from their own address. The app only sends; it never reads mail." The video should show: Settings → Integrations → Connect Gmail, Google's consent screen with the send permission, then sending a quote and the email arriving from that address. The privacy policy already has the Limited Use wording (section 04).
+
+**Outlook / Microsoft 365:**
+1. Go to <https://entra.microsoft.com> → **App registrations** → **New registration**:
+   - **Name:** Home Service Ops
+   - **Supported account types:** *Accounts in any organizational directory and personal Microsoft accounts*
+   - **Redirect URI:** platform **Web**, value:
+     ```
+     https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/mail/microsoft_callback
+     ```
+2. Copy the **Application (client) ID** → secret **`MS_CLIENT_ID`**.
+3. **Certificates & secrets → New client secret** (24 months). Copy the **Value** straight away → secret **`MS_CLIENT_SECRET`**. Set a reminder to renew it before it expires.
+4. **API permissions → Add a permission → Microsoft Graph → Delegated:** `Mail.Send`, `User.Read`, `offline_access`, `openid`, `email`, `profile`. None need admin consent.
+5. **Branding & properties → Publisher verification:** add your Microsoft AI Cloud Partner Program ID (free to join). Without it, people from other organisations see an "unverified" warning and some work accounts can't consent at all.
+
+| What you see | Fix |
+| --- | --- |
+| No card under Messaging | Neither Google (GCAL_*) nor Microsoft (MS_*) secrets are set. As platform admin you see the card with this note. |
+| Google: "Access blocked: app has not completed verification" | Add the account as a test user, or finish verification (step 5). |
+| Microsoft: "Need admin approval" | The business's IT admin must allow the app, or complete publisher verification. |
+| Card says "Needs attention" | The mailbox stopped sending (password changed, access removed, daily limit). Reconnect it; meanwhile emails go out the usual way. |
+
 ---
 
 ## 8. Dispatch map and routing
@@ -761,6 +795,7 @@ Add them at <https://supabase.com/dashboard/project/gcuzmuztikisxsmkgtbi/functio
 | `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET` | 7.4 Google Business Profile | Optional (only for a separate client) |
 | `GOOGLE_MAPS_API_KEY` | 7.5 Maps key | Recommended |
 | `OSRM_URL` | 8 Routing | Optional |
+| `MS_CLIENT_ID`, `MS_CLIENT_SECRET` | 7.6 Outlook sending | Optional |
 | `MYCRMSIM_CLIENT_ID`, `MYCRMSIM_CLIENT_SECRET` | 9 myCRMSIM | Optional |
 | `FCM_SERVICE_ACCOUNT` | 10 Push | For phone alerts |
 | `LSP_APP_SHARED_SECRET` | 11 Sales Brain | For Sales Brain |
@@ -795,6 +830,8 @@ Add them at <https://supabase.com/dashboard/project/gcuzmuztikisxsmkgtbi/functio
 | Google (sign-in client) | Authorised redirect URI | `https://gcuzmuztikisxsmkgtbi.supabase.co/auth/v1/callback` |
 | Google (Calendar and Business Profile client) | Authorised redirect URIs | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gcal/callback` and `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gbp/callback` |
 | Google (both clients) | Authorised JavaScript origin | `https://home.localservicepro.com.au` |
+| Google (Calendar client) | Authorised redirect URIs | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/mail/google_callback` |
+| Microsoft Entra | App registration → Redirect URI (Web) | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/mail/microsoft_callback` |
 | myCRMSIM | Given to their support | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/sms/callback` |
 | Supabase Auth | URL Configuration | Site `https://home.localservicepro.com.au`; redirects `https://home.localservicepro.com.au/**` and `https://home-service-ops.vercel.app/**` |
 | Sales Brain | `LSP_APP_URL` | `https://home.localservicepro.com.au` |

@@ -102,7 +102,35 @@ export class EmailNotConfiguredError extends Error {
   }
 }
 
-export async function sendAppEmail(opts: { to: string; subject: string; html: string; text: string; fromName: string; replyTo?: string; cc?: string[] }) {
+export async function sendAppEmail(opts: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  fromName: string;
+  replyTo?: string;
+  cc?: string[];
+  /** Customer emails: send from this business's own Gmail / Outlook when it's connected. */
+  businessId?: number;
+}) {
+  if (opts.businessId) {
+    try {
+      const { sendFromMailbox } = await import("./mailbox");
+      const from = await sendFromMailbox(opts.businessId, {
+        fromName: opts.fromName.replace(/[<>"]/g, "").slice(0, 60),
+        to: opts.to,
+        cc: opts.cc?.filter((c) => c.toLowerCase() !== opts.to.toLowerCase()).slice(0, 5),
+        replyTo: opts.replyTo,
+        subject: opts.subject,
+        html: opts.html,
+        text: opts.text,
+      });
+      if (from) return `mailbox:${from}`;
+    } catch (e) {
+      // The mailbox couldn't send: the email still goes out the usual way (the card shows why).
+      console.error("[mailbox] fell back to Resend:", e instanceof Error ? e.message : e);
+    }
+  }
   const cc = (opts.cc ?? []).filter((c) => c.toLowerCase() !== opts.to.toLowerCase()).slice(0, 5);
   const fromName = opts.fromName.replace(/[<>"]/g, "").slice(0, 60) || "Home Service Ops";
   const message = {

@@ -587,6 +587,28 @@ export interface PushDevices {
   userId: number;
 }
 
+export interface MailConnection {
+  accessToken: string;
+  businessId: number;
+  connectedAt: Generated<Timestamp>;
+  displayName: Generated<string>;
+  email: string;
+  expiresAt: Timestamp;
+  failingSince: Timestamp | null;
+  lastError: string | null;
+  lastSentAt: Timestamp | null;
+  provider: string;
+  refreshToken: string;
+}
+
+export interface MailOauthStates {
+  businessId: number;
+  codeVerifier: string;
+  createdAt: Generated<Timestamp>;
+  provider: string;
+  state: string;
+}
+
 export interface QboConnection {
   accessToken: string;
   autoSync: Generated<boolean>;
@@ -781,6 +803,8 @@ export interface DB {
   stripeConnection: StripeConnection;
   stripeOauthStates: StripeOauthStates;
   users: Users;
+  mailConnection: MailConnection;
+  mailOauthStates: MailOauthStates;
   qboConnection: QboConnection;
   qboOauthStates: QboOauthStates;
   xeroConnection: XeroConnection;

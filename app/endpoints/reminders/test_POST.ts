@@ -39,6 +39,7 @@ export async function handle(request: Request) {
     }
     if (prefs.reminders !== "sms" || !sms.ready) {
       await sendAppEmail({
+        businessId: ctx.businessId,
         to: ctx.user.email,
         fromName: brand.name,
         subject: `[Sample] ${copy.subject}`,
