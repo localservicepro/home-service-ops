@@ -429,7 +429,7 @@ export async function invoiceJobInQbo(businessId: number, jobId: number) {
     const inv = await ensureInvoice(businessId, job, dueDays);
     await db.updateTable("jobs").set({ qboInvoiceId: inv.Id, qboStatus: "awaiting", qboError: null, qboSyncedAt: new Date() }).where("id", "=", jobId).execute();
 
-    // The customer's online pay link (only when the company uses QuickBooks Payments).
+    // The customer's online pay link, when QuickBooks provides one for the company's payment setup.
     let url = job.qboInvoiceUrl;
     if (!url) {
       try {
