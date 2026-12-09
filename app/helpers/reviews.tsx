@@ -232,7 +232,7 @@ export async function sendReviewRequest(businessId: number, jobId: number, opts:
       else lastError = r.error;
     }
     if (wantEmail) {
-      await sendAppEmail({ to: job.email!, subject: mail.subject, html: mail.html, text: mail.text, fromName: brand.name, replyTo: brand.email || undefined });
+      await sendAppEmail({ businessId, to: job.email!, subject: mail.subject, html: mail.html, text: mail.text, fromName: brand.name, replyTo: brand.email || undefined });
       sent = true;
     }
     if (!sent) throw new Error(lastError ?? "The review request couldn't be sent.");
@@ -253,7 +253,7 @@ export async function sendReviewTest(businessId: number, to: string) {
     db.selectFrom("settings").select("reviewMessage").where("businessId", "=", businessId).executeTakeFirst(),
   ]);
   const mail = buildEmail({ brand, firstName: "", message: s?.reviewMessage?.trim() || DEFAULT_REVIEW_MESSAGE, url: linkFor(gbp) });
-  await sendAppEmail({ to, subject: `[Test] ${mail.subject}`, html: mail.html, text: mail.text, fromName: brand.name });
+  await sendAppEmail({ businessId, to, subject: `[Test] ${mail.subject}`, html: mail.html, text: mail.text, fromName: brand.name });
 }
 
 /**

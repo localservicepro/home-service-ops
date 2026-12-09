@@ -52,6 +52,7 @@ export async function handle(request: Request) {
       else smsError = r.error;
     }
     if (wantEmail) await sendAppEmail({
+      businessId: ctx.businessId,
       to: input.to,
       fromName: brand.name,
       replyTo: brand.email || undefined,

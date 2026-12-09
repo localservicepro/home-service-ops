@@ -7,6 +7,7 @@ import { SmsCard } from "../components/SmsCard";
 import { StripeCard } from "../components/StripeCard";
 import { PaymentProviderCard } from "../components/PaymentProviderCard";
 import { XeroCard } from "../components/XeroCard";
+import { MailSenderCard } from "../components/MailSenderCard";
 import { QuickBooksCard } from "../components/QuickBooksCard";
 import { GbpCard, ReviewRequestsCard } from "../components/GbpCard";
 import styles from "./settings.integrations.module.css";
@@ -28,8 +29,13 @@ const SECTIONS = [
     id: "messaging",
     title: "Messaging",
     icon: MessageSquare,
-    blurb: "Text quotes, invoices, review requests and alerts from your own number.",
-    cards: () => <SmsCard />,
+    blurb: "Email and text clients from your own address and number.",
+    cards: () => (
+      <>
+        <MailSenderCard />
+        <SmsCard />
+      </>
+    ),
   },
   {
     id: "payments",

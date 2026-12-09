@@ -49,6 +49,7 @@ export async function sendJobInvoice(
     else smsError = r.error;
   }
   if (wantEmail) await sendAppEmail({
+    businessId,
     to: opts.to,
     fromName: brand.name,
     replyTo: brand.email || undefined,

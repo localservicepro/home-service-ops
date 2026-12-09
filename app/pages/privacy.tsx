@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { LegalPage } from "../components/LegalPage";
 import styles from "../components/LegalPage.module.css";
 
-const UPDATED = "6 October 2026";
+const UPDATED = "9 December 2026";
 const EMAIL = "info@localservicepro.com.au";
 
 export default function PrivacyPage() {
@@ -136,12 +136,12 @@ export default function PrivacyPage() {
               </tr>
               <tr>
                 <td>Google</td>
-                <td>Google sign-in, Google Calendar sync and Google Business Profile reviews (only if switched on)</td>
+                <td>Google sign-in, Google Calendar sync, Google Business Profile reviews and sending client emails through Gmail (only if switched on)</td>
                 <td>USA / global</td>
               </tr>
               <tr>
-                <td>Square, GoCardless, Xero, HighLevel (LeadConnector)</td>
-                <td>Payments, direct debit, accounting and CRM sync (only if a business connects them)</td>
+                <td>Square, GoCardless, Xero, QuickBooks (Intuit), HighLevel (LeadConnector), Microsoft</td>
+                <td>Payments, direct debit, accounting, CRM sync and sending client emails through Outlook (only if a business connects them)</td>
                 <td>Various, incl. USA, UK and New Zealand</td>
               </tr>
             </tbody>
@@ -150,6 +150,21 @@ export default function PrivacyPage() {
         <p>
           When a business connects an integration, the relevant job, customer and payment details are sent to that provider under the business's own
           account with them, and that provider's privacy policy also applies.
+        </p>
+        <h3>Sending email from your Gmail or Outlook</h3>
+        <p>
+          If you connect Gmail or Outlook so client emails come from your own address, we ask only for permission to send email on your behalf (Gmail's
+          send-only permission, or Microsoft's Mail.Send). We use it only to send the quotes, invoices, reminders, receipts and review requests you or your
+          settings ask the app to send. We can't read, search or delete your mail, and we don't keep copies of it beyond what's needed to send. Your
+          sign-in tokens are kept on our servers and never sent to your browser. You can disconnect at any time in Settings → Integrations, which removes
+          our access.
+        </p>
+        <p>
+          Home Service Ops' use and transfer of information received from Google APIs to any other app will adhere to the{" "}
+          <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">
+            Google API Services User Data Policy
+          </a>
+          , including the Limited Use requirements. We don't use Google user data for advertising, sell it, or use it to train AI models.
         </p>
         <p>
           Some of these providers store or process information outside Australia. We choose providers with strong security and privacy commitments and
