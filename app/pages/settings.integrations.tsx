@@ -7,6 +7,7 @@ import { SmsCard } from "../components/SmsCard";
 import { StripeCard } from "../components/StripeCard";
 import { PaymentProviderCard } from "../components/PaymentProviderCard";
 import { XeroCard } from "../components/XeroCard";
+import { QuickBooksCard } from "../components/QuickBooksCard";
 import { GbpCard, ReviewRequestsCard } from "../components/GbpCard";
 import styles from "./settings.integrations.module.css";
 
@@ -47,8 +48,13 @@ const SECTIONS = [
     id: "accounting",
     title: "Accounting",
     icon: BookOpen,
-    blurb: "Invoices and payments flow into Xero.",
-    cards: () => <XeroCard />,
+    blurb: "Invoices and payments flow into Xero or QuickBooks.",
+    cards: () => (
+      <>
+        <XeroCard />
+        <QuickBooksCard />
+      </>
+    ),
   },
   {
     id: "reviews",

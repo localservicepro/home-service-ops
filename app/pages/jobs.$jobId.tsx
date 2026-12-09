@@ -30,6 +30,7 @@ import { AutoBillCard } from "../components/AutoBillCard";
 import { PhotoGallery } from "../components/PhotoGallery";
 import { JobReviewPanel } from "../components/GbpCard";
 import { JobXeroPanelInner } from "../components/XeroCard";
+import { JobQboPanelInner } from "../components/QuickBooksCard";
 import { JobDetailsList } from "../components/JobDetailsList";
 import { DirectionsSheet } from "../components/DirectionsSheet";
 import styles from "./jobs.$jobId.module.css";
@@ -344,6 +345,17 @@ export default function JobDetailPage() {
             invoiceId={job.xeroInvoiceId}
             error={job.xeroError}
             url={job.xeroOnlineUrl}
+          />
+        )}
+        {isAdmin && (
+          <JobQboPanelInner
+            jobId={job.id}
+            paid={job.status === "Paid"}
+            done={job.status === "Done"}
+            status={job.qboStatus}
+            invoiceId={job.qboInvoiceId}
+            error={job.qboError}
+            url={job.qboInvoiceUrl}
           />
         )}
 

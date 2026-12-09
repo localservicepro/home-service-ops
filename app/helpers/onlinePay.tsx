@@ -7,7 +7,7 @@ import { pushJobPaid } from "./push";
 
 // Server-only. Shared bits for the online payment providers (Square, GoCardless).
 
-export type PayProvider = "stripe" | "square" | "gocardless" | "xero";
+export type PayProvider = "stripe" | "square" | "gocardless" | "xero" | "quickbooks";
 
 export const invoiceNumOf = (jobNum: string) => "INV-" + jobNum.replace(/^LC-/, "");
 
@@ -26,9 +26,11 @@ export async function markJobPaidOnline(jobId: number, provider: PayProvider) {
     await maybeSendReviews(updated.businessId);
     const { maybeSyncXero } = await import("./xero");
     await maybeSyncXero(updated.businessId);
+    const { maybeSyncQbo } = await import("./quickbooks");
+    await maybeSyncQbo(updated.businessId);
     const { maybeBookNextVisit } = await import("./repeatJobs");
     await maybeBookNextVisit(jobId);
-    await pushJobPaid(jobId, { stripe: "card", square: "Square", gocardless: "direct debit", xero: "Xero" }[provider]);
+    await pushJobPaid(jobId, { stripe: "card", square: "Square", gocardless: "direct debit", xero: "Xero", quickbooks: "QuickBooks" }[provider]);
   }
   return !!updated;
 }

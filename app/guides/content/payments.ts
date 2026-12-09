@@ -174,6 +174,40 @@ export const PAYMENTS: Guide[] = [
       { table: [["Invoice & collect in Xero", "Jobs become Xero invoices. Clients get a Xero payment link, and payments made in Xero are picked up every few minutes."], ["Record paid jobs only", "Paid jobs are sent to Xero as paid invoices, so your books match."]], head: ["Mode", "What happens"] },
       { p: "Each job shows its Xero status (invoiced, paid or failed). If one fails, the job shows why." },
     ],
-    related: ["integrations", "collect-payment"],
+    related: ["quickbooks", "integrations", "collect-payment"],
+  },
+  {
+    slug: "quickbooks",
+    title: "QuickBooks",
+    summary: "Invoice and collect through QuickBooks Online, or send paid jobs to your books.",
+    category: "payments",
+    audience: "office",
+    minutes: 3,
+    cover: "quickbooks.webp",
+    keywords: ["quickbooks", "qbo", "intuit", "accounting", "bookkeeping", "invoice", "reconcile"],
+    blocks: [
+      { p: "Connect QuickBooks Online in **Settings → Integrations → Accounting**. Sign in to QuickBooks, pick your company, then choose how you use it:" },
+      {
+        table: [
+          ["Invoice & collect in QuickBooks", "When a job is marked **Done**, its invoice is created in QuickBooks and QuickBooks emails it. When it's paid there (online, or a bank payment you match in QuickBooks), the job is marked **Paid** here, usually within minutes and at most 15."],
+          ["Record paid jobs only", "You invoice and collect in this app. Once a job is paid (cash, card, bank, direct debit), it's sent to QuickBooks as an invoice with the payment applied, so your books match."],
+        ],
+        head: ["Mode", "What happens"],
+      },
+      { img: "quickbooks.webp", caption: "Settings → Integrations → Accounting: QuickBooks connected, invoicing and collecting in QuickBooks.", wide: true },
+      { h: "Finish setup" },
+      {
+        list: [
+          "**Income account**: where the sales go (often *Sales* or *Services*). Invoice lines use a service item called *Home Service Ops services*, created for you.",
+          "**Payments go into**: the bank account (or *Undeposited Funds*) payments are recorded in.",
+          "**Email the invoice from QuickBooks**: on by default. With QuickBooks Payments switched on in QuickBooks, customers can pay by card or bank from the email.",
+          "GST: jobs with GST use your **GST** tax code; jobs without use **GST free**.",
+        ],
+      },
+      { p: "Each job shows its QuickBooks status (awaiting payment, paid or failed) with **Open** to see it in QuickBooks, **Check payment**, or **Retry** if something went wrong." },
+      { note: "Only jobs finished (or paid) after you connect are sent. Customers are matched by email, then by name, and created in QuickBooks if they're new." },
+      { tip: "Using [Automatic billing](/guides/auto-billing) too? When QuickBooks raises the invoice, the app doesn't send a second one. Direct debit still charges clients who've set it up." },
+    ],
+    related: ["xero", "auto-billing", "collect-payment"],
   },
 ];

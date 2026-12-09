@@ -5,6 +5,7 @@ import { syncJobsToCalendar } from "../../helpers/calendarSync";
 import { pushToLc } from "../../helpers/lcSync";
 import { maybeSendReviews } from "../../helpers/reviews";
 import { maybeSyncXero } from "../../helpers/xero";
+import { maybeSyncQbo } from "../../helpers/quickbooks";
 import { maybeBookNextVisit } from "../../helpers/repeatJobs";
 import type { Json } from "../../helpers/schema";
 import type { PayProof } from "../ops/snapshot_GET.schema";
@@ -53,6 +54,7 @@ export async function handle(request: Request) {
         await pushToLc(biz, { jobIds: [job.id] });
         await maybeSendReviews(biz);
         await maybeSyncXero(biz);
+        await maybeSyncQbo(biz);
         await maybeBookNextVisit(job.id);
       }
     } else if (input.action === "sent") {

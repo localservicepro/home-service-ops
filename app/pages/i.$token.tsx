@@ -65,6 +65,11 @@ export default function PublicInvoicePage() {
           <a href={inv.xeroUrl} target="_blank" rel="noreferrer"><CreditCard size={18} /> {inv.payOnline ? "View & pay in Xero" : "Pay online"}</a>
         </Button>
       )}
+      {!inv.paid && !ddPending && inv.qboUrl && (
+        <Button size="lg" variant={inv.payOnline || inv.xeroUrl ? "outline" : "primary"} asChild>
+          <a href={inv.qboUrl} target="_blank" rel="noreferrer"><CreditCard size={18} /> {inv.payOnline ? "View & pay in QuickBooks" : "Pay online"}</a>
+        </Button>
+      )}
       {!inv.paid && !ddPending && inv.directDebit && (
         <Button size="lg" variant={inv.payOnline ? "outline" : "primary"} onClick={() => dd.mutate(false)} disabled={dd.isPending}>
           <Landmark size={18} /> {dd.isPending ? "Opening secure page…" : "Pay by direct debit"}

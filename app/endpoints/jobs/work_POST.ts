@@ -6,6 +6,7 @@ import { maybeSendReviews } from "../../helpers/reviews";
 import { maybeBookNextVisit } from "../../helpers/repeatJobs";
 import { maybeAutoBill } from "../../helpers/autoBill";
 import { maybeSyncXero } from "../../helpers/xero";
+import { maybeSyncQbo } from "../../helpers/quickbooks";
 import { ANY_MEMBER, assertJobAccess, errorResponse, requireMember } from "../../helpers/tenant";
 import { schema, OutputType } from "./work_POST.schema";
 
@@ -69,6 +70,7 @@ export async function handle(request: Request) {
     await pushToLc(ctx.businessId, { jobIds: [input.id] });
     if (input.action !== "start") await maybeSendReviews(ctx.businessId);
     if (input.action !== "start") await maybeSyncXero(ctx.businessId);
+    if (input.action !== "start") await maybeSyncQbo(ctx.businessId);
     if (input.action !== "start") await maybeBookNextVisit(input.id);
     if (input.action !== "start") await maybeAutoBill(ctx.businessId);
     return new Response(superjson.stringify({ ok: true } satisfies OutputType));

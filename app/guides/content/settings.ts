@@ -78,7 +78,7 @@ export const SETTINGS: Guide[] = [
   {
     slug: "integrations",
     title: "Integrations: connect your other tools",
-    summary: "Google Calendar, LeadConnector, SMS, Stripe, Square, GoCardless, Xero and Google reviews.",
+    summary: "Google Calendar, LeadConnector, SMS, Stripe, Square, GoCardless, Xero, QuickBooks and Google reviews.",
     category: "settings",
     audience: "office",
     minutes: 4,
@@ -95,6 +95,7 @@ export const SETTINGS: Guide[] = [
           ["Square", "The same, with Square."],
           ["GoCardless", "Direct debit: authorise once, charge each job with one tap."],
           ["Xero", "Invoice in Xero, or send paid jobs to your books."],
+          ["QuickBooks", "Invoice in QuickBooks Online, or send paid jobs to your books. See [QuickBooks](/guides/quickbooks)."],
           ["Google Business Profile", "Your rating, review requests, and replies to reviews."],
         ],
         head: ["Integration", "What it does"],

@@ -116,6 +116,7 @@ function JobPayment({ job }: { job: Job }) {
               ["Viewed", when(job.invoiceViewedAt)],
               ["Direct debit", job.gcPaymentStatus ? job.gcPaymentStatus.replace(/_/g, " ") : ""],
               ["Xero", job.xeroStatus ? job.xeroStatus[0].toUpperCase() + job.xeroStatus.slice(1) : ""],
+              ["QuickBooks", job.qboStatus ? job.qboStatus[0].toUpperCase() + job.qboStatus.slice(1) : ""],
             ]}
           />
         </section>

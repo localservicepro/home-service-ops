@@ -85,6 +85,11 @@ export type Job = {
   xeroError?: string | null;
   /** Xero online invoice (customer pay link) in invoice mode. */
   xeroOnlineUrl?: string | null;
+  /** QuickBooks: paid / awaiting / invoiced / failed (office only). */
+  qboStatus?: string | null;
+  qboInvoiceId?: string | null;
+  qboError?: string | null;
+  qboInvoiceUrl?: string | null;
   publicToken: string;
   invoiceSentAt: Date | null;
   invoiceSentTo: string | null;

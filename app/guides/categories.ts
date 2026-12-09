@@ -24,6 +24,6 @@ export const CATEGORIES: { key: CategoryKey; title: string; blurb: string; icon:
   { key: "clients", title: "Clients", blurb: "Your customer list, properties, maps and history", icon: Users },
   { key: "messages", title: "Messages & reminders", blurb: "Inbox, texts, emails, reminders and notifications", icon: MessageSquare },
   { key: "reviews", title: "Google reviews", blurb: "Business Profile, review requests and replies", icon: Star },
-  { key: "settings", title: "Settings & integrations", blurb: "Services, payments, calendars, Xero and your plan", icon: Settings },
+  { key: "settings", title: "Settings & integrations", blurb: "Services, payments, calendars, accounting and your plan", icon: Settings },
   { key: "help", title: "Troubleshooting & help", blurb: "Fixes for common problems and how to reach us", icon: LifeBuoy },
 ];

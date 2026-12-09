@@ -135,6 +135,7 @@ export interface Clients {
   phone: Generated<string>;
   reviewOptOut: Generated<boolean>;
   reviewToken: string | null;
+  qboCustomerId: string | null;
   xeroContactId: string | null;
 }
 
@@ -312,6 +313,13 @@ export interface Jobs {
   workElapsedMs: Generated<number>;
   workStartedAt: Timestamp | null;
   workState: Generated<WorkState>;
+  qboAttempts: Generated<number>;
+  qboError: string | null;
+  qboInvoiceId: string | null;
+  qboInvoiceUrl: string | null;
+  qboPaymentId: string | null;
+  qboStatus: string | null;
+  qboSyncedAt: Timestamp | null;
   xeroAttempts: Generated<number>;
   xeroError: string | null;
   xeroInvoiceId: string | null;
@@ -579,6 +587,39 @@ export interface PushDevices {
   userId: number;
 }
 
+export interface QboConnection {
+  accessToken: string;
+  autoSync: Generated<boolean>;
+  businessId: number;
+  companyName: Generated<string>;
+  connectedAt: Generated<Timestamp>;
+  depositAccountId: string | null;
+  depositAccountName: string | null;
+  emailInvoices: Generated<boolean>;
+  environment: Generated<string>;
+  expiresAt: Timestamp;
+  freeTaxCodeId: string | null;
+  gstTaxCodeId: string | null;
+  incomeAccountId: string | null;
+  incomeAccountName: string | null;
+  invoiceMode: Generated<string>;
+  itemAccountId: string | null;
+  itemId: string | null;
+  lastError: string | null;
+  lastSyncAt: Timestamp | null;
+  modeChangedAt: Timestamp | null;
+  realmId: string;
+  refreshExpiresAt: Timestamp | null;
+  refreshToken: string;
+  taxCodesCheckedAt: Timestamp | null;
+}
+
+export interface QboOauthStates {
+  businessId: number;
+  createdAt: Generated<Timestamp>;
+  state: string;
+}
+
 export interface XeroConnection {
   accessToken: string;
   autoSync: Generated<boolean>;
@@ -740,6 +781,8 @@ export interface DB {
   stripeConnection: StripeConnection;
   stripeOauthStates: StripeOauthStates;
   users: Users;
+  qboConnection: QboConnection;
+  qboOauthStates: QboOauthStates;
   xeroConnection: XeroConnection;
   xeroOauthStates: XeroOauthStates;
 }
