@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getInboxThreads } from "../endpoints/inbox/threads_GET.schema";
+import { getEmailThreads } from "../endpoints/email/threads_GET.schema";
 import { toE164 } from "./phone";
 
 export const INBOX_KEY = ["inbox", "threads"] as const;
@@ -30,3 +31,17 @@ export const inboxLink = (phone: string) => {
   const p = toE164(phone);
   return p ? `/inbox?c=${encodeURIComponent(p)}` : null;
 };
+
+export const EMAIL_INBOX_KEY = ["email", "threads"] as const;
+
+/** Email conversations (client replies to the business's own address). */
+export function useEmailThreads(opts: { enabled?: boolean; poll?: number } = {}) {
+  return useQuery({
+    queryKey: EMAIL_INBOX_KEY,
+    queryFn: () => getEmailThreads(),
+    enabled: opts.enabled ?? true,
+    refetchInterval: opts.poll ?? 60_000,
+    staleTime: 10_000,
+    retry: false,
+  });
+}

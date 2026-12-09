@@ -50,6 +50,7 @@ export async function sendJobInvoice(
   }
   if (wantEmail) await sendAppEmail({
     businessId,
+    thread: { kind: "invoice", jobId: j.id, clientId: j.clientId, name: j.customer },
     to: opts.to,
     fromName: brand.name,
     replyTo: brand.email || undefined,

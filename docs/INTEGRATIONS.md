@@ -647,6 +647,30 @@ This key finds a listing by name (Places), places addresses on the Dispatch map 
 | Microsoft: "Need admin approval" | The business's IT admin must allow the app, or complete publisher verification. |
 | Card says "Needs attention" | The mailbox stopped sending (password changed, access removed, daily limit). Reconnect it; meanwhile emails go out the usual way. |
 
+### 7.7 Business email on the business's own domain (send + replies into the app)
+
+**What it does:** in **Settings → Integrations → Messaging → Your business email**, a business enters an address on its own domain (for example `office@greenedge.com.au`). The app registers two Resend domains for it:
+
+- `greenedge.com.au` with **sending** only: DKIM (`resend._domainkey` TXT) and SPF (`send` MX + TXT). Client emails then come from `office@greenedge.com.au`.
+- `reply.greenedge.com.au` with **receiving** only: one MX record. Client emails carry `Reply-To: r-<token>@reply.greenedge.com.au`, so a reply comes to Resend, then to the app's webhook. It's stored in **Inbox → Email** (matched to the client, job or quote by the token) and a copy is forwarded to `office@greenedge.com.au` with Reply-To set to the client.
+
+Their main MX records are never touched, so their mailbox keeps working. The cron re-checks pending domains about hourly for 14 days. If Gmail/Outlook is also connected, the mailbox sends and replies still come back through `reply.`.
+
+**Setup (once, platform):**
+
+1. `RESEND_API_KEY` is already set (section 1). The key must have **full access** (it creates and deletes domains), not "sending access" only.
+2. Resend → **Webhooks → Add endpoint**: URL `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/email/inbound`, event **`email.received`**. Copy its signing secret (starts `whsec_`).
+3. Supabase → Edge Function secrets: add **`RESEND_WEBHOOK_SECRET`** with that value. Until it's set, emails still send from the business's address but replies go to their email, not the app.
+4. Plan: each business uses **2 Resend domains**. Resend Pro allows 10 domains (5 businesses); **Scale** allows 1,000. Upgrade before rolling this out widely.
+
+| What you see | Fix |
+| --- | --- |
+| No card under Messaging | `RESEND_API_KEY` isn't set. As platform admin you see the card with this note. |
+| "Email provider: …domain…" when adding | The Resend key is sending-only, or the plan's domain limit is reached. |
+| Records stay "Waiting" | DNS not added yet, or added with the full domain twice (some DNS editors add the domain on their own: use the **Name** exactly as shown). |
+| Replies don't show in Inbox | The webhook or `RESEND_WEBHOOK_SECRET` is missing, or the `reply` MX isn't verified. Check the Resend webhook log. |
+| Gmail / BigPond address refused | Free and ISP mailboxes can't have DNS records; use section 7.6 instead. |
+
 ---
 
 ## 8. Dispatch map and routing
@@ -796,6 +820,7 @@ Add them at <https://supabase.com/dashboard/project/gcuzmuztikisxsmkgtbi/functio
 | `GOOGLE_MAPS_API_KEY` | 7.5 Maps key | Recommended |
 | `OSRM_URL` | 8 Routing | Optional |
 | `MS_CLIENT_ID`, `MS_CLIENT_SECRET` | 7.6 Outlook sending | Optional |
+| `RESEND_WEBHOOK_SECRET` | 7.7 Replies into the Inbox | Optional |
 | `MYCRMSIM_CLIENT_ID`, `MYCRMSIM_CLIENT_SECRET` | 9 myCRMSIM | Optional |
 | `FCM_SERVICE_ACCOUNT` | 10 Push | For phone alerts |
 | `LSP_APP_SHARED_SECRET` | 11 Sales Brain | For Sales Brain |

@@ -24,7 +24,7 @@ export async function sendReminder(businessId: number, jobId: number): Promise<R
     .selectFrom("jobs")
     .leftJoin("clients", "clients.id", "jobs.clientId")
     .select([
-      "jobs.id", "jobs.customer", "jobs.service", "jobs.address", "jobs.scheduledDate", "jobs.scheduledTime", "jobs.phone as jobPhone",
+      "jobs.id", "jobs.customer", "jobs.clientId", "jobs.service", "jobs.address", "jobs.scheduledDate", "jobs.scheduledTime", "jobs.phone as jobPhone",
       "clients.email", "clients.phone", "clients.name as clientName",
     ])
     .where("jobs.id", "=", jobId)
@@ -73,6 +73,7 @@ export async function sendReminder(businessId: number, jobId: number): Promise<R
     try {
       await sendAppEmail({
         businessId,
+        thread: { kind: "reminder", jobId, clientId: job.clientId, name: job.clientName || job.customer },
         to: job.email!,
         fromName: brand.name,
         replyTo: brand.email || undefined,

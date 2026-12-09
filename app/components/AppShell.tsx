@@ -33,7 +33,7 @@ import type { BillingSummary } from "../helpers/plans";
 import { saveReturnTo, peekReturnTo, clearReturnTo } from "../helpers/returnTo";
 import { enablePush, isNativeApp } from "../helpers/nativeApp";
 import { DeleteAccountButton } from "./DeleteAccountButton";
-import { useInboxThreads } from "../helpers/useInbox";
+import { useEmailThreads, useInboxThreads } from "../helpers/useInbox";
 import { isAndroidBrowser } from "../helpers/appDownload";
 import { getSupportList } from "../endpoints/support/list_GET.schema";
 import { SupportRequestSheet } from "./SupportRequestSheet";
@@ -142,6 +142,7 @@ export function AppShell({ children, className }: { children: ReactNode; classNa
   const qc = useQueryClient();
   // Unread client texts for the Inbox badge (office only; quiet until SMS Gateway is set up).
   const inbox = useInboxThreads({ enabled: !!me && me.role !== "crew" && me.onboarded });
+  const emailInbox = useEmailThreads({ enabled: !!me && me.role !== "crew" && me.onboarded });
   // Reviews waiting for a reply (Google sign-in listings): a badge on Reviews.
   const gbp = useQuery({ queryKey: ["gbp", "status"], queryFn: () => getGbpStatus(), staleTime: 60_000, enabled: !!me && me.role !== "crew" && me.onboarded });
   // Support: replies from Local Service Pro waiting on this business (office only).
@@ -253,7 +254,7 @@ export function AppShell({ children, className }: { children: ReactNode; classNa
 
   // Phones: Crew moves to Settings so the bottom bar keeps Inbox next to Home.
   const nav = crew ? CREW_NAV : ADMIN_NAV.filter((n) => n.to !== "/crew" && n.to !== "/reviews");
-  const unread = inbox.data?.unread ?? 0;
+  const unread = (inbox.data?.unread ?? 0) + (emailInbox.data?.unread ?? 0);
   const toReply = gbp.data?.source === "google" ? gbp.data.unreplied : 0;
   const sideNav = crew ? CREW_NAV : [...ADMIN_NAV, SETTINGS_NAV];
   const width = NARROW.test(pathname) ? styles.narrow : MEDIUM.test(pathname) ? styles.medium : "";

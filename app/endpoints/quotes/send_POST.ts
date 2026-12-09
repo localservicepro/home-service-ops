@@ -53,6 +53,7 @@ export async function handle(request: Request) {
     }
     if (wantEmail) await sendAppEmail({
       businessId: ctx.businessId,
+      thread: { kind: "quote", quoteId: q.id, clientId: q.clientId, name: q.customer },
       to: input.to,
       fromName: brand.name,
       replyTo: brand.email || undefined,

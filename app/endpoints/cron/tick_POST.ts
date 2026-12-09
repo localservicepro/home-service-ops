@@ -11,6 +11,7 @@ import { bookDueRepeats } from "../../helpers/repeatJobs";
 import { processAllAutoBilling } from "../../helpers/autoBill";
 import { maybeSyncXero } from "../../helpers/xero";
 import { syncAllQbo } from "../../helpers/quickbooks";
+import { checkPendingDomains } from "../../helpers/mailDomain";
 import type { OutputType } from "./tick_POST.schema";
 
 // Every 15 minutes (pg_cron): job reminders, delayed review requests, and Sales Brain account
@@ -54,6 +55,8 @@ export async function handle(request: Request) {
   for (const x of xeroBiz) await maybeSyncXero(x.businessId);
   // QuickBooks: the same, for businesses connected to QuickBooks.
   await syncAllQbo().catch((e) => console.error("[qbo] tick failed", e instanceof Error ? e.message : e));
+  // Business email domains still waiting on DNS: checked about hourly so they verify on their own.
+  await checkPendingDomains().catch((e) => console.error("[mail-domain] tick failed", e instanceof Error ? e.message : e));
   // Automatic billing: invoices and direct debit for finished visits, after each business's delay.
   const billed = await processAllAutoBilling().catch((e) => {
     console.error("[autobill] tick failed", e instanceof Error ? e.message : e);

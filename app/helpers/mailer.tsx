@@ -89,7 +89,7 @@ export function layout(opts: {
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F8FC;padding:24px 12px"><tr><td align="center">`,
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #DCE6F2">`,
     header,
-    `<tr><td style="padding:26px 24px 10px"><h1 style="margin:0 0 16px;font-size:21px;color:#08172B">${esc(opts.heading)}</h1>${ps}${cta}</td></tr>`,
+    `<tr><td style="padding:26px 24px 10px">${opts.heading ? `<h1 style="margin:0 0 16px;font-size:21px;color:#08172B">${esc(opts.heading)}</h1>` : ""}${ps}${cta}</td></tr>`,
     `<tr><td style="padding:14px 24px 22px;font-size:12px;color:#8fa3bc;border-top:1px solid #eef3f9">${opts.footer ? `${opts.footer}<br>` : ""}Sent with Home Service Ops by Local Service Pro</td></tr>`,
     `</table></td></tr></table></body></html>`,
   ].join("\n");
@@ -110,9 +110,55 @@ export async function sendAppEmail(opts: {
   fromName: string;
   replyTo?: string;
   cc?: string[];
-  /** Customer emails: send from this business's own Gmail / Outlook when it's connected. */
+  /** Customer emails: send from this business's own Gmail / Outlook or verified address. */
   businessId?: number;
+  /** Customer emails: logs the email so the client's reply lands in the app's Inbox. */
+  thread?: { kind: string; clientId?: number | null; jobId?: number | null; quoteId?: number | null; name?: string | null };
 }) {
+  // The business's own address (verified domain), and a reply address that comes back into the app.
+  let identity: Awaited<ReturnType<typeof import("./mailDomain").sendingIdentity>> = null;
+  let replyToken: string | null = null;
+  if (opts.businessId) {
+    try {
+      const md = await import("./mailDomain");
+      identity = await md.sendingIdentity(opts.businessId);
+      if (identity?.replyDomain && opts.thread) {
+        replyToken = md.newReplyToken();
+        opts = { ...opts, replyTo: `r-${replyToken}@${identity.replyDomain}` };
+      } else if (identity?.fromEmail && !opts.replyTo) {
+        opts = { ...opts, replyTo: identity.fromEmail };
+      }
+    } catch (e) {
+      console.error("[mail-domain]", e instanceof Error ? e.message : e);
+    }
+  }
+  const id = await deliver(opts, identity?.fromEmail ?? null);
+  if (opts.businessId && opts.thread) {
+    await db
+      .insertInto("emailMessages")
+      .values({
+        businessId: opts.businessId,
+        clientId: opts.thread.clientId ?? null,
+        jobId: opts.thread.jobId ?? null,
+        quoteId: opts.thread.quoteId ?? null,
+        direction: "out",
+        kind: opts.thread.kind,
+        counterpart: opts.to.toLowerCase(),
+        counterpartName: (opts.thread.name ?? "").slice(0, 120),
+        subject: opts.subject.slice(0, 300),
+        bodyText: opts.text.slice(0, 20_000),
+        replyToken,
+      })
+      .execute()
+      .catch((e) => console.error("[email-log]", e instanceof Error ? e.message : e));
+  }
+  return id;
+}
+
+async function deliver(
+  opts: { to: string; subject: string; html: string; text: string; fromName: string; replyTo?: string; cc?: string[]; businessId?: number },
+  fromEmail: string | null,
+) {
   if (opts.businessId) {
     try {
       const { sendFromMailbox } = await import("./mailbox");
@@ -134,7 +180,7 @@ export async function sendAppEmail(opts: {
   const cc = (opts.cc ?? []).filter((c) => c.toLowerCase() !== opts.to.toLowerCase()).slice(0, 5);
   const fromName = opts.fromName.replace(/[<>"]/g, "").slice(0, 60) || "Home Service Ops";
   const message = {
-    from: `${fromName} <hello@${SEND_DOMAIN}>`,
+    from: `${fromName} <${fromEmail ?? `hello@${SEND_DOMAIN}`}>`,
     to: [opts.to],
     ...(cc.length ? { cc } : {}),
     subject: opts.subject,
