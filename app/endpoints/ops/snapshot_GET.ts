@@ -1,5 +1,6 @@
 import superjson from "superjson";
 import { normalizeDocBrand } from "../../helpers/docBrand";
+import { isClientAutoBill, normalizeAutoBill } from "../../helpers/autoBillShared";
 import type { PayProof } from "./snapshot_GET.schema";
 import { sql } from "kysely";
 import { db } from "../../helpers/db";
@@ -75,6 +76,8 @@ export async function handle(request: Request) {
         nextJobId: j.nextJobId,
         repeatOfId: j.repeatOfId,
         repeatNote: office ? j.repeatNote : null,
+        autoBilledAt: office ? j.autoBilledAt : null,
+        autoBillNote: office ? j.autoBillNote : null,
         customFields: arr<{ label: string; value: string }>(j.customFields).filter((f) => f && typeof f.label === "string" && typeof f.value === "string"),
         stripeLinkUrl: j.stripeLinkUrl,
         stripeLinkAmount: j.stripeLinkAmount == null ? null : Number(j.stripeLinkAmount),
@@ -89,6 +92,10 @@ export async function handle(request: Request) {
         xeroInvoiceId: office ? j.xeroInvoiceId : null,
         xeroError: office ? j.xeroError : null,
         xeroOnlineUrl: office ? j.xeroOnlineUrl : null,
+        qboStatus: office ? j.qboStatus : null,
+        qboInvoiceId: office ? j.qboInvoiceId : null,
+        qboError: office ? j.qboError : null,
+        qboInvoiceUrl: office ? j.qboInvoiceUrl : null,
         publicToken: j.publicToken,
         invoiceSentAt: j.invoiceSentAt,
         invoiceSentTo: j.invoiceSentTo,
@@ -129,6 +136,7 @@ export async function handle(request: Request) {
         addresses: arr<string>(c.addresses),
         hasDirectDebit: !!c.gcMandateId,
         reviewOptOut: c.reviewOptOut,
+        autoBill: isClientAutoBill(c.autoBill) ? c.autoBill : "default",
       })),
       staff: staff.map((s) => ({
         id: s.id,
@@ -166,6 +174,7 @@ export async function handle(request: Request) {
         cardProvider: settings?.cardProvider === "square" ? "square" : "stripe",
         directDebit: settings?.directDebit ?? true,
         docs: normalizeDocBrand(settings?.docs),
+        ...(office ? { autoBill: normalizeAutoBill(settings?.autoBill) } : {}),
       },
     };
     return new Response(superjson.stringify(out satisfies OutputType));

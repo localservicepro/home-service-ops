@@ -84,7 +84,7 @@ export const START: Guide[] = [
           "**Settings → Edit details**: check your business phone, email, address, ABN and website. These print on every quote and invoice.",
           "**Settings → Services & add-ons**: finish your price list. See [Services and add-ons](/guides/services).",
           "**Settings → Payment settings**: choose how clients can pay and enter your bank details. See [Payment settings](/guides/payment-settings).",
-          "**Settings → Integrations**: connect Stripe or Square, Google Calendar, SMS Gateway, Xero and your Google Business Profile. See [Integrations](/guides/integrations).",
+          "**Settings → Integrations**: connect Stripe or Square, Google Calendar, SMS Gateway, Xero or QuickBooks and your Google Business Profile. See [Integrations](/guides/integrations).",
           "**Settings → How clients hear from you**: choose email, text or both for quotes, invoices, review requests and reminders.",
           "**Settings → Website form**: put the quote request form on your website. See [Website form](/guides/website-form).",
           "**Crew**: invite each crew member so they can sign in on their phone. See [Invite your crew](/guides/invite-crew).",

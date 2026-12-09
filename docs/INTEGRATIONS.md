@@ -10,6 +10,7 @@ This guide sets up every outside service Home Service Ops uses, click by click. 
 3. [Square](#3-square-card-payments-as-an-alternative-to-stripe)
 4. [GoCardless](#4-gocardless-becs-direct-debit)
 5. [Xero](#5-xero-invoices-and-payments-in-the-businesss-books)
+   - 5b. [QuickBooks Online](#5b-quickbooks-online-invoices-and-payments-in-the-businesss-books)
 6. [LeadConnector / GoHighLevel](#6-leadconnector--gohighlevel)
 7. [Google: sign-in, Calendar, Business Profile, Maps](#7-google-sign-in-calendar-business-profile-and-maps)
 8. [Dispatch map and routing](#8-dispatch-map-and-routing)
@@ -414,6 +415,49 @@ In the app, each business chooses **Invoice & collect in Xero** or **Record paid
 
 ---
 
+## 5b. QuickBooks Online: invoices and payments in the business's books
+
+**What it does:** the same as Xero, for businesses on QuickBooks Online. Each business picks **Invoice & collect in QuickBooks** (finished jobs become QuickBooks invoices, QuickBooks emails them, and payment there marks the job Paid) or **Record paid jobs only** (paid jobs become invoices with the payment applied).
+
+**Addresses:**
+
+| Use | Address |
+| --- | --- |
+| Redirect URI | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/qbo/callback` |
+| Webhook endpoint URL | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/qbo/webhook` |
+
+### Steps
+
+1. Sign up at <https://developer.intuit.com> with Local Service Pro's details. You get a free **sandbox** QuickBooks company to test with.
+2. **My Hub → App dashboard** → the card with **+**:
+   - Choose **QuickBooks Online and Payments**, name it "Home Service Ops".
+   - Scope: **Accounting** only (com.intuit.quickbooks.accounting). Leave Payments off.
+3. **Keys and credentials → Development**:
+   - Add the **Redirect URI** above.
+   - Copy the **Client ID** → secret **`QBO_CLIENT_ID`**, and the **Client secret** → secret **`QBO_CLIENT_SECRET`**.
+   - Add secret **`QBO_ENV`** = `sandbox`.
+4. **Webhooks** (Development):
+   - **Endpoint URL:** the webhook address above.
+   - **Events:** **Invoice** and **Payment** (create and update).
+   - Save, click **Show verifier token**, copy it → secret **`QBO_WEBHOOK_VERIFIER`**.
+5. Test: in the app, **Settings → Integrations → Accounting → QuickBooks → Connect** and sign in to the sandbox company (the card shows "sandbox"). Pick the income and payment accounts, mark a test job Done, check the invoice appears in the sandbox, record a payment against it there, and see the job turn Paid.
+6. **Production keys** (once testing works): **Keys and credentials → Production**:
+   - **App Details:** support email; End User License Agreement `https://home.localservicepro.com.au/terms`; Privacy Policy `https://home.localservicepro.com.au/privacy`; host domain `home.localservicepro.com.au`; launch, disconnect and connect/reconnect URLs all `https://home.localservicepro.com.au/settings/integrations`; categories such as Invoicing and Payments; region Australia.
+   - **Compliance → Start Questionnaire:** each business connects its own QuickBooks company; the app creates customers, a service item, invoices and payments, and reads invoice and payment status and the list of accounts; tokens are kept on the server (Supabase database) and never sent to the browser; a business can disconnect at any time, which revokes access.
+   - Add the same Redirect URI and webhook (Production has its own webhook settings and verifier token).
+   - Once approved, turn on **Show Credentials**, copy the production Client ID, Client secret and verifier token into the three secrets, and set **`QBO_ENV`** = `production`. Businesses connected to the sandbox need to connect again.
+
+**Intuit's fees:** the free **Builder** tier allows unlimited writes (invoices, customers, payments) and 500,000 reads a month (blocked above that until the 1st). The app's reads are payment checks, only while invoices are waiting, and mostly triggered by the webhook, so it stays on Builder for a long way. **Silver** is US$300/month with 1 million reads.
+
+| What you see | Fix |
+| --- | --- |
+| No QuickBooks card in Integrations | `QBO_CLIENT_ID` or `QBO_CLIENT_SECRET` isn't saved in Supabase. |
+| "redirect_uri is invalid" when connecting | The Redirect URI isn't added in Intuit (Development and Production each have their own list). |
+| Jobs stay "awaiting" after paying in QuickBooks | Check `QBO_WEBHOOK_VERIFIER`; without it, payments are still picked up within 15 minutes. |
+| "Choose an income account" on a job | Finish setup on the QuickBooks card (income account and payments account). |
+
+---
+
 ## 6. LeadConnector / GoHighLevel
 
 **What it does:** brings new leads from LeadConnector into the app as requests, and pushes job stages back to the LeadConnector pipeline. This is a **Team plan** feature.
@@ -711,6 +755,7 @@ Add them at <https://supabase.com/dashboard/project/gcuzmuztikisxsmkgtbi/functio
 | `SQUARE_APP_ID`, `SQUARE_APP_SECRET`, `SQUARE_WEBHOOK_SIGNATURE_KEY` | 3 Square | Optional |
 | `GOCARDLESS_CLIENT_ID`, `GOCARDLESS_CLIENT_SECRET`, `GOCARDLESS_ENVIRONMENT`, `GOCARDLESS_WEBHOOK_SECRET` | 4 GoCardless | Optional |
 | `XERO_CLIENT_ID`, `XERO_CLIENT_SECRET`, `XERO_WEBHOOK_KEY` | 5 Xero | Optional |
+| `QBO_CLIENT_ID`, `QBO_CLIENT_SECRET`, `QBO_WEBHOOK_VERIFIER`, `QBO_ENV` | 5b QuickBooks | Optional |
 | `LC_CLIENT_ID`, `LC_CLIENT_SECRET` | 6 LeadConnector | Optional |
 | `GCAL_CLIENT_ID`, `GCAL_CLIENT_SECRET` | 7.4 Google Calendar and Business Profile | For Calendar and Business Profile |
 | `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET` | 7.4 Google Business Profile | Optional (only for a separate client) |
@@ -743,6 +788,8 @@ Add them at <https://supabase.com/dashboard/project/gcuzmuztikisxsmkgtbi/functio
 | GoCardless | Webhook endpoint | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gocardless/webhook` |
 | Xero | Redirect URI | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/xero/callback` |
 | Xero | Webhooks → Delivery URL | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/xero/webhook` |
+| QuickBooks (Intuit) | Keys and credentials → Redirect URIs | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/qbo/callback` |
+| QuickBooks (Intuit) | Webhooks → Endpoint URL | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/qbo/webhook` |
 | LeadConnector | Auth → Redirect URL | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/crm/callback` |
 | LeadConnector | Webhooks → Default URL | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/crm/webhook` |
 | Google (sign-in client) | Authorised redirect URI | `https://gcuzmuztikisxsmkgtbi.supabase.co/auth/v1/callback` |

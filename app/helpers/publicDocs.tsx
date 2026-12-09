@@ -44,6 +44,8 @@ export type PublicDoc = {
     ddStatus?: "none" | "setup_sent" | "pending" | "failed";
     /** Xero online invoice (pay there) when the business invoices through Xero. */
     xeroUrl?: string | null;
+    /** QuickBooks online invoice (pay there) when the business invoices through QuickBooks. */
+    qboUrl?: string | null;
   };
 };
 
@@ -154,6 +156,7 @@ export async function loadPublicDoc(kind: "quote" | "invoice", token: string): P
       directDebit: !!gcConn && settings?.directDebit !== false,
       ddStatus,
       xeroUrl: j.xeroStatus === "awaiting" ? j.xeroOnlineUrl : null,
+      qboUrl: j.qboStatus === "awaiting" ? j.qboInvoiceUrl : null,
     },
   };
 }

@@ -47,6 +47,7 @@ Then set the function's secrets (Dashboard → Edge Functions → Secrets, or `s
 | `SQUARE_APP_ID`, `SQUARE_APP_SECRET`, `SQUARE_WEBHOOK_SIGNATURE_KEY` | Square pay links |
 | `GOCARDLESS_CLIENT_ID`, `GOCARDLESS_CLIENT_SECRET`, `GOCARDLESS_ENVIRONMENT`, `GOCARDLESS_WEBHOOK_SECRET` | BECS direct debit |
 | `XERO_CLIENT_ID`, `XERO_CLIENT_SECRET`, `XERO_WEBHOOK_KEY` | Xero invoices and payments |
+| `QBO_CLIENT_ID`, `QBO_CLIENT_SECRET`, `QBO_WEBHOOK_VERIFIER`, `QBO_ENV` | QuickBooks Online invoices and payments |
 | `LC_CLIENT_ID`, `LC_CLIENT_SECRET` | LeadConnector / GoHighLevel |
 | `GCAL_CLIENT_ID`, `GCAL_CLIENT_SECRET` | Google Calendar sync |
 | `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET` | Optional. Google sign-in for Business Profile (reviews, replies, performance, posts). Without them the Calendar OAuth client (`GCAL_*`, else `GOOGLE_*`) is used. Add `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gbp/callback` as a redirect URI on the client, enable the Business Profile APIs (Account Management, Business Information, Performance, and My Business for reviews and posts) and request Business Profile API access from Google: until Google approves the project, its quota is 0. |
@@ -65,6 +66,7 @@ Callback and webhook URLs to register with each provider. The full list, with wh
 | Google Calendar | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gcal/callback` | n/a |
 | GoCardless | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gocardless/callback` | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/gocardless/webhook` |
 | Xero | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/xero/callback` | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/xero/webhook` |
+| QuickBooks | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/qbo/callback` | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/qbo/webhook` |
 | LeadConnector | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/crm/callback` | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/crm/webhook` |
 | myCRMSIM | `https://gcuzmuztikisxsmkgtbi.supabase.co/functions/v1/api/sms/callback` | n/a |
 

@@ -8,6 +8,9 @@ import { locateUpcomingJobs } from "../../helpers/geocode";
 import { pruneRoadCache } from "../../helpers/roads";
 import { syncDueGbpReviews } from "../../helpers/gbpGoogle";
 import { bookDueRepeats } from "../../helpers/repeatJobs";
+import { processAllAutoBilling } from "../../helpers/autoBill";
+import { maybeSyncXero } from "../../helpers/xero";
+import { syncAllQbo } from "../../helpers/quickbooks";
 import type { OutputType } from "./tick_POST.schema";
 
 // Every 15 minutes (pg_cron): job reminders, delayed review requests, and Sales Brain account
@@ -45,6 +48,17 @@ export async function handle(request: Request) {
     console.error("[repeat] tick failed", e instanceof Error ? e.message : e);
     return 0;
   });
-  const out: OutputType = { ok: true, businesses: rows.length, reminders, reviews, accountsQueued: accounts.queued, geocodePending, repeats };
+  // Xero: raise invoices for finished jobs and pick up payments made in Xero (backup for the
+  // webhook, which isn't always set up).
+  const xeroBiz = await db.selectFrom("xeroConnection").select("businessId").where("autoSync", "=", true).execute().catch(() => []);
+  for (const x of xeroBiz) await maybeSyncXero(x.businessId);
+  // QuickBooks: the same, for businesses connected to QuickBooks.
+  await syncAllQbo().catch((e) => console.error("[qbo] tick failed", e instanceof Error ? e.message : e));
+  // Automatic billing: invoices and direct debit for finished visits, after each business's delay.
+  const billed = await processAllAutoBilling().catch((e) => {
+    console.error("[autobill] tick failed", e instanceof Error ? e.message : e);
+    return 0;
+  });
+  const out: OutputType = { ok: true, businesses: rows.length, reminders, reviews, accountsQueued: accounts.queued, geocodePending, repeats, billed };
   return new Response(superjson.stringify(out));
 }

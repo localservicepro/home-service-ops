@@ -26,9 +26,11 @@ import { AddExtraSheet } from "../components/AddExtraSheet";
 import { PaymentSheet } from "../components/PaymentSheet";
 import { ProofOfPayment } from "../components/ProofOfPayment";
 import { RepeatCard } from "../components/RepeatCard";
+import { AutoBillCard } from "../components/AutoBillCard";
 import { PhotoGallery } from "../components/PhotoGallery";
 import { JobReviewPanel } from "../components/GbpCard";
 import { JobXeroPanelInner } from "../components/XeroCard";
+import { JobQboPanelInner } from "../components/QuickBooksCard";
 import { JobDetailsList } from "../components/JobDetailsList";
 import { DirectionsSheet } from "../components/DirectionsSheet";
 import styles from "./jobs.$jobId.module.css";
@@ -282,6 +284,7 @@ export default function JobDetailPage() {
         </div>
 
         {/* repeating jobs: the next visit */}
+        {isAdmin && <AutoBillCard job={job} client={job.clientId ? data.clients.find((c) => c.id === job.clientId) : undefined} settings={data.settings} />}
         <RepeatCard job={job} jobs={data.jobs} office={isAdmin} />
 
         {/* crew */}
@@ -342,6 +345,17 @@ export default function JobDetailPage() {
             invoiceId={job.xeroInvoiceId}
             error={job.xeroError}
             url={job.xeroOnlineUrl}
+          />
+        )}
+        {isAdmin && (
+          <JobQboPanelInner
+            jobId={job.id}
+            paid={job.status === "Paid"}
+            done={job.status === "Done"}
+            status={job.qboStatus}
+            invoiceId={job.qboInvoiceId}
+            error={job.qboError}
+            url={job.qboInvoiceUrl}
           />
         )}
 

@@ -238,3 +238,14 @@
     aspect-ratio: 2 / 1;
   }
 }
+
+/* New quote / New job: open in place for this client. */
+.create {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-bottom: var(--spacing-3);
+}
+.create > * {
+  width: 100%;
+}

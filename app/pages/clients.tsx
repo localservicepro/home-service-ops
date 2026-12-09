@@ -14,6 +14,7 @@ import { EmptyState } from "../components/EmptyState";
 import { Skeleton } from "../components/Skeleton";
 import { ClientSheet } from "../components/ClientSheet";
 import { ClientDrawer } from "../components/ClientDrawer";
+import { ClientQuickCreate, type QuickCreate } from "../components/ClientQuickCreate";
 import ui from "../components/ListPage.module.css";
 import styles from "./clients.module.css";
 
@@ -27,6 +28,7 @@ const SORTS: [Sort, string][] = [
 
 export default function ClientsPage() {
   const { data } = useOpsData();
+  const [create, setCreate] = useState<QuickCreate>(null);
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("name");
@@ -181,7 +183,15 @@ export default function ClientsPage() {
         </div>
       </div>
 
-      <ClientDrawer client={current?.client ?? null} stats={current?.stats ?? null} onOpenChange={(o) => !o && open(null)} onEdit={() => setEditing(true)} />
+      <ClientDrawer
+        client={current?.client ?? null}
+        stats={current?.stats ?? null}
+        onOpenChange={(o) => !o && open(null)}
+        onEdit={() => setEditing(true)}
+        onNewQuote={() => setCreate("quote")}
+        onNewJob={() => setCreate("job")}
+      />
+      {data && current && <ClientQuickCreate data={data} clientId={current.client.id} open={create} onClose={() => setCreate(null)} />}
       <ClientSheet open={adding} onOpenChange={setAdding} />
       {current && <ClientSheet open={editing} onOpenChange={setEditing} client={current.client} />}
     </div>

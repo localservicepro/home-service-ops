@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet";
 import { useQuery } from "@tanstack/react-query";
-import { Banknote, CreditCard, Landmark, Repeat } from "lucide-react";
+import { Banknote, CreditCard, Landmark, Repeat, Send } from "lucide-react";
+import { AUTO_BILL_DELAYS, DEFAULT_AUTO_BILL, type AutoBill } from "../helpers/autoBillShared";
+import { getMessageSettings } from "../endpoints/settings/messages_GET.schema";
+import { MESSAGE_SETTINGS_KEY } from "../components/MessagePrefsCard";
 import type { Settings } from "../endpoints/ops/snapshot_GET.schema";
 import { useOpsData } from "../helpers/useOpsData";
 import { useOpsMutation } from "../helpers/useOpsMutation";
@@ -45,6 +48,17 @@ export default function PaymentSettingsPage() {
   const cardProvider = data?.settings.cardProvider ?? "stripe";
   const accept = data?.settings.accept;
   const bankDirty = !!(data && bank && JSON.stringify(bank) !== JSON.stringify(data.settings.bankInfo));
+  const saveAuto = useOpsMutation(postSettingsSave, "Automatic billing updated");
+  const auto = data?.settings.autoBill ?? DEFAULT_AUTO_BILL;
+  const setAuto = (p: Partial<AutoBill>) => {
+    const n = { ...auto, ...p };
+    saveAuto.mutate({ autoBill: { invoice: n.invoice, debit: n.debit, scope: n.scope, delayMinutes: n.delayMinutes } });
+  };
+  const { data: msg } = useQuery({ queryKey: MESSAGE_SETTINGS_KEY, queryFn: () => getMessageSettings(), staleTime: 60_000 });
+  const invoiceChannel = (() => {
+    const c = msg?.smsReady ? (msg?.prefs.invoices ?? "email") : "email";
+    return c === "both" ? "email and text" : c === "sms" ? "text" : "email";
+  })();
   const enabledCount = accept ? Object.values(accept).filter(Boolean).length : 0;
 
   return (
@@ -74,6 +88,53 @@ export default function PaymentSettingsPage() {
               ))}
             </div>
             {enabledCount === 1 && <p className={styles.note}>At least one method must stay on.</p>}
+
+            <SectionLabel>Automatic billing</SectionLabel>
+            <div className={styles.card}>
+              <div className={styles.methodRow}>
+                <span className={styles.icon}><Send size={17} /></span>
+                <div className={styles.text}>
+                  <b>Send the invoice when a visit is finished</b>
+                  <small>It goes by {invoiceChannel}, like any invoice (change that under Settings → How clients hear from you).</small>
+                </div>
+                <Switch checked={auto.invoice} aria-label="Send the invoice automatically" disabled={saveAuto.isPending} onCheckedChange={(v) => setAuto({ invoice: v })} />
+              </div>
+              <div className={styles.methodRow}>
+                <span className={styles.icon}><Landmark size={17} /></span>
+                <div className={styles.text}>
+                  <b>Charge direct debit automatically</b>
+                  <small>
+                    {gc?.connected
+                      ? "Clients who've set up direct debit are charged for each finished visit, and it's marked paid when the money clears."
+                      : "Connect GoCardless below first. Clients set up direct debit once, from any invoice."}
+                  </small>
+                </div>
+                <Switch checked={auto.debit} aria-label="Charge direct debit automatically" disabled={saveAuto.isPending || (!gc?.connected && !auto.debit)} onCheckedChange={(v) => setAuto({ debit: v })} />
+              </div>
+              {(auto.invoice || auto.debit) && (
+                <>
+                  <div className={styles.subLabel}>Which jobs</div>
+                  <div className={styles.segment} role="radiogroup" aria-label="Which jobs">
+                    {(["repeat", "all"] as const).map((k) => (
+                      <button key={k} role="radio" aria-checked={auto.scope === k} className={auto.scope === k ? styles.segOn : styles.seg} disabled={saveAuto.isPending} onClick={() => setAuto({ scope: k })}>
+                        {k === "repeat" ? "Repeating jobs" : "All jobs"}
+                      </button>
+                    ))}
+                  </div>
+                  <div className={styles.subLabel}>When</div>
+                  <div className={`${styles.segment} ${styles.segment4}`} role="radiogroup" aria-label="When">
+                    {AUTO_BILL_DELAYS.map((m) => (
+                      <button key={m} role="radio" aria-checked={auto.delayMinutes === m} className={auto.delayMinutes === m ? styles.segOn : styles.seg} disabled={saveAuto.isPending} onClick={() => setAuto({ delayMinutes: m })}>
+                        {m === 0 ? "Straight away" : `After ${m / 60} h`}
+                      </button>
+                    ))}
+                  </div>
+                  <p className={styles.autoNote}>
+                    Waiting gives you time to fix a visit marked done by mistake. Only visits finished from when this was switched on are billed. Turn it off or on for one client on their page.
+                  </p>
+                </>
+              )}
+            </div>
 
             <SectionLabel>Online payment providers</SectionLabel>
             <StripeCard />

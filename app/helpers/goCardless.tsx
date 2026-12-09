@@ -136,6 +136,12 @@ export async function finishGcAuth(code: string, state: string) {
     .values({ businessId, ...values })
     .onConflict((oc) => oc.column("businessId").doUpdateSet(values))
     .execute();
+  // Connecting GoCardless switches direct debit on for invoices (it can be turned off in Payment settings).
+  await db
+    .insertInto("settings")
+    .values({ businessId, directDebit: true })
+    .onConflict((oc) => oc.column("businessId").doUpdateSet({ directDebit: true }))
+    .execute();
   return { name: creditorName || tok.email || "your GoCardless account", livemode: values.livemode };
 }
 
@@ -307,6 +313,22 @@ export async function startJobDirectDebit(businessId: number, jobId: number): Pr
     .where("id", "=", job.id)
     .execute();
   return stateOf((await loadJob(businessId, jobId)).job, false);
+}
+
+/**
+ * Automatic billing: charge a finished visit only if the client already has a working direct
+ * debit (never starts a sign-up). Returns what happened; throws only on a GoCardless error.
+ */
+export async function chargeExistingMandate(businessId: number, jobId: number): Promise<"charged" | "already" | "no_mandate" | "not_connected"> {
+  const conn = await db.selectFrom("gocardlessConnection").selectAll().where("businessId", "=", businessId).executeTakeFirst();
+  if (!conn) return "not_connected";
+  const { job, client } = await loadJob(businessId, jobId);
+  if (job.status === "Paid" || (job.gcPaymentId && !DEAD_PAYMENT.includes(job.gcPaymentStatus ?? ""))) return "already";
+  if (!client?.gcMandateId) return "no_mandate";
+  const mandate = await liveMandate(conn.accessToken, client);
+  if (!mandate) return "no_mandate";
+  await chargeJob(conn.accessToken, job, mandate);
+  return "charged";
 }
 
 /** Re-reads a job's direct debit from GoCardless: charges once set up, marks paid when confirmed. */

@@ -52,6 +52,7 @@ export function JobFormSheet({
   initialStaffId,
   onCreated,
   book,
+  initialClientId,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -66,6 +67,8 @@ export function JobFormSheet({
   onCreated?: (id: number) => void;
   /** Booking an existing request: saving marks it booked (Job Scheduled), whatever its status. */
   book?: boolean;
+  /** A new job for this client: name, phone, email and (if just one) the property are filled in. */
+  initialClientId?: number;
 }) {
   const navigate = useNavigate();
   const [d, setD] = useState<Draft>(blank);
@@ -85,6 +88,10 @@ export function JobFormSheet({
         customFields: job.customFields.map((f) => ({ ...f })),
       });
       setCalMonth(job.scheduledDate ?? (book ? initialDate : null) ?? opsFormat.todayISO());
+    } else if (initialClientId && data.clients.some((c) => c.id === initialClientId)) {
+      const c = data.clients.find((x) => x.id === initialClientId)!;
+      setD({ ...blank(initialDate, initialStaffId), clientId: c.id, customer: c.name, phone: c.phone, email: c.email, address: c.addresses[0] ?? "" });
+      setCalMonth(initialDate ?? opsFormat.todayISO());
     } else {
       setD(blank(initialDate, initialStaffId));
       setCalMonth(initialDate ?? opsFormat.todayISO());
