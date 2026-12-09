@@ -587,6 +587,39 @@ export interface PushDevices {
   userId: number;
 }
 
+export interface MailDomain {
+  businessId: number;
+  createdAt: Generated<Timestamp>;
+  domain: string;
+  fromEmail: string;
+  lastCheckedAt: Timestamp | null;
+  lastError: string | null;
+  records: Generated<Json>;
+  replyDomainId: string | null;
+  replyStatus: Generated<string>;
+  sendDomainId: string | null;
+  sendStatus: Generated<string>;
+  verifiedAt: Timestamp | null;
+}
+
+export interface EmailMessages {
+  bodyText: Generated<string>;
+  businessId: number;
+  clientId: number | null;
+  counterpart: string;
+  counterpartName: Generated<string>;
+  createdAt: Generated<Timestamp>;
+  direction: string;
+  id: Generated<number>;
+  jobId: number | null;
+  kind: Generated<string>;
+  quoteId: number | null;
+  readAt: Timestamp | null;
+  replyToken: string | null;
+  resendId: string | null;
+  subject: Generated<string>;
+}
+
 export interface MailConnection {
   accessToken: string;
   businessId: number;
@@ -803,7 +836,9 @@ export interface DB {
   stripeConnection: StripeConnection;
   stripeOauthStates: StripeOauthStates;
   users: Users;
+  emailMessages: EmailMessages;
   mailConnection: MailConnection;
+  mailDomain: MailDomain;
   mailOauthStates: MailOauthStates;
   qboConnection: QboConnection;
   qboOauthStates: QboOauthStates;

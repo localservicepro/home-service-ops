@@ -3,12 +3,13 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, MessageSquare, Phone, Search, Send, UserRound, Plug } from "lucide-react";
+import { ArrowLeft, Mail, MessageSquare, Phone, Search, Send, UserRound, Plug } from "lucide-react";
 import { getInboxThread } from "../endpoints/inbox/thread_GET.schema";
 import { postInboxRead } from "../endpoints/inbox/read_POST.schema";
 import { postInboxReply } from "../endpoints/inbox/reply_POST.schema";
 import type { InboxMessage, InboxThread } from "../helpers/inbox";
-import { INBOX_KEY, fmtPhone, useInboxThreads } from "../helpers/useInbox";
+import { INBOX_KEY, fmtPhone, useEmailThreads, useInboxThreads } from "../helpers/useInbox";
+import { EmailInbox } from "../components/EmailInbox";
 import { useMe } from "../helpers/useMe";
 import { PageHeader } from "../components/PageHeader";
 import { Initials } from "../components/Initials";
@@ -34,6 +35,43 @@ const label = (t: { name: string | null; phone: string }) => t.name || fmtPhone(
 // screen on phones), the selected conversation with a reply box on the right.
 export default function InboxPage() {
   const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "email" ? "email" : "texts";
+  const open = tab === "email" ? !!params.get("e") : !!params.get("c");
+  const { data: texts } = useInboxThreads({ poll: 20_000 });
+  const { data: emails } = useEmailThreads({ poll: 20_000 });
+  return (
+    <div className={`${styles.page} ${open ? styles.hasThread : ""}`}>
+      <Helmet>
+        <title>Inbox · Home Service Ops</title>
+      </Helmet>
+      <div className={styles.listHead}>
+        <PageHeader title="Inbox" subtitle={tab === "email" ? "Email replies from your clients" : "Texts from your clients"} />
+        <div className={styles.tabs} role="tablist" aria-label="Inbox">
+          {(["texts", "email"] as const).map((t) => {
+            const n = t === "email" ? emails?.unread ?? 0 : texts?.unread ?? 0;
+            return (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={tab === t}
+                className={tab === t ? styles.tabOn : styles.tab}
+                onClick={() => setParams(t === "email" ? { tab: "email" } : {})}
+              >
+                {t === "email" ? <Mail size={14} /> : <MessageSquare size={14} />} {t === "email" ? "Email" : "Texts"}
+                {n > 0 && <span className={styles.count}>{n}</span>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {tab === "email" ? <EmailInbox /> : <TextInbox />}
+    </div>
+  );
+}
+
+function TextInbox() {
+  const [params, setParams] = useSearchParams();
   const selected = params.get("c");
   const { data, isLoading, error } = useInboxThreads({ poll: 20_000 });
   const [q, setQ] = useState("");
@@ -48,14 +86,7 @@ export default function InboxPage() {
   const open = (phone: string | null) => setParams(phone ? { c: phone } : {}, { replace: !!selected });
 
   return (
-    <div className={`${styles.page} ${selected ? styles.hasThread : ""}`}>
-      <Helmet>
-        <title>Inbox · Home Service Ops</title>
-      </Helmet>
-      <div className={styles.listHead}>
-        <PageHeader title="Inbox" subtitle="Texts from your clients" />
-      </div>
-
+    <>
       {error ? (
         <div className={styles.notice}>{error instanceof Error ? error.message : "Couldn't load your messages."}</div>
       ) : data && !data.ready ? (
@@ -96,7 +127,7 @@ export default function InboxPage() {
           </section>
         </div>
       )}
-    </div>
+    </>
   );
 }
 

@@ -54,111 +54,118 @@ import * as r51 from "../endpoints/dispatch/depot_POST";
 import * as r52 from "../endpoints/dispatch/matrix_POST";
 import * as r53 from "../endpoints/dispatch/roads_POST";
 import * as r54 from "../endpoints/dispatch/streetview_GET";
-import * as r55 from "../endpoints/embed_GET";
-import * as r56 from "../endpoints/gbp/authorize_POST";
-import * as r57 from "../endpoints/gbp/callback_GET";
-import * as r58 from "../endpoints/gbp/manage_POST";
-import * as r59 from "../endpoints/gbp/profile_GET";
-import * as r60 from "../endpoints/gbp/reviews_GET";
-import * as r61 from "../endpoints/gbp/status_GET";
-import * as r62 from "../endpoints/gcal/authorize_POST";
-import * as r63 from "../endpoints/gcal/callback_GET";
-import * as r64 from "../endpoints/gcal/disconnect_POST";
-import * as r65 from "../endpoints/gcal/status_GET";
-import * as r66 from "../endpoints/gcal/sync_POST";
-import * as r67 from "../endpoints/gocardless/callback_GET";
-import * as r68 from "../endpoints/gocardless/connect_POST";
-import * as r69 from "../endpoints/gocardless/status_GET";
-import * as r70 from "../endpoints/gocardless/webhook_POST";
-import * as r71 from "../endpoints/inbox/read_POST";
-import * as r72 from "../endpoints/inbox/reply_POST";
-import * as r73 from "../endpoints/inbox/thread_GET";
-import * as r74 from "../endpoints/inbox/threads_GET";
-import * as r75 from "../endpoints/integrations/sales-brain/customer_GET";
-import * as r76 from "../endpoints/integrations/sales-brain/customers_GET";
-import * as r77 from "../endpoints/integrations/sales-brain/summary_GET";
-import * as r78 from "../endpoints/integrations/sales-brain/tickets_GET";
-import * as r79 from "../endpoints/integrations/sales-brain_POST";
-import * as r80 from "../endpoints/invites/info_GET";
-import * as r81 from "../endpoints/invites/join_POST";
-import * as r82 from "../endpoints/jobs/auto_bill_POST";
-import * as r83 from "../endpoints/jobs/payment_POST";
-import * as r84 from "../endpoints/jobs/photo_POST";
-import * as r85 from "../endpoints/jobs/repeat_POST";
-import * as r86 from "../endpoints/jobs/save_POST";
-import * as r87 from "../endpoints/jobs/send_invoice_POST";
-import * as r88 from "../endpoints/jobs/work_POST";
-import * as r89 from "../endpoints/leadform/get_GET";
-import * as r90 from "../endpoints/leadform/save_POST";
-import * as r91 from "../endpoints/mail/connect_POST";
-import * as r92 from "../endpoints/mail/google_callback_GET";
-import * as r93 from "../endpoints/mail/microsoft_callback_GET";
-import * as r94 from "../endpoints/mail/status_GET";
-import * as r95 from "../endpoints/onboarding/apply_POST";
-import * as r96 from "../endpoints/onboarding/complete_POST";
-import * as r97 from "../endpoints/ops/snapshot_GET";
-import * as r98 from "../endpoints/payments/check_POST";
-import * as r99 from "../endpoints/payments/dd_POST";
-import * as r100 from "../endpoints/payments/link_POST";
-import * as r101 from "../endpoints/payments/sync_POST";
-import * as r102 from "../endpoints/public/doc_GET";
-import * as r103 from "../endpoints/public/invoice_dd_POST";
-import * as r104 from "../endpoints/public/invoice_pay_POST";
-import * as r105 from "../endpoints/public/lead_form_GET";
-import * as r106 from "../endpoints/public/lead_submit_POST";
-import * as r107 from "../endpoints/public/lead_upload_POST";
-import * as r108 from "../endpoints/public/quote_respond_POST";
-import * as r109 from "../endpoints/public/review_optout_GET";
-import * as r110 from "../endpoints/push/prefs_POST";
-import * as r111 from "../endpoints/push/register_POST";
-import * as r112 from "../endpoints/push/status_GET";
-import * as r113 from "../endpoints/push/test_POST";
-import * as r114 from "../endpoints/push/unregister_POST";
-import * as r115 from "../endpoints/qbo/callback_GET";
-import * as r116 from "../endpoints/qbo/connect_POST";
-import * as r117 from "../endpoints/qbo/status_GET";
-import * as r118 from "../endpoints/qbo/webhook_POST";
-import * as r119 from "../endpoints/quotes/book_POST";
-import * as r120 from "../endpoints/quotes/save_POST";
-import * as r121 from "../endpoints/quotes/send_POST";
-import * as r122 from "../endpoints/reminders/settings_GET";
-import * as r123 from "../endpoints/reminders/test_POST";
-import * as r124 from "../endpoints/settings/logo_POST";
-import * as r125 from "../endpoints/settings/messages_GET";
-import * as r126 from "../endpoints/settings/messages_POST";
-import * as r127 from "../endpoints/settings/save_POST";
-import * as r128 from "../endpoints/sms/authorize_POST";
-import * as r129 from "../endpoints/sms/callback_GET";
-import * as r130 from "../endpoints/sms/claim_POST";
-import * as r131 from "../endpoints/sms/disconnect_POST";
-import * as r132 from "../endpoints/sms/settings_POST";
-import * as r133 from "../endpoints/sms/status_GET";
-import * as r134 from "../endpoints/sms/test_POST";
-import * as r135 from "../endpoints/sms/workspaces_GET";
-import * as r136 from "../endpoints/square/callback_GET";
-import * as r137 from "../endpoints/square/connect_POST";
-import * as r138 from "../endpoints/square/status_GET";
-import * as r139 from "../endpoints/square/webhook_POST";
-import * as r140 from "../endpoints/stripe/authorize_POST";
-import * as r141 from "../endpoints/stripe/billing_webhook_POST";
-import * as r142 from "../endpoints/stripe/callback_GET";
-import * as r143 from "../endpoints/stripe/check_POST";
-import * as r144 from "../endpoints/stripe/disconnect_POST";
-import * as r145 from "../endpoints/stripe/link_POST";
-import * as r146 from "../endpoints/stripe/status_GET";
-import * as r147 from "../endpoints/stripe/webhook_POST";
-import * as r148 from "../endpoints/support/create_POST";
-import * as r149 from "../endpoints/support/list_GET";
-import * as r150 from "../endpoints/support/reply_POST";
-import * as r151 from "../endpoints/support/status_POST";
-import * as r152 from "../endpoints/support/ticket_GET";
-import * as r153 from "../endpoints/team/invite_POST";
-import * as r154 from "../endpoints/team/list_GET";
-import * as r155 from "../endpoints/team/revoke_POST";
-import * as r156 from "../endpoints/xero/callback_GET";
-import * as r157 from "../endpoints/xero/connect_POST";
-import * as r158 from "../endpoints/xero/status_GET";
-import * as r159 from "../endpoints/xero/webhook_POST";
+import * as r55 from "../endpoints/email/domain_GET";
+import * as r56 from "../endpoints/email/domain_POST";
+import * as r57 from "../endpoints/email/inbound_POST";
+import * as r58 from "../endpoints/email/read_POST";
+import * as r59 from "../endpoints/email/reply_POST";
+import * as r60 from "../endpoints/email/thread_GET";
+import * as r61 from "../endpoints/email/threads_GET";
+import * as r62 from "../endpoints/embed_GET";
+import * as r63 from "../endpoints/gbp/authorize_POST";
+import * as r64 from "../endpoints/gbp/callback_GET";
+import * as r65 from "../endpoints/gbp/manage_POST";
+import * as r66 from "../endpoints/gbp/profile_GET";
+import * as r67 from "../endpoints/gbp/reviews_GET";
+import * as r68 from "../endpoints/gbp/status_GET";
+import * as r69 from "../endpoints/gcal/authorize_POST";
+import * as r70 from "../endpoints/gcal/callback_GET";
+import * as r71 from "../endpoints/gcal/disconnect_POST";
+import * as r72 from "../endpoints/gcal/status_GET";
+import * as r73 from "../endpoints/gcal/sync_POST";
+import * as r74 from "../endpoints/gocardless/callback_GET";
+import * as r75 from "../endpoints/gocardless/connect_POST";
+import * as r76 from "../endpoints/gocardless/status_GET";
+import * as r77 from "../endpoints/gocardless/webhook_POST";
+import * as r78 from "../endpoints/inbox/read_POST";
+import * as r79 from "../endpoints/inbox/reply_POST";
+import * as r80 from "../endpoints/inbox/thread_GET";
+import * as r81 from "../endpoints/inbox/threads_GET";
+import * as r82 from "../endpoints/integrations/sales-brain/customer_GET";
+import * as r83 from "../endpoints/integrations/sales-brain/customers_GET";
+import * as r84 from "../endpoints/integrations/sales-brain/summary_GET";
+import * as r85 from "../endpoints/integrations/sales-brain/tickets_GET";
+import * as r86 from "../endpoints/integrations/sales-brain_POST";
+import * as r87 from "../endpoints/invites/info_GET";
+import * as r88 from "../endpoints/invites/join_POST";
+import * as r89 from "../endpoints/jobs/auto_bill_POST";
+import * as r90 from "../endpoints/jobs/payment_POST";
+import * as r91 from "../endpoints/jobs/photo_POST";
+import * as r92 from "../endpoints/jobs/repeat_POST";
+import * as r93 from "../endpoints/jobs/save_POST";
+import * as r94 from "../endpoints/jobs/send_invoice_POST";
+import * as r95 from "../endpoints/jobs/work_POST";
+import * as r96 from "../endpoints/leadform/get_GET";
+import * as r97 from "../endpoints/leadform/save_POST";
+import * as r98 from "../endpoints/mail/connect_POST";
+import * as r99 from "../endpoints/mail/google_callback_GET";
+import * as r100 from "../endpoints/mail/microsoft_callback_GET";
+import * as r101 from "../endpoints/mail/status_GET";
+import * as r102 from "../endpoints/onboarding/apply_POST";
+import * as r103 from "../endpoints/onboarding/complete_POST";
+import * as r104 from "../endpoints/ops/snapshot_GET";
+import * as r105 from "../endpoints/payments/check_POST";
+import * as r106 from "../endpoints/payments/dd_POST";
+import * as r107 from "../endpoints/payments/link_POST";
+import * as r108 from "../endpoints/payments/sync_POST";
+import * as r109 from "../endpoints/public/doc_GET";
+import * as r110 from "../endpoints/public/invoice_dd_POST";
+import * as r111 from "../endpoints/public/invoice_pay_POST";
+import * as r112 from "../endpoints/public/lead_form_GET";
+import * as r113 from "../endpoints/public/lead_submit_POST";
+import * as r114 from "../endpoints/public/lead_upload_POST";
+import * as r115 from "../endpoints/public/quote_respond_POST";
+import * as r116 from "../endpoints/public/review_optout_GET";
+import * as r117 from "../endpoints/push/prefs_POST";
+import * as r118 from "../endpoints/push/register_POST";
+import * as r119 from "../endpoints/push/status_GET";
+import * as r120 from "../endpoints/push/test_POST";
+import * as r121 from "../endpoints/push/unregister_POST";
+import * as r122 from "../endpoints/qbo/callback_GET";
+import * as r123 from "../endpoints/qbo/connect_POST";
+import * as r124 from "../endpoints/qbo/status_GET";
+import * as r125 from "../endpoints/qbo/webhook_POST";
+import * as r126 from "../endpoints/quotes/book_POST";
+import * as r127 from "../endpoints/quotes/save_POST";
+import * as r128 from "../endpoints/quotes/send_POST";
+import * as r129 from "../endpoints/reminders/settings_GET";
+import * as r130 from "../endpoints/reminders/test_POST";
+import * as r131 from "../endpoints/settings/logo_POST";
+import * as r132 from "../endpoints/settings/messages_GET";
+import * as r133 from "../endpoints/settings/messages_POST";
+import * as r134 from "../endpoints/settings/save_POST";
+import * as r135 from "../endpoints/sms/authorize_POST";
+import * as r136 from "../endpoints/sms/callback_GET";
+import * as r137 from "../endpoints/sms/claim_POST";
+import * as r138 from "../endpoints/sms/disconnect_POST";
+import * as r139 from "../endpoints/sms/settings_POST";
+import * as r140 from "../endpoints/sms/status_GET";
+import * as r141 from "../endpoints/sms/test_POST";
+import * as r142 from "../endpoints/sms/workspaces_GET";
+import * as r143 from "../endpoints/square/callback_GET";
+import * as r144 from "../endpoints/square/connect_POST";
+import * as r145 from "../endpoints/square/status_GET";
+import * as r146 from "../endpoints/square/webhook_POST";
+import * as r147 from "../endpoints/stripe/authorize_POST";
+import * as r148 from "../endpoints/stripe/billing_webhook_POST";
+import * as r149 from "../endpoints/stripe/callback_GET";
+import * as r150 from "../endpoints/stripe/check_POST";
+import * as r151 from "../endpoints/stripe/disconnect_POST";
+import * as r152 from "../endpoints/stripe/link_POST";
+import * as r153 from "../endpoints/stripe/status_GET";
+import * as r154 from "../endpoints/stripe/webhook_POST";
+import * as r155 from "../endpoints/support/create_POST";
+import * as r156 from "../endpoints/support/list_GET";
+import * as r157 from "../endpoints/support/reply_POST";
+import * as r158 from "../endpoints/support/status_POST";
+import * as r159 from "../endpoints/support/ticket_GET";
+import * as r160 from "../endpoints/team/invite_POST";
+import * as r161 from "../endpoints/team/list_GET";
+import * as r162 from "../endpoints/team/revoke_POST";
+import * as r163 from "../endpoints/xero/callback_GET";
+import * as r164 from "../endpoints/xero/connect_POST";
+import * as r165 from "../endpoints/xero/status_GET";
+import * as r166 from "../endpoints/xero/webhook_POST";
 
 export const routes: Record<string, { handle: (request: Request) => Promise<Response> | Response }> = {
   "POST account/delete": r0,
@@ -216,109 +223,116 @@ export const routes: Record<string, { handle: (request: Request) => Promise<Resp
   "POST dispatch/matrix": r52,
   "POST dispatch/roads": r53,
   "GET dispatch/streetview": r54,
-  "GET embed": r55,
-  "POST gbp/authorize": r56,
-  "GET gbp/callback": r57,
-  "POST gbp/manage": r58,
-  "GET gbp/profile": r59,
-  "GET gbp/reviews": r60,
-  "GET gbp/status": r61,
-  "POST gcal/authorize": r62,
-  "GET gcal/callback": r63,
-  "POST gcal/disconnect": r64,
-  "GET gcal/status": r65,
-  "POST gcal/sync": r66,
-  "GET gocardless/callback": r67,
-  "POST gocardless/connect": r68,
-  "GET gocardless/status": r69,
-  "POST gocardless/webhook": r70,
-  "POST inbox/read": r71,
-  "POST inbox/reply": r72,
-  "GET inbox/thread": r73,
-  "GET inbox/threads": r74,
-  "GET integrations/sales-brain/customer": r75,
-  "GET integrations/sales-brain/customers": r76,
-  "GET integrations/sales-brain/summary": r77,
-  "GET integrations/sales-brain/tickets": r78,
-  "POST integrations/sales-brain": r79,
-  "GET invites/info": r80,
-  "POST invites/join": r81,
-  "POST jobs/auto_bill": r82,
-  "POST jobs/payment": r83,
-  "POST jobs/photo": r84,
-  "POST jobs/repeat": r85,
-  "POST jobs/save": r86,
-  "POST jobs/send_invoice": r87,
-  "POST jobs/work": r88,
-  "GET leadform/get": r89,
-  "POST leadform/save": r90,
-  "POST mail/connect": r91,
-  "GET mail/google_callback": r92,
-  "GET mail/microsoft_callback": r93,
-  "GET mail/status": r94,
-  "POST onboarding/apply": r95,
-  "POST onboarding/complete": r96,
-  "GET ops/snapshot": r97,
-  "POST payments/check": r98,
-  "POST payments/dd": r99,
-  "POST payments/link": r100,
-  "POST payments/sync": r101,
-  "GET public/doc": r102,
-  "POST public/invoice_dd": r103,
-  "POST public/invoice_pay": r104,
-  "GET public/lead_form": r105,
-  "POST public/lead_submit": r106,
-  "POST public/lead_upload": r107,
-  "POST public/quote_respond": r108,
-  "GET public/review_optout": r109,
-  "POST push/prefs": r110,
-  "POST push/register": r111,
-  "GET push/status": r112,
-  "POST push/test": r113,
-  "POST push/unregister": r114,
-  "GET qbo/callback": r115,
-  "POST qbo/connect": r116,
-  "GET qbo/status": r117,
-  "POST qbo/webhook": r118,
-  "POST quotes/book": r119,
-  "POST quotes/save": r120,
-  "POST quotes/send": r121,
-  "GET reminders/settings": r122,
-  "POST reminders/test": r123,
-  "POST settings/logo": r124,
-  "GET settings/messages": r125,
-  "POST settings/messages": r126,
-  "POST settings/save": r127,
-  "POST sms/authorize": r128,
-  "GET sms/callback": r129,
-  "POST sms/claim": r130,
-  "POST sms/disconnect": r131,
-  "POST sms/settings": r132,
-  "GET sms/status": r133,
-  "POST sms/test": r134,
-  "GET sms/workspaces": r135,
-  "GET square/callback": r136,
-  "POST square/connect": r137,
-  "GET square/status": r138,
-  "POST square/webhook": r139,
-  "POST stripe/authorize": r140,
-  "POST stripe/billing_webhook": r141,
-  "GET stripe/callback": r142,
-  "POST stripe/check": r143,
-  "POST stripe/disconnect": r144,
-  "POST stripe/link": r145,
-  "GET stripe/status": r146,
-  "POST stripe/webhook": r147,
-  "POST support/create": r148,
-  "GET support/list": r149,
-  "POST support/reply": r150,
-  "POST support/status": r151,
-  "GET support/ticket": r152,
-  "POST team/invite": r153,
-  "GET team/list": r154,
-  "POST team/revoke": r155,
-  "GET xero/callback": r156,
-  "POST xero/connect": r157,
-  "GET xero/status": r158,
-  "POST xero/webhook": r159,
+  "GET email/domain": r55,
+  "POST email/domain": r56,
+  "POST email/inbound": r57,
+  "POST email/read": r58,
+  "POST email/reply": r59,
+  "GET email/thread": r60,
+  "GET email/threads": r61,
+  "GET embed": r62,
+  "POST gbp/authorize": r63,
+  "GET gbp/callback": r64,
+  "POST gbp/manage": r65,
+  "GET gbp/profile": r66,
+  "GET gbp/reviews": r67,
+  "GET gbp/status": r68,
+  "POST gcal/authorize": r69,
+  "GET gcal/callback": r70,
+  "POST gcal/disconnect": r71,
+  "GET gcal/status": r72,
+  "POST gcal/sync": r73,
+  "GET gocardless/callback": r74,
+  "POST gocardless/connect": r75,
+  "GET gocardless/status": r76,
+  "POST gocardless/webhook": r77,
+  "POST inbox/read": r78,
+  "POST inbox/reply": r79,
+  "GET inbox/thread": r80,
+  "GET inbox/threads": r81,
+  "GET integrations/sales-brain/customer": r82,
+  "GET integrations/sales-brain/customers": r83,
+  "GET integrations/sales-brain/summary": r84,
+  "GET integrations/sales-brain/tickets": r85,
+  "POST integrations/sales-brain": r86,
+  "GET invites/info": r87,
+  "POST invites/join": r88,
+  "POST jobs/auto_bill": r89,
+  "POST jobs/payment": r90,
+  "POST jobs/photo": r91,
+  "POST jobs/repeat": r92,
+  "POST jobs/save": r93,
+  "POST jobs/send_invoice": r94,
+  "POST jobs/work": r95,
+  "GET leadform/get": r96,
+  "POST leadform/save": r97,
+  "POST mail/connect": r98,
+  "GET mail/google_callback": r99,
+  "GET mail/microsoft_callback": r100,
+  "GET mail/status": r101,
+  "POST onboarding/apply": r102,
+  "POST onboarding/complete": r103,
+  "GET ops/snapshot": r104,
+  "POST payments/check": r105,
+  "POST payments/dd": r106,
+  "POST payments/link": r107,
+  "POST payments/sync": r108,
+  "GET public/doc": r109,
+  "POST public/invoice_dd": r110,
+  "POST public/invoice_pay": r111,
+  "GET public/lead_form": r112,
+  "POST public/lead_submit": r113,
+  "POST public/lead_upload": r114,
+  "POST public/quote_respond": r115,
+  "GET public/review_optout": r116,
+  "POST push/prefs": r117,
+  "POST push/register": r118,
+  "GET push/status": r119,
+  "POST push/test": r120,
+  "POST push/unregister": r121,
+  "GET qbo/callback": r122,
+  "POST qbo/connect": r123,
+  "GET qbo/status": r124,
+  "POST qbo/webhook": r125,
+  "POST quotes/book": r126,
+  "POST quotes/save": r127,
+  "POST quotes/send": r128,
+  "GET reminders/settings": r129,
+  "POST reminders/test": r130,
+  "POST settings/logo": r131,
+  "GET settings/messages": r132,
+  "POST settings/messages": r133,
+  "POST settings/save": r134,
+  "POST sms/authorize": r135,
+  "GET sms/callback": r136,
+  "POST sms/claim": r137,
+  "POST sms/disconnect": r138,
+  "POST sms/settings": r139,
+  "GET sms/status": r140,
+  "POST sms/test": r141,
+  "GET sms/workspaces": r142,
+  "GET square/callback": r143,
+  "POST square/connect": r144,
+  "GET square/status": r145,
+  "POST square/webhook": r146,
+  "POST stripe/authorize": r147,
+  "POST stripe/billing_webhook": r148,
+  "GET stripe/callback": r149,
+  "POST stripe/check": r150,
+  "POST stripe/disconnect": r151,
+  "POST stripe/link": r152,
+  "GET stripe/status": r153,
+  "POST stripe/webhook": r154,
+  "POST support/create": r155,
+  "GET support/list": r156,
+  "POST support/reply": r157,
+  "POST support/status": r158,
+  "GET support/ticket": r159,
+  "POST team/invite": r160,
+  "GET team/list": r161,
+  "POST team/revoke": r162,
+  "GET xero/callback": r163,
+  "POST xero/connect": r164,
+  "GET xero/status": r165,
+  "POST xero/webhook": r166,
 };

@@ -232,7 +232,7 @@ export async function sendReviewRequest(businessId: number, jobId: number, opts:
       else lastError = r.error;
     }
     if (wantEmail) {
-      await sendAppEmail({ businessId, to: job.email!, subject: mail.subject, html: mail.html, text: mail.text, fromName: brand.name, replyTo: brand.email || undefined });
+      await sendAppEmail({ businessId, thread: { kind: "review", jobId, clientId: job.clientId, name: job.clientName || job.customer }, to: job.email!, subject: mail.subject, html: mail.html, text: mail.text, fromName: brand.name, replyTo: brand.email || undefined });
       sent = true;
     }
     if (!sent) throw new Error(lastError ?? "The review request couldn't be sent.");
