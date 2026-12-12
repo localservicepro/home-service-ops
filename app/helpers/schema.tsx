@@ -401,16 +401,28 @@ export interface SmsPendingInstalls {
 }
 
 export interface SmsLog {
+  body: Generated<string>;
   businessId: number;
+  cost: Numeric | null;
   createdAt: Generated<Timestamp>;
   error: string | null;
   id: Generated<number>;
   jobId: number | null;
   kind: string;
   messageId: string | null;
+  parts: Generated<number>;
+  provider: Generated<string>;
   quoteId: number | null;
   status: string;
   toPhone: string;
+}
+
+export interface SmsBuiltin {
+  businessId: number;
+  createdAt: Generated<Timestamp>;
+  enabled: Generated<boolean>;
+  prefs: Generated<Json>;
+  senderId: string | null;
 }
 
 export interface LcOpportunities {
@@ -823,6 +835,7 @@ export interface DB {
   lcPendingInstalls: LcPendingInstalls;
   smsConnection: SmsConnection;
   smsLog: SmsLog;
+  smsBuiltin: SmsBuiltin;
   pushDevices: PushDevices;
   inboxReads: InboxReads;
   smsPendingInstalls: SmsPendingInstalls;

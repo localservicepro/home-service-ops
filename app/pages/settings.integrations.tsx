@@ -9,6 +9,7 @@ import { PaymentProviderCard } from "../components/PaymentProviderCard";
 import { XeroCard } from "../components/XeroCard";
 import { MailSenderCard } from "../components/MailSenderCard";
 import { BusinessEmailCard } from "../components/BusinessEmailCard";
+import { BuiltinSmsCard } from "../components/BuiltinSmsCard";
 import { QuickBooksCard } from "../components/QuickBooksCard";
 import { GbpCard, ReviewRequestsCard } from "../components/GbpCard";
 import styles from "./settings.integrations.module.css";
@@ -35,6 +36,7 @@ const SECTIONS = [
       <>
         <BusinessEmailCard />
         <MailSenderCard />
+        <BuiltinSmsCard />
         <SmsCard />
       </>
     ),

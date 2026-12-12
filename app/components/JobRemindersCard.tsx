@@ -89,7 +89,7 @@ export function JobRemindersCard({ className }: { className?: string }) {
             </Button>
           </div>
           <p className={styles.foot}>
-            Goes by {data.smsReady ? "email, text or both as set above" : "email (text once SMS Gateway is connected)"}. Moving a job sends a fresh reminder; one is never sent after the job has started.
+            Goes by {data.smsReady ? "email, text or both as set above" : "email (text once texting is switched on)"}. Moving a job sends a fresh reminder; one is never sent after the job has started.
           </p>
         </div>
       )}

@@ -72,8 +72,8 @@ export function MessagePrefsCard({ className }: { className?: string }) {
             <p className={wantsSms ? styles.warn : styles.note}>
               <Info size={14} />
               <span>
-                {wantsSms ? "SMS Gateway isn't connected yet, so these still go by email for now. " : "Texting needs SMS Gateway. Until it's connected, everything goes by email. "}
-                <Link to="/settings/integrations#messaging">{data?.smsConnected ? "Finish SMS set-up" : "Connect SMS Gateway"}</Link>
+                {wantsSms ? "Texting isn't switched on yet, so these still go by email for now. " : "Texting isn't switched on. Until it is, everything goes by email. "}
+                <Link to="/settings/integrations#messaging">{data?.smsConnected ? "Finish SMS set-up" : "Set up texting"}</Link>
               </span>
             </p>
           )}

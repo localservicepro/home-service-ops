@@ -14,6 +14,8 @@ export type PlanDef = {
   officeSeats: number; // owner + office admins
   crewSeats: number;
   leadConnector: boolean;
+  /** Built-in texts (ClickSend) included each calendar month; counted in SMS parts. */
+  smsPerMonth: number;
   features: string[];
 };
 
@@ -27,7 +29,8 @@ export const PLANS: Record<PlanKey, PlanDef> = {
     officeSeats: 1,
     crewSeats: 2,
     leadConnector: false,
-    features: ["60 scheduled jobs a month", "1 owner + 2 crew logins", "Quotes, invoices & schedule", "Stripe card payments", "Google Calendar sync", "Email support"],
+    smsPerMonth: 100,
+    features: ["60 scheduled jobs a month", "1 owner + 2 crew logins", "Quotes, invoices & schedule", "100 texts a month included", "Stripe card payments", "Google Calendar sync", "Email support"],
   },
   team: {
     key: "team",
@@ -38,11 +41,14 @@ export const PLANS: Record<PlanKey, PlanDef> = {
     officeSeats: 3,
     crewSeats: 15,
     leadConnector: true,
-    features: ["400 scheduled jobs a month", "3 office + 15 crew logins", "Everything in Solo", "LeadConnector sync", "Your logo on quotes & invoices", "Priority support"],
+    smsPerMonth: 300,
+    features: ["400 scheduled jobs a month", "3 office + 15 crew logins", "Everything in Solo", "300 texts a month included", "LeadConnector sync", "Your logo on quotes & invoices", "Priority support"],
   },
 };
 
 export const TRIAL_DAYS = 14;
+/** Built-in texts during the free trial (trials otherwise get Team limits). */
+export const TRIAL_SMS = 25;
 
 export type BillingSummary = {
   plan: PlanKey; // plan whose limits apply now (trial and comp use Team)
