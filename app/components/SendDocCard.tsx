@@ -173,7 +173,7 @@ export function SendDocSheet({
             <p className={styles.smsNote}>
               <Info size={14} />
               <span>
-                SMS Gateway isn't connected yet, so this goes by email. <Link to="/settings/integrations#messaging">Connect SMS Gateway</Link>
+                Texting isn't switched on, so this goes by email. <Link to="/settings/integrations#messaging">Set up texting</Link>
               </span>
             </p>
           )}

@@ -734,6 +734,29 @@ myCRMSIM's limits: 30 texts per 15 minutes per workspace, and one attachment per
 
 ---
 
+## 9b. ClickSend: built-in texting for every business
+
+**What it does:** businesses that haven't connected myCRMSIM can still text clients (quotes, invoices, reminders, review requests, Inbox replies, owner alerts) through the platform's ClickSend account, with no setup. If a business connects myCRMSIM, its texts go from its own number instead; built-in texting only takes over when the gateway isn't ready.
+
+- **Allowance:** texts included each calendar month (Sydney time), counted in SMS parts: Solo 100, Team 300, free trial 25 (`smsPerMonth` and `TRIAL_SMS` in `app/helpers/plans.tsx`). Over the allowance a text is refused with a plain message; email still goes.
+- **Sender:** a ClickSend shared number by default, with the business name put at the start of the text. A business-name sender (alpha tag) can be set per business by a platform admin in **Settings → Integrations → Texting included**, but only after it's registered.
+- **Records:** every text is in `hso.sms_log` with `provider = 'clicksend'`, its parts, cost and body.
+- **Send-only for now:** client replies to the shared number don't come into the app yet.
+
+**Setup (once, platform):**
+
+1. Create a ClickSend account (Australian pricing), add credit or set up auto top-up, and keep the balance alerts on. When it runs out, texts fail with "out of credit".
+2. ClickSend dashboard → **Developers → API Credentials**: copy the username and API key.
+3. Supabase → Edge Function secrets: **`CLICKSEND_USERNAME`** and **`CLICKSEND_API_KEY`**. The card appears for every business straight away.
+4. Business-name senders: from 1 July 2026 the ACMA requires every alphanumeric sender to be registered with the brand owner's ABN. Register it in the ClickSend dashboard (Sender IDs), wait for approval, then enter it on that business's card. Unregistered names may show as "Unverified" or be blocked, so leave businesses on the shared number until approved.
+
+| What you see | Fix |
+| --- | --- |
+| No "Texting included" card | `CLICKSEND_USERNAME` / `CLICKSEND_API_KEY` aren't set. As platform admin you see the card with this note. |
+| "Built-in texting couldn't sign in" | The username or API key is wrong. |
+| "out of credit" | Top up ClickSend or turn on auto top-up. |
+| "The business-name sender isn't approved yet" | Clear the sender on the card until ClickSend approves it. |
+
 ## 10. Push notifications (Firebase)
 
 **What it does:** phone alerts in the Android app for new leads, quote replies, payments, assigned jobs and new Google reviews. The full steps are in [ANDROID.md](./ANDROID.md#one-time-firebase-push-notifications). In short:
@@ -822,6 +845,7 @@ Add them at <https://supabase.com/dashboard/project/gcuzmuztikisxsmkgtbi/functio
 | `MS_CLIENT_ID`, `MS_CLIENT_SECRET` | 7.6 Outlook sending | Optional |
 | `RESEND_WEBHOOK_SECRET` | 7.7 Replies into the Inbox | Optional |
 | `MYCRMSIM_CLIENT_ID`, `MYCRMSIM_CLIENT_SECRET` | 9 myCRMSIM | Optional |
+| `CLICKSEND_USERNAME`, `CLICKSEND_API_KEY` | 9b Built-in texting | Recommended |
 | `FCM_SERVICE_ACCOUNT` | 10 Push | For phone alerts |
 | `LSP_APP_SHARED_SECRET` | 11 Sales Brain | For Sales Brain |
 | `SALES_BRAIN_ALERT_EMAIL` | 11 Sales Brain | Optional |

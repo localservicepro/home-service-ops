@@ -2,10 +2,13 @@ import { randomBytes } from "node:crypto";
 import { db } from "./db";
 import { API_URL, env } from "./serverEnv";
 import { toE164 } from "./phone";
+import { isClicksendConfigured } from "./clicksend";
+import { pickSmsRoute } from "./smsShared";
 
 export { toE164 };
 
-// Server-only. Text messages through each business's own myCRMSIM account (their SIM / phone).
+// Server-only. Text messages through each business's own myCRMSIM account (their SIM / phone),
+// or, when they haven't connected one, the built-in texting (platform ClickSend, smsBuiltin.tsx).
 // A business connects with OAuth (install → code → tokens), picks the workspace to send from,
 // and chooses which messages go by SMS. Sending never blocks the app: callers get a result.
 
@@ -189,39 +192,77 @@ export async function listDevices(businessId: number): Promise<Device[]> {
 export type SmsKind = "quote" | "invoice" | "review" | "owner_alert" | "invite" | "test" | "reply" | "reminder";
 export type SmsResult = { ok: true; to: string; messageId: string | null } | { ok: false; error: string };
 
-/** Sends one text from the business's chosen workspace and logs it. Never throws. */
+/** Which way this business's texts go right now. */
+export async function smsRouteFor(businessId: number) {
+  const [conn, row] = await Promise.all([
+    db.selectFrom("smsConnection").select(["workspaceId", "prefs"]).where("businessId", "=", businessId).executeTakeFirst(),
+    db.selectFrom("smsBuiltin").select(["enabled", "prefs"]).where("businessId", "=", businessId).executeTakeFirst(),
+  ]);
+  const route = pickSmsRoute({ gatewayReady: !!conn?.workspaceId && isSmsConfigured(), builtinConfigured: isClicksendConfigured(), builtinEnabled: row?.enabled ?? true });
+  // Owner-alert settings live with whichever connection the business set them on.
+  const prefs = readPrefs(conn ? conn.prefs : row?.prefs);
+  return { route, prefs, gatewayConnected: !!conn };
+}
+
+/** Sends one text (own SMS Gateway, else built-in) and logs it. Never throws. */
 export async function sendSms(
   businessId: number,
   opts: { to: string; message: string; kind: SmsKind; jobId?: number; quoteId?: number },
 ): Promise<SmsResult> {
   const to = toE164(opts.to);
   if (!to) return { ok: false, error: "That doesn't look like a mobile number." };
-  const conn = await db.selectFrom("smsConnection").select(["workspaceId"]).where("businessId", "=", businessId).executeTakeFirst();
-  if (!conn) return { ok: false, error: "Connect SMS Gateway in Settings → Integrations to send texts." };
-  if (!conn.workspaceId) return { ok: false, error: "Choose the SMS Gateway workspace to send from in Settings → Integrations." };
+  const { route, gatewayConnected } = await smsRouteFor(businessId);
   const log = { businessId, kind: opts.kind, toPhone: to, jobId: opts.jobId ?? null, quoteId: opts.quoteId ?? null };
+  if (route === "builtin") {
+    try {
+      const { sendBuiltin } = await import("./smsBuiltin");
+      const r = await sendBuiltin(businessId, { to, message: opts.message.slice(0, 1500), ref: `b${businessId}:${opts.kind}` });
+      await db
+        .insertInto("smsLog")
+        .values({ ...log, provider: "clicksend", messageId: r.messageId, status: "sent", parts: r.parts, cost: r.price, body: r.body.slice(0, 2000) })
+        .execute();
+      return { ok: true, to, messageId: r.messageId };
+    } catch (e) {
+      const error = e instanceof Error ? e.message : String(e);
+      await db
+        .insertInto("smsLog")
+        .values({ ...log, provider: "clicksend", status: "failed", error: error.slice(0, 500), parts: 0, body: opts.message.slice(0, 2000) })
+        .execute()
+        .catch(() => undefined);
+      return { ok: false, error };
+    }
+  }
+  if (!route) {
+    return {
+      ok: false,
+      error: gatewayConnected
+        ? "Choose the SMS Gateway workspace to send from in Settings → Integrations."
+        : "Texting isn't set up. Switch on texting or connect SMS Gateway in Settings → Integrations.",
+    };
+  }
+  const conn = await db.selectFrom("smsConnection").select(["workspaceId"]).where("businessId", "=", businessId).executeTakeFirst();
   try {
     const r = await smsApi<{ data?: { message_id?: string; status?: string } }>(businessId, "/mycrmsim/messages", {
       method: "POST",
-      body: { workspace_id: Number(conn.workspaceId), phone: to, channel: "default", message: opts.message.slice(0, 1500) },
+      body: { workspace_id: Number(conn!.workspaceId), phone: to, channel: "default", message: opts.message.slice(0, 1500) },
     });
     const status = r.data?.status ?? "queued";
     if (status === "failed") throw new Error("SMS Gateway couldn't queue the text. Check a phone is assigned to the workspace.");
-    await db.insertInto("smsLog").values({ ...log, messageId: r.data?.message_id ?? null, status }).execute();
+    await db.insertInto("smsLog").values({ ...log, messageId: r.data?.message_id ?? null, status, body: opts.message.slice(0, 2000) }).execute();
     await db.updateTable("smsConnection").set({ lastSentAt: new Date(), lastError: null }).where("businessId", "=", businessId).execute();
     return { ok: true, to, messageId: r.data?.message_id ?? null };
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);
-    await db.insertInto("smsLog").values({ ...log, status: "failed", error: error.slice(0, 500) }).execute().catch(() => undefined);
+    await db.insertInto("smsLog").values({ ...log, status: "failed", error: error.slice(0, 500), body: opts.message.slice(0, 2000) }).execute().catch(() => undefined);
     await db.updateTable("smsConnection").set({ lastError: error.slice(0, 500) }).where("businessId", "=", businessId).execute().catch(() => undefined);
     return { ok: false, error };
   }
 }
 
-/** Whether texts can go out for this business, and its preferences. */
+/** Whether texts can go out for this business (any route), and its preferences. */
 export async function smsState(businessId: number) {
-  const c = await db.selectFrom("smsConnection").select(["workspaceId", "prefs"]).where("businessId", "=", businessId).executeTakeFirst();
-  return { ready: !!c?.workspaceId && isSmsConfigured(), prefs: readPrefs(c?.prefs) };
+  const r = await smsRouteFor(businessId);
+  return { ready: !!r.route, prefs: r.prefs, route: r.route };
 }
 
 /** Text the owner (new enquiry, quote reply) when they've turned it on. Never throws. */

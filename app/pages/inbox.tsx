@@ -81,9 +81,10 @@ export default function InboxPage() {
   const open = (key: string | null) => setParams(key ? { c: key } : {}, { replace: !!ref });
 
   const smsReady = !!texts.data?.ready;
+  const smsCanSend = !!texts.data?.canSend;
   const emailReady = !!emails.data?.canReply;
   const loading = (texts.isLoading || emails.isLoading) && !all.length;
-  const nothingSetUp = !!texts.data && !!emails.data && !smsReady && !emails.data.ready && !all.length;
+  const nothingSetUp = !!texts.data && !!emails.data && !smsCanSend && !emails.data.ready && !all.length;
   const office = me?.role === "owner" || me?.role === "admin";
 
   return (
@@ -101,7 +102,7 @@ export default function InboxPage() {
             <MessageSquare size={22} />
           </span>
           <b>See and reply to client texts and emails here</b>
-          <p>Connect SMS Gateway for texts, and add your business email for email replies. Each client's messages show in one conversation.</p>
+          <p>Switch on texting, and add your business email for email replies. Each client's messages show in one conversation.</p>
           {office && (
             <Link to="/settings/integrations#messaging" className={styles.setupBtn}>
               <Plug size={15} /> Set up messaging
@@ -126,7 +127,7 @@ export default function InboxPage() {
           </aside>
           <section className={styles.thread} aria-label="Conversation">
             {current ? (
-              <Conversation key={current.key} contact={current} smsReady={smsReady} emailReady={emailReady} onBack={() => open(null)} />
+              <Conversation key={current.key} contact={current} smsReady={smsReady} smsCanSend={smsCanSend} emailReady={emailReady} onBack={() => open(null)} />
             ) : (
               <div className={styles.pick}>
                 <MessageSquare size={28} />
@@ -175,7 +176,7 @@ type Msg = {
   quoteId?: number | null;
 };
 
-function Conversation({ contact, smsReady, emailReady, onBack }: { contact: Contact; smsReady: boolean; emailReady: boolean; onBack: () => void }) {
+function Conversation({ contact, smsReady, smsCanSend, emailReady, onBack }: { contact: Contact; smsReady: boolean; smsCanSend: boolean; emailReady: boolean; onBack: () => void }) {
   const qc = useQueryClient();
   const info = useQuery({
     queryKey: ["inbox", "contact", contact.key],
@@ -186,10 +187,10 @@ function Conversation({ contact, smsReady, emailReady, onBack }: { contact: Cont
   const email = contact.email ?? info.data?.email ?? null;
   const smsKey = ["inbox", "thread", phone];
   const mailKey = ["email", "thread", email];
-  const sms = useQuery({ queryKey: smsKey, queryFn: () => getInboxThread({ phone: phone! }), enabled: !!phone && smsReady, refetchInterval: 15_000 });
+  const sms = useQuery({ queryKey: smsKey, queryFn: () => getInboxThread({ phone: phone! }), enabled: !!phone && (smsReady || smsCanSend), refetchInterval: 15_000 });
   const mail = useQuery({ queryKey: mailKey, queryFn: () => getEmailThread({ email: email! }), enabled: !!email, refetchInterval: 20_000 });
 
-  const can: Record<Channel, boolean> = { sms: !!phone && smsReady, email: !!email && emailReady };
+  const can: Record<Channel, boolean> = { sms: !!phone && smsCanSend, email: !!email && emailReady };
   const [channel, setChannel] = useState<Channel | null>(null);
   const picked = channel && can[channel] ? channel : defaultChannel(contact, can);
   const [text, setText] = useState("");
@@ -247,7 +248,7 @@ function Conversation({ contact, smsReady, emailReady, onBack }: { contact: Cont
   const subtitle = [phone && fmtPhone(phone), email].filter(Boolean).join(" · ") || "Not a saved client";
   const loading = (sms.isLoading && sms.fetchStatus !== "idle") || (mail.isLoading && mail.fetchStatus !== "idle");
   const why: Record<Channel, string> = {
-    sms: !smsReady ? "Connect SMS Gateway in Settings to text" : !phone ? "No mobile number saved for this client" : "",
+    sms: !smsCanSend ? "Switch on texting in Settings to text" : !phone ? "No mobile number saved for this client" : "",
     email: !emailReady ? "Verify your business email in Settings to email" : !email ? "No email saved for this client" : "",
   };
 

@@ -185,8 +185,8 @@ export function InviteSheet({
               <p className={styles.smsNote}>
                 <Info size={14} />
                 <span>
-                  SMS Gateway isn't connected yet, so the link goes by email (or copy it and text it yourself).{" "}
-                  <Link to="/settings/integrations#messaging">Connect SMS Gateway</Link>
+                  Texting isn't switched on, so the link goes by email (or copy it and text it yourself).{" "}
+                  <Link to="/settings/integrations#messaging">Set up texting</Link>
                 </span>
               </p>
             )}
