@@ -6,12 +6,12 @@ import { sql } from "kysely";
 import { db } from "../../helpers/db";
 import { ANY_MEMBER, errorResponse, isOffice, requireMember } from "../../helpers/tenant";
 import type { OutputType, LineItem, Settings } from "./snapshot_GET.schema";
-import { readAreas, type PropertyArea } from "../../helpers/areaShared";
+import { readArea, readAreas, unwrapJson } from "../../helpers/areaShared";
 
 const num = (v: unknown) => (v == null ? 0 : Number(v));
 const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const lines = (v: unknown): LineItem[] =>
-  arr<LineItem>(v).map((l) => ({
+  arr<LineItem>(unwrapJson(v)).map((l) => ({
     id: String(l.id),
     kind: l.kind,
     refId: l.refId ?? null,
@@ -131,7 +131,7 @@ export async function handle(request: Request) {
         discount: num(q.discount),
         gst: q.gst,
         terms: q.terms,
-        area: (q.area as PropertyArea | null) ?? null,
+        area: readArea(q.area),
         statusChangedAt: q.statusChangedAt,
         createdAt: q.createdAt,
       })),

@@ -2,7 +2,7 @@ import { db } from "./db";
 import { pricing } from "./pricing";
 import { addDays, normalizeDocBrand, type DocBrand } from "./docBrand";
 import { normalizeChoices } from "./lineOptions";
-import type { PropertyArea } from "./areaShared";
+import { readArea, unwrapJson, type PropertyArea } from "./areaShared";
 
 // Server-only. Customer-facing view of a quote or an invoice (a job), looked up by its
 // unguessable public token. Only fields a customer should see are returned.
@@ -71,7 +71,7 @@ export type PublicDoc = {
 
 const toLines = (v: unknown): PublicLine[] =>
   normalizeChoices(
-    (Array.isArray(v) ? v : []).map(
+    ((x) => (Array.isArray(x) ? x : []))(unwrapJson(v)).map(
       (l: { id?: unknown; name?: string; qty?: unknown; price?: unknown; kind?: string; description?: string; optional?: boolean; group?: string | null; selected?: boolean }, i) => ({
         id: String(l.id ?? i),
         name: String(l.name ?? ""),
@@ -140,7 +140,7 @@ export async function loadPublicDoc(kind: "quote" | "invoice", token: string): P
       note: q.note,
       discount: Number(q.discount) || 0,
       gstOn: q.gst,
-      area: (q.area as PropertyArea | null) ?? null,
+      area: readArea(q.area),
       business,
       style: { ...styleFor(docs, "quote"), terms: q.terms?.trim() || docs.quoteTerms },
       quoteStatus: q.status,

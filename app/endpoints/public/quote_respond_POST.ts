@@ -1,5 +1,6 @@
 import superjson from "superjson";
 import { db } from "../../helpers/db";
+import type { Json } from "../../helpers/schema";
 import { businessBrand, esc, layout, sendAppEmail } from "../../helpers/mailer";
 import { pricing } from "../../helpers/pricing";
 import { applyChoices, chosenLines, isChoice } from "../../helpers/lineOptions";
@@ -35,7 +36,7 @@ export async function handle(request: Request) {
         status,
         statusChangedAt: new Date(),
         declineReason: status === "Declined" ? input.reason || "Declined online" : null,
-        ...(priced.lines ? { lines: JSON.stringify(priced.lines), price: priced.price, service: priced.service } : {}),
+        ...(priced.lines ? { lines: priced.lines as unknown as Json, price: priced.price, service: priced.service } : {}),
       })
       .where("id", "=", q.id)
       .execute();
