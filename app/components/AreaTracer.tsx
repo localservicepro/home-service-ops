@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Pencil, Trash2, Undo2, X } from "lucide-react";
 import { locateOne } from "../helpers/locateOne";
-import { fmtM, fmtM2, perimeterM, polygonAreaM2, type LatLng, type PropertyArea } from "../helpers/areaShared";
+import { distanceM, fmtM, fmtM2, perimeterM, polygonAreaM2, type LatLng, type PropertyArea } from "../helpers/areaShared";
 import { googleMapsAvailable, loadGoogleMaps } from "../helpers/googleMaps";
 import { AREA_COLORS } from "./AreaMapView";
 import { Button } from "./Button";
@@ -12,8 +12,11 @@ import styles from "./AreaTracer.module.css";
 type Shape = { id: string; label: string; path: LatLng[] };
 export type TracedArea = { id: string; address: string; name: string; shapes: Shape[] };
 
+const NEON = "#39ff14";
 const sid = () => `s${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
 const toLL = (p: google.maps.LatLng): LatLng => [p.lat(), p.lng()];
+const lenText = (m: number) => (m < 10 ? `${m.toFixed(1)} m` : `${Math.round(m)} m`);
+const mid = (a: LatLng, b: LatLng) => ({ lat: (a[0] + b[0]) / 2, lng: (a[1] + b[1]) / 2 });
 
 /** Side panel with a satellite map: trace the lawn, garden beds or driveway and get the size. */
 export function AreaTracerSheet({
@@ -48,6 +51,14 @@ function AreaTracer({ address, initial, saving, onSave, onCancel }: { address: s
   const polys = useRef(new Map<string, google.maps.Polygon>());
   const draft = useRef<google.maps.Polyline | null>(null);
   const drawingRef = useRef<LatLng[] | null>(null);
+  // Drawing layer: neon line, draggable corner points, the line to the cursor and edge lengths.
+  const rubber = useRef<google.maps.Polyline | null>(null);
+  const closer = useRef<google.maps.Polyline | null>(null);
+  const cursorLabel = useRef<google.maps.Marker | null>(null);
+  const corners = useRef<google.maps.Marker[]>([]);
+  const drawLabels = useRef<google.maps.Marker[]>([]);
+  const shapeLabels = useRef<google.maps.Marker[]>([]);
+  const finishRef = useRef<() => void>(() => undefined);
   const [name, setName] = useState(initial?.name ?? "Mowing area");
   const [shapes, setShapes] = useState<Shape[]>(initial?.shapes.map((s) => ({ id: s.id, label: s.label, path: s.path })) ?? []);
   const [active, setActive] = useState<string | null>(null);
@@ -87,6 +98,28 @@ function AreaTracer({ address, initial, saving, onSave, onCancel }: { address: s
       map.addListener("click", (e: google.maps.MapMouseEvent) => {
         if (!drawingRef.current || !e.latLng) return;
         setDrawing([...drawingRef.current, toLL(e.latLng)]);
+      });
+      // A live neon line from the last point to the cursor, with its length.
+      map.addListener("mousemove", (e: google.maps.MapMouseEvent) => {
+        const d = drawingRef.current;
+        if (!d?.length || !e.latLng) return;
+        const last = d[d.length - 1];
+        const cur = toLL(e.latLng);
+        if (!rubber.current)
+          rubber.current = new google.maps.Polyline({
+            map,
+            clickable: false,
+            strokeOpacity: 0,
+            zIndex: 40,
+            icons: [{ icon: { path: "M 0,-1 0,1", strokeOpacity: 1, strokeColor: NEON, strokeWeight: 3, scale: 3 }, offset: "0", repeat: "12px" }],
+          });
+        rubber.current.setPath([
+          { lat: last[0], lng: last[1] },
+          { lat: cur[0], lng: cur[1] },
+        ]);
+        if (!cursorLabel.current) cursorLabel.current = lengthLabel(map, mid(last, cur), "");
+        cursorLabel.current.setPosition(mid(last, cur));
+        cursorLabel.current.setLabel(labelOf(lenText(distanceM(last, cur))));
       });
       setStatus("ready");
       if (initial?.shapes.length) {
@@ -145,33 +178,98 @@ function AreaTracer({ address, initial, saving, onSave, onCancel }: { address: s
         });
         polys.current.set(s.id, p);
       }
-      p.setOptions({ strokeColor: color, fillColor: color, editable: active === s.id && !drawing, clickable: !drawing, zIndex: active === s.id ? 2 : 1 });
+      const on = active === s.id && !drawing;
+      p.setOptions({ strokeColor: on ? NEON : color, strokeWeight: on ? 3 : 2, fillColor: color, editable: on, clickable: !drawing, zIndex: on ? 2 : 1 });
     });
   }, [shapes, active, drawing, status]);
 
-  // The shape being drawn.
+  // The shape being drawn: neon line, a draggable point at each corner (the first one closes
+  // the shape), a faint closing line, and the length of every edge.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
-    if (!drawing) {
+    const clear = () => {
       draft.current?.setMap(null);
       draft.current = null;
-      map.setOptions({ draggableCursor: undefined });
+      closer.current?.setMap(null);
+      closer.current = null;
+      rubber.current?.setMap(null);
+      rubber.current = null;
+      cursorLabel.current?.setMap(null);
+      cursorLabel.current = null;
+      corners.current.forEach((m) => m.setMap(null));
+      corners.current = [];
+      drawLabels.current.forEach((m) => m.setMap(null));
+      drawLabels.current = [];
+    };
+    if (!map || !drawing) {
+      clear();
+      map?.setOptions({ draggableCursor: undefined });
       return;
     }
     map.setOptions({ draggableCursor: "crosshair" });
-    const path = drawing.map(([lat, lng]) => ({ lat, lng }));
-    if (!draft.current) {
-      draft.current = new google.maps.Polyline({
+    if (!draft.current) draft.current = new google.maps.Polyline({ map, strokeColor: NEON, strokeWeight: 3, clickable: false, zIndex: 30 });
+    if (!closer.current)
+      closer.current = new google.maps.Polyline({
         map,
-        strokeColor: "#ffffff",
-        strokeWeight: 2,
         clickable: false,
-        icons: [{ icon: { path: google.maps.SymbolPath.CIRCLE, scale: 4, fillColor: "#fff", fillOpacity: 1, strokeColor: "#08172b", strokeWeight: 1 }, repeat: "0", offset: "0" }],
+        strokeOpacity: 0,
+        zIndex: 29,
+        icons: [{ icon: { path: "M 0,-1 0,1", strokeOpacity: 0.6, strokeColor: NEON, strokeWeight: 2, scale: 2 }, offset: "0", repeat: "10px" }],
       });
+    if (!drawing.length) {
+      rubber.current?.setMap(null);
+      rubber.current = null;
+      cursorLabel.current?.setMap(null);
+      cursorLabel.current = null;
     }
-    draft.current.setPath(drawing.length > 2 ? [...path, path[0]] : path);
+
+    const paint = (pts: LatLng[]) => {
+      draft.current!.setPath(pts.map(([lat, lng]) => ({ lat, lng })));
+      closer.current!.setPath(pts.length > 2 ? [pts[pts.length - 1], pts[0]].map(([lat, lng]) => ({ lat, lng })) : []);
+      drawLabels.current.forEach((m) => m.setMap(null));
+      drawLabels.current = pts.slice(1).map((p, i) => lengthLabel(map, mid(pts[i], p), lenText(distanceM(pts[i], p))));
+    };
+    paint(drawing);
+
+    corners.current.forEach((m) => m.setMap(null));
+    let live = [...drawing];
+    corners.current = drawing.map((p, i) => {
+      const first = i === 0 && drawing.length > 2;
+      const m = new google.maps.Marker({
+        map,
+        position: { lat: p[0], lng: p[1] },
+        draggable: true,
+        zIndex: 60 + i,
+        title: first ? "Tap to close the shape" : "Drag to move this corner",
+        cursor: first ? "pointer" : "move",
+        icon: { path: google.maps.SymbolPath.CIRCLE, scale: first ? 9 : 7, fillColor: NEON, fillOpacity: 1, strokeColor: "#0b1f05", strokeWeight: 2 },
+      });
+      m.addListener("drag", (e: google.maps.MapMouseEvent) => {
+        if (!e.latLng) return;
+        live = live.map((x, k) => (k === i ? toLL(e.latLng!) : x));
+        paint(live);
+      });
+      m.addListener("dragend", () => setDrawing(live));
+      m.addListener("click", () => {
+        if (i === 0 && (drawingRef.current?.length ?? 0) > 2) finishRef.current();
+      });
+      return m;
+    });
   }, [drawing]);
+
+  // The selected shape shows each edge's length while you adjust it.
+  useEffect(() => {
+    const map = mapRef.current;
+    shapeLabels.current.forEach((m) => m.setMap(null));
+    shapeLabels.current = [];
+    if (!map || drawing || !active) return;
+    const s = shapes.find((x) => x.id === active);
+    if (!s || s.path.length < 2) return;
+    shapeLabels.current = s.path.map((p, i) => {
+      const q = s.path[(i + 1) % s.path.length];
+      return lengthLabel(map, mid(p, q), lenText(distanceM(p, q)));
+    });
+  }, [shapes, active, drawing]);
 
   const startDrawing = () => {
     setActive(null);
@@ -184,6 +282,7 @@ function AreaTracer({ address, initial, saving, onSave, onCancel }: { address: s
     setDrawing(null);
     setActive(id);
   };
+  finishRef.current = finish;
   const removeShape = (id: string) => {
     setShapes((cur) => cur.filter((s) => s.id !== id));
     if (active === id) setActive(null);
@@ -192,10 +291,10 @@ function AreaTracer({ address, initial, saving, onSave, onCancel }: { address: s
   const total = shapes.reduce((n, s) => n + polygonAreaM2(s.path), 0);
   const tip = drawing
     ? drawing.length < 3
-      ? "Tap each corner of the area on the map."
-      : "Keep tapping corners, then press Finish. Undo removes the last point."
+      ? "Tap each corner of the area. The neon line shows where the next point goes."
+      : "Keep tapping corners. Drag any point to move it. Tap the first point or Finish to close."
     : active
-      ? "Drag the white dots to adjust. Drag a small dot between corners to add one."
+      ? "Drag the white corner dots to adjust. Drag a small dot between corners to add one."
       : shapes.length
         ? "Tap a shape to adjust it, or add another area."
         : "Press Add area, then tap the corners of the lawn or area.";
@@ -281,4 +380,11 @@ function AreaTracer({ address, initial, saving, onSave, onCancel }: { address: s
       </div>
     </>
   );
+}
+
+const labelOf = (text: string): google.maps.MarkerLabel => ({ text: text || " ", color: "#ffffff", fontSize: "11px", fontWeight: "700", className: styles.len });
+
+/** A small dark pill with a length, sitting on an edge. Not clickable, so it never gets in the way. */
+function lengthLabel(map: google.maps.Map, at: google.maps.LatLngLiteral, text: string) {
+  return new google.maps.Marker({ map, position: at, clickable: false, zIndex: 50, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 0 }, label: labelOf(text) });
 }
