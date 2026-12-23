@@ -34,7 +34,7 @@ export function polygonAreaM2(path: LatLng[]): number {
   return Math.abs((total * R * R) / 2);
 }
 
-function distanceM(a: LatLng, b: LatLng) {
+export function distanceM(a: LatLng, b: LatLng) {
   const dLat = rad(b[0] - a[0]);
   const dLng = rad(b[1] - a[1]);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLng / 2) ** 2;
