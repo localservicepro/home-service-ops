@@ -358,3 +358,150 @@
   line-height: 1.45;
   color: var(--muted-foreground);
 }
+
+/* Columns: stacked on phones and in the side panel; side by side on wide screens. */
+.colA,
+.colB,
+.colC,
+.colCBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  .wrap.page {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(340px, 1.2fr);
+    grid-template-areas: "a b" "c b";
+    align-items: start;
+    gap: 14px;
+  }
+  .page .colA {
+    grid-area: a;
+  }
+  .page .colB {
+    grid-area: b;
+    position: sticky;
+    top: 8px;
+  }
+  .page .colC {
+    grid-area: c;
+  }
+}
+
+@media (min-width: 1100px) {
+  .wrap.page {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.85fr) minmax(440px, 1.6fr) minmax(300px, 0.95fr);
+    gap: 14px;
+    padding-bottom: 0;
+    overflow: hidden;
+    /* Cancel the page's bottom padding so the window itself doesn't scroll. */
+    margin-bottom: calc(-1 * var(--spacing-12));
+  }
+  .page .colA,
+  .page .colB,
+  .page .colC {
+    overflow-y: auto;
+    padding: 0 2px 12px;
+    gap: 10px;
+    scrollbar-width: thin;
+  }
+  .page .card {
+    padding: 14px 16px;
+  }
+  .page .colB > .card {
+    flex: 1 0 auto;
+  }
+  /* Right column: the summary scrolls, the Send buttons stay put underneath it. */
+  .page .colC {
+    overflow: hidden;
+    padding-bottom: 0;
+    gap: 0;
+  }
+  .page .colCBody {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 2px 10px;
+    gap: 10px;
+    scrollbar-width: thin;
+  }
+  .page .sendBar {
+    position: static;
+    flex: none;
+    margin: 0;
+    padding: 10px 2px 12px;
+    flex-direction: column-reverse;
+    gap: 8px;
+    background: none;
+    border-top: 1px solid var(--border);
+  }
+  .page .sendBar > * {
+    flex: none;
+  }
+  .page .send,
+  .page .draft {
+    width: 100%;
+    min-width: 0;
+  }
+  .page .contact {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phones and the side panel: one column in working order (customer, services, area, totals,
+   then note and terms, then the buttons). */
+@media (max-width: 767px) {
+  .colA,
+  .colB,
+  .colC,
+  .colCBody {
+    display: contents;
+  }
+  .late {
+    order: 5;
+  }
+  .sendBar {
+    order: 6;
+  }
+}
+.inSheet .colA,
+.inSheet .colB,
+.inSheet .colC,
+.inSheet .colCBody {
+  display: contents;
+}
+.inSheet .late {
+  order: 5;
+}
+.inSheet .sendBar {
+  order: 6;
+}
+
+/* Narrow phones: the item name gets its own row; quantity, price and remove sit under it. */
+@media (max-width: 480px) {
+  .line {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .lineName,
+  .lineNameInput {
+    flex: 1 1 100%;
+  }
+  .qty {
+    margin-left: auto;
+  }
+  .send {
+    min-width: 0;
+    font-size: 14px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .draft {
+    padding-inline: 12px;
+  }
+}

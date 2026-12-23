@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Minus, Plus, X, Send, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
@@ -50,6 +50,26 @@ export function QuoteBuilder({
   className?: string;
 }) {
   const navigate = useNavigate();
+  // On wide screens the builder fills the rest of the window (three columns, each scrolling on its own).
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [fitHeight, setFitHeight] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (inSheet) return;
+    const mq = window.matchMedia("(min-width: 1100px)");
+    const fit = () => {
+      const el = wrapRef.current;
+      if (!el || !mq.matches) return setFitHeight(null);
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      setFitHeight(Math.max(480, window.innerHeight - top - 12));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    mq.addEventListener("change", fit);
+    return () => {
+      window.removeEventListener("resize", fit);
+      mq.removeEventListener("change", fit);
+    };
+  }, [inSheet]);
   const [query, setQuery] = useState("");
   const [clientId, setClientId] = useState<number | null>(null);
   const [customer, setCustomer] = useState("");
@@ -261,7 +281,8 @@ export function QuoteBuilder({
   const requestPhotos = requestJob?.photos ?? [];
 
   return (
-    <div className={`${styles.wrap} ${inSheet ? styles.inSheet : ""} ${className ?? ""}`}>
+    <div ref={wrapRef} className={`${styles.wrap} ${inSheet ? styles.inSheet : styles.page} ${className ?? ""}`} style={fitHeight ? { height: fitHeight } : undefined}>
+      <div className={styles.colA}>
       {/* customer */}
       <section className={styles.card}>
         <SectionLabel>Customer</SectionLabel>
@@ -350,6 +371,28 @@ export function QuoteBuilder({
         </section>
       )}
 
+      <section className={`${styles.card} ${styles.late}`}>
+        <SectionLabel>Note to customer</SectionLabel>
+        <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="Scope, inclusions, access notes…" />
+      </section>
+
+      <section className={`${styles.card} ${styles.late}`}>
+        <SectionLabel>Terms</SectionLabel>
+        <label className={styles.tRow}>
+          <span>Use my standard quote terms</span>
+          <Switch checked={terms === null} onCheckedChange={(v) => setTerms(v ? null : data.settings.docs?.quoteTerms ?? "")} />
+        </label>
+        {terms === null ? (
+          <p className={styles.optHint}>
+            {data.settings.docs?.quoteTerms ? "Your standard terms from Settings → Branding & documents go on this quote." : "No standard terms yet. Add them in Settings → Branding & documents, or turn this off to write terms for this quote."}
+          </p>
+        ) : (
+          <Textarea value={terms} onChange={(e) => setTerms(e.target.value)} rows={5} maxLength={4000} placeholder="Terms for this quote: scope, access, payment, cancellations…" />
+        )}
+      </section>
+      </div>
+
+      <div className={styles.colB}>
       {/* services */}
       <section className={styles.card}>
         <SectionLabel>Services</SectionLabel>
@@ -413,6 +456,10 @@ export function QuoteBuilder({
         </div>
       </section>
 
+      </div>
+
+      <div className={styles.colC}>
+      <div className={styles.colCBody}>
       {/* measured area shown on the quote */}
       {confirmed && (
         <section className={styles.card}>
@@ -474,25 +521,7 @@ export function QuoteBuilder({
         {hasChoices && <p className={styles.optHint}>With the options picked to start with. The client can change them on the quote, and the total follows.</p>}
       </section>
 
-      <section className={styles.card}>
-        <SectionLabel>Note to customer</SectionLabel>
-        <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="Scope, inclusions, access notes…" />
-      </section>
-
-      <section className={styles.card}>
-        <SectionLabel>Terms</SectionLabel>
-        <label className={styles.tRow}>
-          <span>Use my standard quote terms</span>
-          <Switch checked={terms === null} onCheckedChange={(v) => setTerms(v ? null : data.settings.docs?.quoteTerms ?? "")} />
-        </label>
-        {terms === null ? (
-          <p className={styles.optHint}>
-            {data.settings.docs?.quoteTerms ? "Your standard terms from Settings → Branding & documents go on this quote." : "No standard terms yet. Add them in Settings → Branding & documents, or turn this off to write terms for this quote."}
-          </p>
-        ) : (
-          <Textarea value={terms} onChange={(e) => setTerms(e.target.value)} rows={8} maxLength={4000} placeholder="Terms for this quote: scope, access, payment, cancellations…" />
-        )}
-      </section>
+      </div>
 
       <div className={styles.sendBar}>
         <Button size="lg" variant="outline" onClick={() => submit("draft")} disabled={!canSend} className={styles.draft}>
@@ -501,6 +530,7 @@ export function QuoteBuilder({
         <Button size="lg" onClick={() => submit("send")} disabled={!canSend} className={styles.send}>
           <Send size={17} /> {save.isPending && mode === "send" ? "Saving…" : `${quote ? "Save & resend" : "Send quote"} · ${pricing.fmtMoney(totals.total)}`}
         </Button>
+      </div>
       </div>
     </div>
   );
