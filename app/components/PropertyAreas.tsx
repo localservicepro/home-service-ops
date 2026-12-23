@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, Pencil, Ruler, Trash2 } from "lucide-react";
 import { postClientsAreas } from "../endpoints/clients/areas_POST.schema";
 import type { Client } from "../endpoints/ops/snapshot_GET.schema";
 import { fmtM2, totalM2, type PropertyArea } from "../helpers/areaShared";
 import { useOpsMutation } from "../helpers/useOpsMutation";
+import { prefetchLocation } from "../helpers/locateOne";
 import { AreaMapView } from "./AreaMapView";
 import { AreaTracerSheet, type TracedArea } from "./AreaTracer";
 import { Button } from "./Button";
@@ -18,6 +19,8 @@ export function PropertyAreas({ client }: { client: Client }) {
   const [tracing, setTracing] = useState<{ address: string; area?: PropertyArea } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<PropertyArea | null>(null);
+  // Look the properties up now, so the measuring map opens straight onto them.
+  useEffect(() => prefetchLocation(...client.addresses), [client.addresses]);
 
   const onSave = (a: TracedArea) =>
     save.mutate(

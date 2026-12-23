@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Pencil, Trash2, Undo2, X } from "lucide-react";
-import { postAddressLocate } from "../endpoints/address/locate_POST.schema";
+import { locateOne } from "../helpers/locateOne";
 import { fmtM, fmtM2, perimeterM, polygonAreaM2, type LatLng, type PropertyArea } from "../helpers/areaShared";
 import { googleMapsAvailable, loadGoogleMaps } from "../helpers/googleMaps";
 import { AREA_COLORS } from "./AreaMapView";
@@ -56,18 +56,22 @@ function AreaTracer({ address, initial, saving, onSave, onCancel }: { address: s
   const [notFound, setNotFound] = useState(false);
   drawingRef.current = drawing;
 
-  // Map, centred on the property (or on what was traced before).
+  // Map, opened straight onto the property (or on what was traced before). The map script and
+  // the address lookup run at the same time; the lookup is usually remembered from earlier.
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      const where = !initial?.shapes.length && address ? locateOne(address) : Promise.resolve(null);
+      // Don't wait forever on a slow lookup: open on Australia after a few seconds and say so.
+      const at = await Promise.race([where, new Promise<null>((r) => setTimeout(() => r(null), 8000))]);
       const maps = await loadGoogleMaps();
       if (cancelled || !el.current) return;
       if (!maps) return setStatus("nomap");
       const map = new maps.Map(el.current, {
         mapTypeId: "hybrid",
         tilt: 0,
-        zoom: 4,
-        center: { lat: -27, lng: 134 },
+        zoom: at ? 20 : 4,
+        center: at ?? { lat: -27, lng: 134 },
         maxZoom: 22,
         disableDefaultUI: true,
         zoomControl: true,
@@ -91,19 +95,15 @@ function AreaTracer({ address, initial, saving, onSave, onCancel }: { address: s
         map.fitBounds(b, 40);
         return;
       }
+      if (at) return;
       if (!address) return setNotFound(true);
-      for (let i = 0; i < 4 && !cancelled; i++) {
-        const r = await postAddressLocate({ addresses: [address] }).catch(() => null);
-        const at = r?.at[0];
-        if (at) {
-          map.setCenter(at);
-          map.setZoom(20);
-          return;
-        }
-        if (!r?.pending) break;
-        await new Promise((res) => setTimeout(res, 2000));
-      }
-      if (!cancelled) setNotFound(true);
+      // The lookup was slow: move to the property when it arrives.
+      const late = await where;
+      if (cancelled) return;
+      if (late) {
+        map.setCenter(late);
+        map.setZoom(20);
+      } else setNotFound(true);
     })();
     return () => {
       cancelled = true;
@@ -215,6 +215,7 @@ function AreaTracer({ address, initial, saving, onSave, onCancel }: { address: s
     <>
       <div className={styles.mapWrap}>
         <div ref={el} className={styles.map} />
+        {status === "loading" && <div className={styles.finding}>Finding the property…</div>}
         <div className={styles.toolbar}>
           {drawing ? (
             <>

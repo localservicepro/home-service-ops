@@ -22,6 +22,7 @@ import { cleanArea, fmtM2, totalM2, type PropertyArea } from "../helpers/areaSha
 import { postClientsAreas } from "../endpoints/clients/areas_POST.schema";
 import { AreaMapView } from "./AreaMapView";
 import { AreaTracerSheet, type TracedArea } from "./AreaTracer";
+import { prefetchLocation } from "../helpers/locateOne";
 import { Ruler } from "lucide-react";
 import styles from "./QuoteBuilder.module.css";
 
@@ -187,6 +188,12 @@ export function QuoteBuilder({
       },
     );
   };
+  // Picked a property: look it up now so "Measure on the map" opens straight onto it.
+  useEffect(() => {
+    if (!address.trim() || area) return;
+    const t = setTimeout(() => prefetchLocation(address), 800);
+    return () => clearTimeout(t);
+  }, [address, area]);
   const groups = [...new Set(lines.map((l) => l.group?.trim()).filter((g): g is string => !!g))];
   const hasChoices = lines.some(isChoice);
   const remove = (id: string) => setLines((ls) => ls.filter((l) => l.id !== id && l.parentId !== id));

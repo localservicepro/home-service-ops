@@ -143,3 +143,15 @@
     display: none;
   }
 }
+
+.finding {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 600;
+}
