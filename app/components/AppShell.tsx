@@ -66,7 +66,8 @@ const SETTINGS_NAV = { to: "/settings", label: "Settings", icon: SettingsIcon, m
 // (The quote builder is the exception: it spreads into columns across the full width.)
 const NARROW = /^\/(clients|crew)\/.+|^\/quotes\/(?!new\b|[^/]+\/edit\b).+|^\/settings\/(?!form|integrations).+|^\/field\/profile/;
 // Job detail and the main settings page go two-column on big screens, so they get a medium-width column.
-const MEDIUM = /^\/jobs\/.+|^\/settings\/?$|^\/settings\/(form|integrations)/;
+// (Job detail spreads into three columns across the full width, like the quote builder.)
+const MEDIUM = /^\/settings\/?$|^\/settings\/(form|integrations)/;
 
 // Trial ending, subscription problems and job-limit warnings, for owners and office admins.
 function BillingBanner({ billing: b }: { billing: BillingSummary }) {
