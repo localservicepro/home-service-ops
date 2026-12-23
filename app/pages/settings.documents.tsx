@@ -42,9 +42,9 @@ const SHOW: { k: "showQty" | "showUnitPrice" | "showLineTotals" | "showTotals"; 
 /** A sample document built from the business's real details, for the live preview. */
 function sampleDoc(kind: "quote" | "invoice", d: DocBrand, business: PublicDoc["business"]): PublicDoc {
   const lines = [
-    { name: "Mow and edge the front and back lawns", qty: 1, price: 65, addon: false },
-    { name: "Trim the hedges along the driveway", qty: 2, price: 70, addon: false },
-    { name: "Green waste removal", qty: 1, price: 25, addon: true },
+    { id: "1", name: "Mow and edge the front and back lawns", qty: 1, price: 65, addon: false },
+    { id: "2", name: "Trim the hedges along the driveway", qty: 2, price: 70, addon: false },
+    { id: "3", name: "Green waste removal", qty: 1, price: 25, addon: true },
   ];
   const t = pricing.calcTotals(lines, 0, d.gstDefault);
   const today = new Date();
@@ -57,6 +57,8 @@ function sampleDoc(kind: "quote" | "invoice", d: DocBrand, business: PublicDoc["
     lines,
     ...t,
     note: "",
+    discount: 0,
+    gstOn: d.gstDefault,
     business,
     style: { ...d, terms: kind === "quote" ? d.quoteTerms : d.invoiceTerms },
     ...(kind === "quote"

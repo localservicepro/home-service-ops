@@ -23,6 +23,7 @@ import { ClientAutoBill } from "../components/ClientAutoBill";
 import { ClientQuickCreate, type QuickCreate } from "../components/ClientQuickCreate";
 import { ConfirmSheet } from "../components/ConfirmSheet";
 import { ClientReviewToggle } from "../components/GbpCard";
+import { PropertyAreas } from "../components/PropertyAreas";
 import { AddressInput } from "../components/AddressInput";
 import { PlacesMap } from "../components/PlacesMap";
 import { StreetViewPhoto, useOpenStreetView } from "../components/StreetViewPhoto";
@@ -164,6 +165,9 @@ export default function ClientDetailPage() {
             </div>
           )}
         </div>
+
+        <SectionLabel>Measured areas</SectionLabel>
+        <PropertyAreas client={client} />
 
         <SectionLabel action={<button className={styles.linkBtn} onClick={() => setCreate("job")}><Plus size={14} /> New job</button>}>
           Jobs

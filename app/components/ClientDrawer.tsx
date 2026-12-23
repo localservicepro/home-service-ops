@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./Sheet";
 import { Initials } from "./Initials";
 import { StatusBadge } from "./StatusBadge";
 import { Button } from "./Button";
+import { PropertyAreas } from "./PropertyAreas";
 import { PlacesMap } from "./PlacesMap";
 import { StreetViewPhoto, useOpenStreetView } from "./StreetViewPhoto";
 import { usePlaces } from "../helpers/usePlaces";
@@ -158,6 +159,11 @@ export function ClientDrawer({
                     ))}
                   </ol>
                 )}
+              </section>
+
+              <section className={base.block}>
+                <h3>Measured areas</h3>
+                <PropertyAreas client={client} />
               </section>
 
               {stats.next && (

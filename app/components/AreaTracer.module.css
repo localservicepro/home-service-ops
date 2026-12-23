@@ -1,0 +1,145 @@
+.panel {
+  width: min(760px, 100vw) !important;
+  max-width: 100vw !important;
+  padding: 20px 20px 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+.title {
+  font-size: 18px;
+  font-weight: 800;
+}
+.sub {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.mapWrap {
+  position: relative;
+}
+.map {
+  width: 100%;
+  height: min(60vh, 520px);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--muted);
+}
+.toolbar {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 20px);
+}
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  font: 700 13px var(--font-family-base);
+  color: #08172b;
+  cursor: pointer;
+}
+.tool:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.toolOn {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.banner {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgb(8 23 43 / 0.85);
+  color: #fff;
+  font-size: 12.5px;
+  text-align: center;
+}
+.shapes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.shape {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.shapeOn {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex: none;
+  cursor: pointer;
+}
+.shape input {
+  flex: 1;
+  min-width: 0;
+}
+.size {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.edge {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.del {
+  border: none;
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+}
+.total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 4px 2px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+}
+.row > :first-child {
+  flex: 1;
+}
+.empty {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-bottom: 8px;
+}
+@media (max-width: 560px) {
+  .edge {
+    display: none;
+  }
+}

@@ -6,6 +6,7 @@ import { sql } from "kysely";
 import { db } from "../../helpers/db";
 import { ANY_MEMBER, errorResponse, isOffice, requireMember } from "../../helpers/tenant";
 import type { OutputType, LineItem, Settings } from "./snapshot_GET.schema";
+import { readAreas, type PropertyArea } from "../../helpers/areaShared";
 
 const num = (v: unknown) => (v == null ? 0 : Number(v));
 const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
@@ -18,6 +19,10 @@ const lines = (v: unknown): LineItem[] =>
     name: String(l.name),
     qty: Number(l.qty) || 1,
     price: Number(l.price) || 0,
+    ...(l.description ? { description: String(l.description) } : {}),
+    ...(l.optional ? { optional: true } : {}),
+    ...(l.group ? { group: String(l.group) } : {}),
+    ...(typeof l.selected === "boolean" ? { selected: l.selected } : {}),
   }));
 const obj = <T,>(v: unknown, fallback: T): T =>
   v && typeof v === "object" && !Array.isArray(v) ? { ...fallback, ...(v as object) } : fallback;
@@ -125,6 +130,8 @@ export async function handle(request: Request) {
         lines: lines(q.lines),
         discount: num(q.discount),
         gst: q.gst,
+        terms: q.terms,
+        area: (q.area as PropertyArea | null) ?? null,
         statusChangedAt: q.statusChangedAt,
         createdAt: q.createdAt,
       })),
@@ -134,6 +141,7 @@ export async function handle(request: Request) {
         phone: c.phone,
         email: c.email,
         addresses: arr<string>(c.addresses),
+        areas: readAreas(c.areas),
         hasDirectDebit: !!c.gcMandateId,
         reviewOptOut: c.reviewOptOut,
         autoBill: isClientAutoBill(c.autoBill) ? c.autoBill : "default",

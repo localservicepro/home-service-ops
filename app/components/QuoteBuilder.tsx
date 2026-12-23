@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Minus, Plus, X, Send } from "lucide-react";
+import { Minus, Plus, X, Send, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import type { OutputType as Snapshot, Quote, Job, LineItem } from "../endpoints/ops/snapshot_GET.schema";
 import { postQuotesSave } from "../endpoints/quotes/save_POST.schema";
@@ -16,6 +16,13 @@ import { SectionLabel } from "./SectionLabel";
 import { PhotoGallery } from "./PhotoGallery";
 import { JobDetailsList } from "./JobDetailsList";
 import { AddressInput } from "./AddressInput";
+import { LineOptionsPanel } from "./LineOptionsPanel";
+import { isChoice } from "../helpers/lineOptions";
+import { cleanArea, fmtM2, totalM2, type PropertyArea } from "../helpers/areaShared";
+import { postClientsAreas } from "../endpoints/clients/areas_POST.schema";
+import { AreaMapView } from "./AreaMapView";
+import { AreaTracerSheet, type TracedArea } from "./AreaTracer";
+import { Ruler } from "lucide-react";
 import styles from "./QuoteBuilder.module.css";
 
 type EditLine = Omit<LineItem, "price"> & { price: string };
@@ -57,6 +64,12 @@ export function QuoteBuilder({
   const [note, setNote] = useState("");
   const [customName, setCustomName] = useState("");
   const [customPrice, setCustomPrice] = useState("");
+  // The line whose description and options are open.
+  const [openOpts, setOpenOpts] = useState<string | null>(null);
+  // This quote's own terms; null = the business's standard quote terms.
+  const [terms, setTerms] = useState<string | null>(quote?.terms ?? null);
+  // Traced property area shown on the quote.
+  const [area, setArea] = useState<PropertyArea | null>(quote?.area ?? null);
 
   // Prefill once from the quote being adjusted, or from the request it's quoting.
   useEffect(() => {
@@ -146,6 +159,36 @@ export function QuoteBuilder({
     });
   };
   const patch = (id: string, p: Partial<EditLine>) => setLines((ls) => ls.map((l) => (l.id === id ? { ...l, ...p } : l)));
+  // Options: picking a line as a choice's default un-picks the others in that choice.
+  const patchOpt = (id: string, p: Partial<EditLine>) =>
+    setLines((ls) => {
+      const next = ls.map((l) => (l.id === id ? { ...l, ...p } : l));
+      const me = next.find((l) => l.id === id);
+      if (me?.group && me.selected !== false && ("selected" in p || "group" in p))
+        return next.map((l) => (l.id !== id && l.group === me.group ? { ...l, selected: false } : l));
+      return next;
+    });
+  // Measuring: saved to the client (when there is one) and attached to this quote.
+  const [tracing, setTracing] = useState<{ area?: PropertyArea } | null>(null);
+  const saveArea = useOpsMutation(postClientsAreas);
+  const onTraced = (a: TracedArea) => {
+    if (!clientId) {
+      setArea(cleanArea(a));
+      setTracing(null);
+      return;
+    }
+    saveArea.mutate(
+      { action: "save", clientId, area: a },
+      {
+        onSuccess: (out) => {
+          if (out.saved) setArea(out.saved);
+          setTracing(null);
+        },
+      },
+    );
+  };
+  const groups = [...new Set(lines.map((l) => l.group?.trim()).filter((g): g is string => !!g))];
+  const hasChoices = lines.some(isChoice);
   const remove = (id: string) => setLines((ls) => ls.filter((l) => l.id !== id && l.parentId !== id));
   const addCustom = () => {
     if (!customName.trim()) return;
@@ -164,7 +207,20 @@ export function QuoteBuilder({
     setMode(how);
     const clean = lines
       .filter((l) => l.name.trim())
-      .map((l) => ({ ...l, name: l.name.trim(), price: pricing.toNum(l.price), qty: Math.max(1, l.qty) }));
+      .map((l) => {
+        const group = l.group?.trim() || undefined;
+        const description = l.description?.trim() || undefined;
+        return {
+          ...l,
+          name: l.name.trim(),
+          price: pricing.toNum(l.price),
+          qty: Math.max(1, l.qty),
+          description,
+          group,
+          optional: !group && l.optional ? true : undefined,
+          selected: group || l.optional ? l.selected !== false : undefined,
+        };
+      });
     save.mutate(
       {
         ...(quote ? { id: quote.id } : {}),
@@ -174,6 +230,8 @@ export function QuoteBuilder({
         phone: phone.trim(),
         email: email.trim(),
         note,
+        terms,
+        area: area ? { id: area.id, address: area.address, name: area.name, shapes: area.shapes.map((x) => ({ id: x.id, label: x.label, path: x.path })) } : null,
         lines: clean,
         discount: pricing.toNum(discount),
         gst,
@@ -320,6 +378,12 @@ export function QuoteBuilder({
                     <Input value={l.price} onChange={(e) => patch(l.id, { price: e.target.value })} placeholder="$0" inputMode="decimal" className={styles.priceInput} />
                     <button className={styles.x} onClick={() => remove(l.id)} aria-label={`Remove ${l.name}`}><X size={14} /></button>
                   </div>
+                  <button type="button" className={styles.optToggle} onClick={() => setOpenOpts(openOpts === l.id ? null : l.id)} aria-expanded={openOpts === l.id}>
+                    <SlidersHorizontal size={12} />
+                    {l.group ? `Choice: ${l.group}${l.selected !== false ? " · picked" : ""}` : l.optional ? `Optional add-on${l.selected !== false ? " · ticked" : ""}` : "Description & options"}
+                    {l.description ? " · has description" : ""}
+                  </button>
+                  {openOpts === l.id && <LineOptionsPanel line={l} groups={groups} onChange={(p) => patchOpt(l.id, p)} />}
                   {suggestions.length > 0 && (
                     <div className={styles.addonChips}>
                       {suggestions.map((a) => (
@@ -342,6 +406,52 @@ export function QuoteBuilder({
         </div>
       </section>
 
+      {/* measured area shown on the quote */}
+      {confirmed && (
+        <section className={styles.card}>
+          <SectionLabel>Property area</SectionLabel>
+          {area ? (
+            <>
+              <AreaMapView area={area} title={`${area.name} · ${fmtM2(totalM2(area))}`} />
+              <div className={styles.chips}>
+                <Chip onClick={() => setTracing({ area })}>Edit area</Chip>
+                <Chip onClick={() => setArea(null)}><X size={13} /> Remove from quote</Chip>
+              </div>
+            </>
+          ) : (
+            <>
+              {(client?.areas ?? []).length > 0 && (
+                <div className={styles.chips}>
+                  {[...(client?.areas ?? [])]
+                    .sort((a, b) => Number(b.address === address) - Number(a.address === address))
+                    .map((a) => (
+                      <Chip key={a.id} onClick={() => setArea(a)}>
+                        <Plus size={13} /> {a.name} <span className={styles.chipPrice}>{fmtM2(totalM2(a))}</span>
+                      </Chip>
+                    ))}
+                </div>
+              )}
+              <div className={styles.chips}>
+                <Chip onClick={() => setTracing({})} disabled={!address.trim()}>
+                  <Ruler size={13} /> Measure on the map
+                </Chip>
+              </div>
+              <p className={styles.optHint}>
+                {address.trim() ? "Optional. Trace the lawn or work area on a satellite map; it shows on the quote with its size." : "Pick the property first to measure it on the map."}
+              </p>
+            </>
+          )}
+          <AreaTracerSheet
+            open={!!tracing}
+            onOpenChange={(v) => !v && setTracing(null)}
+            address={tracing?.area?.address || address}
+            initial={tracing?.area}
+            saving={saveArea.isPending}
+            onSave={onTraced}
+          />
+        </section>
+      )}
+
       {/* totals */}
       <section className={styles.card}>
         <div className={styles.tRow}><span>Subtotal</span><span>{pricing.fmtMoney(totals.sub)}</span></div>
@@ -354,11 +464,27 @@ export function QuoteBuilder({
           <Switch checked={gst} onCheckedChange={setGst} />
         </label>
         <div className={styles.total}><span>Total</span><span>{pricing.fmtMoney(totals.total)}</span></div>
+        {hasChoices && <p className={styles.optHint}>With the options picked to start with. The client can change them on the quote, and the total follows.</p>}
       </section>
 
       <section className={styles.card}>
         <SectionLabel>Note to customer</SectionLabel>
         <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="Scope, inclusions, access notes…" />
+      </section>
+
+      <section className={styles.card}>
+        <SectionLabel>Terms</SectionLabel>
+        <label className={styles.tRow}>
+          <span>Use my standard quote terms</span>
+          <Switch checked={terms === null} onCheckedChange={(v) => setTerms(v ? null : data.settings.docs?.quoteTerms ?? "")} />
+        </label>
+        {terms === null ? (
+          <p className={styles.optHint}>
+            {data.settings.docs?.quoteTerms ? "Your standard terms from Settings → Branding & documents go on this quote." : "No standard terms yet. Add them in Settings → Branding & documents, or turn this off to write terms for this quote."}
+          </p>
+        ) : (
+          <Textarea value={terms} onChange={(e) => setTerms(e.target.value)} rows={8} maxLength={4000} placeholder="Terms for this quote: scope, access, payment, cancellations…" />
+        )}
       </section>
 
       <div className={styles.sendBar}>

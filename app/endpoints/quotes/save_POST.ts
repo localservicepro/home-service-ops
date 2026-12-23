@@ -2,6 +2,8 @@ import superjson from "superjson";
 import { db } from "../../helpers/db";
 import { ensureClient } from "../../helpers/ensureClient";
 import { pricing } from "../../helpers/pricing";
+import { chosenLines, normalizeChoices } from "../../helpers/lineOptions";
+import { cleanArea } from "../../helpers/areaShared";
 import { pushToLc } from "../../helpers/lcSync";
 import { errorResponse, requireMember } from "../../helpers/tenant";
 import { schema, OutputType } from "./save_POST.schema";
@@ -26,7 +28,7 @@ export async function handle(request: Request) {
       if (isContentEdit) {
         const customer = input.customer ?? existing?.customer;
         if (!customer) throw new Error("Pick a customer first");
-        const lines = input.lines ?? (existing?.lines as never[]) ?? [];
+        const lines = normalizeChoices(input.lines ?? ((existing?.lines as never[]) ?? []));
         if (!lines.length) throw new Error("Add at least one line item");
         const discount = input.discount ?? Number(existing?.discount ?? 0);
         const gst = input.gst ?? existing?.gst ?? false;
@@ -36,11 +38,13 @@ export async function handle(request: Request) {
           customer,
           address,
           note: input.note ?? existing?.note ?? "",
+          terms: input.terms !== undefined ? input.terms?.trim() || null : existing?.terms ?? null,
+          area: input.area !== undefined ? (input.area ? JSON.stringify(cleanArea(input.area)) : null) : existing?.area ?? null,
           lines,
           discount,
           gst,
           price: t.total,
-          service: (lines as { kind: string; name: string }[]).filter((l) => l.kind !== "addon").map((l) => l.name).join(", "),
+          service: chosenLines(lines as { id: string; kind: string; name: string }[]).filter((l) => l.kind !== "addon").map((l) => l.name).join(", "),
           clientId: await ensureClient(trx, biz, {
             clientId: input.clientId ?? null,
             name: customer,

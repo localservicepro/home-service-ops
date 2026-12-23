@@ -1,6 +1,8 @@
 import { CSSProperties, ReactNode } from "react";
-import type { PublicDoc } from "../helpers/publicDocs";
+import type { PublicDoc, PublicLine } from "../helpers/publicDocs";
 import { pricing } from "../helpers/pricing";
+import { groupForDisplay, isChoice, isChosen } from "../helpers/lineOptions";
+import { AreaMapView } from "./AreaMapView";
 import { DEFAULT_DOC_BRAND, textOn } from "../helpers/docBrand";
 import styles from "./DocView.module.css";
 
@@ -8,7 +10,25 @@ const longDate = (d: Date | string) => new Date(d).toLocaleDateString("en-AU", {
 
 // Printable customer-facing quote / invoice in the business's branding.
 // `actions` renders under the totals. `compact` is the settings preview (no page padding).
-export function DocView({ doc, badge, actions, className, compact }: { doc: PublicDoc; badge?: ReactNode; actions?: ReactNode; className?: string; compact?: boolean }) {
+// `chosen` + `onPick`: the customer is picking options, so choice lines get a tick box or radio
+// and the totals follow what they pick.
+export function DocView({
+  doc,
+  badge,
+  actions,
+  className,
+  compact,
+  chosen,
+  onPick,
+}: {
+  doc: PublicDoc;
+  badge?: ReactNode;
+  actions?: ReactNode;
+  className?: string;
+  compact?: boolean;
+  chosen?: Set<string>;
+  onPick?: (line: PublicLine) => void;
+}) {
   const b = doc.business;
   const st = doc.style ?? { ...DEFAULT_DOC_BRAND, terms: "" };
   const fg = textOn(st.color);
@@ -22,6 +42,49 @@ export function DocView({ doc, badge, actions, className, compact }: { doc: Publ
   } as CSSProperties;
   const cols = [st.showQty, st.showUnitPrice, st.showLineTotals];
   const contact = [b.phone, b.email, b.website.replace(/^https?:\/\//, "")].filter(Boolean);
+  const picking = !!chosen && !!onPick;
+  const lines = chosen ? doc.lines.map((l) => (isChoice(l) ? { ...l, selected: chosen.has(l.id) } : l)) : doc.lines;
+  const t = chosen ? pricing.calcTotals(lines, doc.discount, doc.gstOn) : { sub: doc.sub, disc: doc.disc, gst: doc.gst, total: doc.total };
+  const span = 1 + cols.filter(Boolean).length;
+
+  const row = (l: PublicLine, key: string) => {
+    const on = isChosen(l);
+    const choice = isChoice(l);
+    const mark = choice ? (
+      picking ? (
+        <input
+          type={l.group ? "radio" : "checkbox"}
+          name={l.group ? `grp-${l.group}` : undefined}
+          checked={on}
+          onChange={() => onPick!(l)}
+          className={styles.pick}
+          aria-label={l.name}
+        />
+      ) : (
+        <span className={styles.mark} aria-hidden>{l.group ? (on ? "●" : "○") : on ? "☑" : "☐"}</span>
+      )
+    ) : null;
+    return (
+      <tr key={key} className={`${l.addon ? styles.addon : ""} ${choice && !on ? styles.off : ""}`}>
+        <td>
+          <label className={styles.lineName}>
+            {mark}
+            <span>
+              <span>
+                {l.addon ? "+ " : ""}
+                {l.name}
+                {l.optional && <em className={styles.optTag}>Optional</em>}
+              </span>
+              {l.description && <span className={styles.desc}>{l.description}</span>}
+            </span>
+          </label>
+        </td>
+        {cols[0] && <td className={styles.num}>{l.qty}</td>}
+        {cols[1] && <td className={styles.money}>{pricing.fmtMoney(l.price)}</td>}
+        {cols[2] && <td className={styles.money}>{choice && !on ? <small className={styles.notSel}>Not selected</small> : pricing.fmtMoney(l.qty * l.price)}</td>}
+      </tr>
+    );
+  };
 
   return (
     <div className={`${styles.page} ${compact ? styles.compact : ""} ${className ?? ""}`} style={vars}>
@@ -64,27 +127,34 @@ export function DocView({ doc, badge, actions, className, compact }: { doc: Publ
             </tr>
           </thead>
           <tbody>
-            {doc.lines.map((l, i) => (
-              <tr key={i} className={l.addon ? styles.addon : ""}>
-                <td>{l.addon ? "+ " : ""}{l.name}</td>
-                {cols[0] && <td className={styles.num}>{l.qty}</td>}
-                {cols[1] && <td className={styles.money}>{pricing.fmtMoney(l.price)}</td>}
-                {cols[2] && <td className={styles.money}>{pricing.fmtMoney(l.qty * l.price)}</td>}
-              </tr>
-            ))}
+            {groupForDisplay(lines).map((g, i) =>
+              g.type === "line" ? (
+                row(g.line, `l${i}`)
+              ) : (
+                [
+                  <tr key={`g${i}`} className={styles.groupRow}>
+                    <td colSpan={span}>
+                      {g.title} <small>{picking ? "Choose one" : "One option"}</small>
+                    </td>
+                  </tr>,
+                  ...g.lines.map((l, j) => row(l, `g${i}-${j}`)),
+                ]
+              ),
+            )}
           </tbody>
         </table>
         <div className={styles.totals}>
           {st.showTotals && (
             <>
-              <div><span>Subtotal</span><span>{pricing.fmtMoney(doc.sub)}</span></div>
-              {doc.disc > 0 && <div><span>Discount</span><span>−{pricing.fmtMoney(doc.disc)}</span></div>}
-              {doc.gst > 0 && <div><span>GST (10%)</span><span>{pricing.fmtMoney(doc.gst)}</span></div>}
+              <div><span>Subtotal</span><span>{pricing.fmtMoney(t.sub)}</span></div>
+              {t.disc > 0 && <div><span>Discount</span><span>−{pricing.fmtMoney(t.disc)}</span></div>}
+              {t.gst > 0 && <div><span>GST (10%)</span><span>{pricing.fmtMoney(t.gst)}</span></div>}
             </>
           )}
-          <div className={styles.grand}><span>Total{doc.gst > 0 ? " inc GST" : ""}</span><span>{pricing.fmtMoney(doc.total)}</span></div>
+          <div className={styles.grand}><span>Total{t.gst > 0 ? " inc GST" : ""}</span><span>{pricing.fmtMoney(t.total)}</span></div>
         </div>
         {doc.note && <p className={styles.note}>{doc.note}</p>}
+        {doc.area && doc.area.shapes.length > 0 && <AreaMapView area={doc.area} title={doc.area.name} />}
         {actions && <div className={styles.actions}>{actions}</div>}
         {st.terms && (
           <section className={styles.terms}>
