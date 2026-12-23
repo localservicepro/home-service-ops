@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { toast } from "sonner";
@@ -38,6 +38,27 @@ import styles from "./jobs.$jobId.module.css";
 export default function JobDetailPage() {
   const { jobId } = useParams();
   const navigate = useNavigate();
+  // Wide screens: the job fills the rest of the window in three columns, each scrolling on its own.
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const [fitHeight, setFitHeight] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const mq = window.matchMedia("(min-width: 1180px)");
+    const fit = () => {
+      const el = bodyRef.current;
+      if (!el || !mq.matches) return setFitHeight(null);
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      setFitHeight(Math.max(480, window.innerHeight - top - 12));
+    };
+    fit();
+    const t = setTimeout(fit, 300);
+    window.addEventListener("resize", fit);
+    mq.addEventListener("change", fit);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("resize", fit);
+      mq.removeEventListener("change", fit);
+    };
+  });
   const qc = useQueryClient();
   const { role } = useRole();
   const isAdmin = role === "admin";
@@ -170,7 +191,8 @@ export default function JobDetailPage() {
         </div>
       </section>
 
-      <div className={styles.body}>
+      <div ref={bodyRef} className={styles.body} style={fitHeight ? { height: fitHeight } : undefined}>
+        <div className={`${styles.slot} ${styles.pipeSlot}`} style={{ order: 1 }}>
         {/* pipeline */}
         <div className={styles.card}>
           <SectionLabel>Status pipeline</SectionLabel>
@@ -200,7 +222,9 @@ export default function JobDetailPage() {
           </div>
           {cancelled && <div className={styles.cancelNote}>This job was cancelled.</div>}
         </div>
-
+        </div>
+        <div className={styles.colA}>
+        <div className={styles.slot} style={{ order: 2 }}>
         {/* work tracker */}
         {canWork && (
           <div className={styles.timer}>
@@ -247,7 +271,32 @@ export default function JobDetailPage() {
             </div>
           </div>
         )}
-
+        </div>
+        <div className={styles.slot} style={{ order: 7 }}>
+        {!(canWork && (running || workDone)) && job.photos.length > 0 && (
+          <div className={styles.card}>
+            <SectionLabel action={<span className={styles.hint}>{job.source === "website" ? "From the website form" : "Tap to view"}</span>}>
+              {job.status === "New" || job.status === "Quote Sent" ? "Customer photos" : "Photos"} ({job.photos.length})
+            </SectionLabel>
+            <PhotoGallery photos={job.photos} size="md" />
+          </div>
+        )}
+        {job.customFields.length > 0 && (
+          <div className={styles.card}>
+            <SectionLabel action={job.source === "leadconnector" ? <span className={styles.hint}>From LeadConnector</span> : undefined}>Job details</SectionLabel>
+            <JobDetailsList fields={job.customFields} />
+          </div>
+        )}
+        {job.notes && (
+          <div className={styles.card}>
+            <SectionLabel>Job notes</SectionLabel>
+            <p className={styles.notes}>{job.notes}</p>
+          </div>
+        )}
+        </div>
+        </div>
+        <div className={styles.colB}>
+        <div className={styles.slot} style={{ order: 3 }}>
         {/* customer */}
         <div className={styles.card}>
           <div className={styles.cust}>
@@ -282,11 +331,13 @@ export default function JobDetailPage() {
             </>
           )}
         </div>
-
+        </div>
+        <div className={styles.slot} style={{ order: 4 }}>
         {/* repeating jobs: the next visit */}
         {isAdmin && <AutoBillCard job={job} client={job.clientId ? data.clients.find((c) => c.id === job.clientId) : undefined} settings={data.settings} />}
         <RepeatCard job={job} jobs={data.jobs} office={isAdmin} />
-
+        </div>
+        <div className={styles.slot} style={{ order: 5 }}>
         {/* crew */}
         <div className={styles.card}>
           <SectionLabel
@@ -311,28 +362,11 @@ export default function JobDetailPage() {
             <div className={styles.unassigned}><span>?</span> Not assigned yet</div>
           )}
         </div>
-
-        {!(canWork && (running || workDone)) && job.photos.length > 0 && (
-          <div className={styles.card}>
-            <SectionLabel action={<span className={styles.hint}>{job.source === "website" ? "From the website form" : "Tap to view"}</span>}>
-              {job.status === "New" || job.status === "Quote Sent" ? "Customer photos" : "Photos"} ({job.photos.length})
-            </SectionLabel>
-            <PhotoGallery photos={job.photos} size="md" />
-          </div>
-        )}
-        {job.customFields.length > 0 && (
-          <div className={styles.card}>
-            <SectionLabel action={job.source === "leadconnector" ? <span className={styles.hint}>From LeadConnector</span> : undefined}>Job details</SectionLabel>
-            <JobDetailsList fields={job.customFields} />
-          </div>
-        )}
-        {job.notes && (
-          <div className={styles.card}>
-            <SectionLabel>Job notes</SectionLabel>
-            <p className={styles.notes}>{job.notes}</p>
-          </div>
-        )}
-
+        </div>
+        </div>
+        <div className={styles.colC}>
+        <div className={styles.colCBody}>
+        <div className={styles.slot} style={{ order: 8 }}>
         {isAdmin && (
           <JobReviewPanel jobId={job.id} status={job.reviewStatus} at={job.reviewRequestedAt} done={job.status === "Done" || job.status === "Paid"} />
         )}
@@ -358,7 +392,8 @@ export default function JobDetailPage() {
             url={job.qboInvoiceUrl}
           />
         )}
-
+        </div>
+        <div className={styles.slot} style={{ order: 9 }}>
         {/* invoice */}
         <div className={styles.card}>
           <SectionLabel
@@ -405,9 +440,9 @@ export default function JobDetailPage() {
             </>
           )}
         </div>
-      </div>
-
-      {/* action bar */}
+        </div>
+        </div>
+        <div className={styles.actionSlot} style={{ order: 10 }}>
       <div className={styles.actionBar}>
         {isAdmin && editable && job.status !== "Done" && (
           <Button variant="outline" className={styles.cancelBtn} onClick={() => setSheet("cancel")} disabled={busy}>
@@ -422,6 +457,9 @@ export default function JobDetailPage() {
         <Button size="lg" className={styles.primaryBtn} onClick={primary.onClick} disabled={primary.disabled || busy}>
           {busy ? "Working…" : primary.label}
         </Button>
+      </div>
+        </div>
+        </div>
       </div>
 
       <JobFormSheet open={sheet === "edit"} onOpenChange={close} job={job} data={data} />
