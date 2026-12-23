@@ -39,7 +39,7 @@ export async function handle(request: Request) {
           address,
           note: input.note ?? existing?.note ?? "",
           terms: input.terms !== undefined ? input.terms?.trim() || null : existing?.terms ?? null,
-          area: input.area !== undefined ? (input.area ? JSON.stringify(cleanArea(input.area)) : null) : existing?.area ?? null,
+          area: input.area !== undefined ? (input.area ? cleanArea(input.area) : null) : existing?.area ?? null,
           lines,
           discount,
           gst,

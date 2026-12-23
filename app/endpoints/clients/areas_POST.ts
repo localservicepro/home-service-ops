@@ -1,5 +1,6 @@
 import superjson from "superjson";
 import { db } from "../../helpers/db";
+import type { Json } from "../../helpers/schema";
 import { cleanArea, readAreas } from "../../helpers/areaShared";
 import { errorResponse, requireMember } from "../../helpers/tenant";
 import { schema, type OutputType } from "./areas_POST.schema";
@@ -27,7 +28,7 @@ export async function handle(request: Request) {
       } else {
         areas = areas.filter((a) => a.id !== input.areaId);
       }
-      await trx.updateTable("clients").set({ areas: JSON.stringify(areas) }).where("id", "=", c.id).execute();
+      await trx.updateTable("clients").set({ areas: areas as unknown as Json }).where("id", "=", c.id).execute();
       return { areas, saved } satisfies OutputType;
     });
     return new Response(superjson.stringify(out));

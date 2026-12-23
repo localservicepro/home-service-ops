@@ -27,7 +27,7 @@ export async function handle(request: Request) {
       if (input.ownerAlerts && !phone) throw new Error("Enter the mobile number to text.");
       const row = await db.selectFrom("smsBuiltin").select("prefs").where("businessId", "=", ctx.businessId).executeTakeFirst();
       const prefs = { ...readPrefs(row?.prefs), ownerAlerts: input.ownerAlerts, ownerPhone: phone ?? "" };
-      await upsert(ctx.businessId, { prefs: JSON.stringify(prefs) as unknown as Json });
+      await upsert(ctx.businessId, { prefs: prefs as unknown as Json });
     } else if (input.action === "sender") {
       // Only platform admins: the name must be registered with the ACMA through ClickSend first.
       if (ctx.user.role !== "admin") throw new ForbiddenError();

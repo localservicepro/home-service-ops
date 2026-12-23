@@ -69,6 +69,23 @@ export function cleanArea(a: { id: string; address: string; name: string; shapes
   return { id: a.id, address: a.address.trim().slice(0, 300), name: a.name.trim().slice(0, 60) || "Area", shapes, updatedAt: new Date().toISOString() };
 }
 
+/** JSON columns saved as text by mistake come back as a string: read through that too. */
+export function unwrapJson(v: unknown): unknown {
+  if (typeof v !== "string") return v;
+  try {
+    return JSON.parse(v);
+  } catch {
+    return null;
+  }
+}
+
+/** A stored area, or null if it isn't one. */
+export function readArea(v: unknown): PropertyArea | null {
+  const a = unwrapJson(v) as PropertyArea | null;
+  return a && typeof a === "object" && Array.isArray(a.shapes) ? a : null;
+}
+
 export function readAreas(v: unknown): PropertyArea[] {
-  return (Array.isArray(v) ? v : []).filter((a): a is PropertyArea => !!a && typeof a === "object" && Array.isArray((a as PropertyArea).shapes));
+  const list = unwrapJson(v);
+  return (Array.isArray(list) ? list : []).filter((a): a is PropertyArea => !!a && typeof a === "object" && Array.isArray((a as PropertyArea).shapes));
 }

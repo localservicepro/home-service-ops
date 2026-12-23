@@ -124,7 +124,7 @@ export async function setupDomain(businessId: number, rawEmail: string) {
       replyStatus: reply.status,
       sendOwned: send.created,
       replyOwned: reply.created,
-      records: JSON.stringify(records) as unknown as Json,
+      records: records as unknown as Json,
       lastError: null,
     })
     .onConflict((oc) =>
@@ -137,7 +137,7 @@ export async function setupDomain(businessId: number, rawEmail: string) {
         replyStatus: reply!.status,
         sendOwned: send.created,
         replyOwned: reply!.created,
-        records: JSON.stringify(records) as unknown as Json,
+        records: records as unknown as Json,
         verifiedAt: null,
         lastError: null,
       }),
@@ -163,7 +163,7 @@ export async function checkDomain(businessId: number) {
       .set({
         sendStatus: send.status,
         replyStatus: reply.status,
-        records: JSON.stringify(records) as unknown as Json,
+        records: records as unknown as Json,
         lastCheckedAt: new Date(),
         lastError: null,
         ...(both && !d.verifiedAt ? { verifiedAt: new Date() } : {}),

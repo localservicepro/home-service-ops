@@ -1,4 +1,5 @@
 import superjson from "superjson";
+import type { Json } from "../../helpers/schema";
 import { settleLines } from "../../helpers/lineOptions";
 import type { LineItem } from "../ops/snapshot_GET.schema";
 import { pricing } from "../../helpers/pricing";
@@ -47,7 +48,7 @@ export async function handle(request: Request) {
         crewPayType: st.rateType,
         freq: input.freq ?? "One-time",
         // Only the options that were chosen carry over to the job and its invoice.
-        lines: JSON.stringify(settled),
+        lines: settled as unknown as Json,
         discount: q.discount,
         gst: q.gst,
         quoteId: q.id,
