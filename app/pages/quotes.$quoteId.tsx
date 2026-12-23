@@ -6,6 +6,8 @@ import { useOpsData } from "../helpers/useOpsData";
 import { useOpsMutation } from "../helpers/useOpsMutation";
 import { opsFormat } from "../helpers/opsFormat";
 import { pricing } from "../helpers/pricing";
+import { isChoice, isChosen } from "../helpers/lineOptions";
+import { AreaMapView } from "../components/AreaMapView";
 import { postQuotesSave } from "../endpoints/quotes/save_POST.schema";
 import { StatusBadge } from "../components/StatusBadge";
 import { SectionLabel } from "../components/SectionLabel";
@@ -104,12 +106,21 @@ export default function QuoteDetailPage() {
 
         <div className={styles.card}>
           <SectionLabel>Quote items</SectionLabel>
-          {quote.lines.map((l) => (
-            <div key={l.id} className={`${styles.line} ${l.kind === "addon" ? styles.addon : ""}`}>
-              <span>{l.kind === "addon" ? "↳ " : ""}{l.name}{l.qty > 1 ? ` × ${l.qty}` : ""}</span>
-              <b>{pricing.fmtMoney(l.qty * l.price)}</b>
-            </div>
-          ))}
+          {quote.lines.map((l) => {
+            const off = isChoice(l) && !isChosen(l);
+            return (
+              <div key={l.id} className={`${styles.line} ${l.kind === "addon" ? styles.addon : ""}`} style={off ? { opacity: 0.55 } : undefined}>
+                <span>
+                  {l.kind === "addon" ? "↳ " : ""}
+                  {l.group ? `${l.group}: ` : ""}
+                  {l.name}
+                  {l.qty > 1 ? ` × ${l.qty}` : ""}
+                  {l.optional ? " (optional)" : ""}
+                </span>
+                <b>{off ? "Not chosen" : pricing.fmtMoney(l.qty * l.price)}</b>
+              </div>
+            );
+          })}
           {(totals.disc > 0 || quote.gst) && (
             <div className={styles.sub}>
               <div><span>Subtotal</span><span>{pricing.fmtMoney(totals.sub)}</span></div>
@@ -119,6 +130,13 @@ export default function QuoteDetailPage() {
           )}
           <div className={styles.total}><span>Total</span><span>{pricing.fmtMoney(quote.price)}</span></div>
         </div>
+
+        {quote.area && quote.area.shapes.length > 0 && (
+          <div className={styles.card}>
+            <SectionLabel>{quote.area.name}</SectionLabel>
+            <AreaMapView area={quote.area} />
+          </div>
+        )}
 
         {quote.note && (
           <div className={styles.card}>

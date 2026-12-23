@@ -2,6 +2,7 @@ import type { AutoBill, ClientAutoBill } from "../../helpers/autoBillShared";
 import type { DocBrand } from "../../helpers/docBrand";
 import { apiFetch } from "../../helpers/apiFetch";
 import { z } from "zod";
+import type { PropertyArea } from "../../helpers/areaShared";
 import superjson from "superjson";
 import type {
   JobStatus,
@@ -24,6 +25,13 @@ export type LineItem = {
   name: string;
   qty: number;
   price: number;
+  description?: string;
+  /** The client can tick this on or off (quotes). */
+  optional?: boolean;
+  /** Alternatives share a group title; the client picks one (quotes). */
+  group?: string | null;
+  /** false = not chosen. */
+  selected?: boolean;
 };
 
 /** A proof of payment photo: when it was added and by whom. */
@@ -122,6 +130,10 @@ export type Quote = {
   lines: LineItem[];
   discount: number;
   gst: boolean;
+  /** This quote's own terms (null = the business's default). */
+  terms?: string | null;
+  /** Traced property area shown on the quote. */
+  area?: PropertyArea | null;
   statusChangedAt: Date;
   createdAt: Date;
 };
@@ -132,6 +144,8 @@ export type Client = {
   phone: string;
   email: string;
   addresses: string[];
+  /** Areas traced on the map for this client's properties. */
+  areas?: PropertyArea[];
   hasDirectDebit?: boolean;
   reviewOptOut?: boolean;
   /** Automatic billing for this client: follow Settings, always, or never. */

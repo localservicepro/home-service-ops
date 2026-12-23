@@ -1,11 +1,26 @@
 import { db } from "./db";
 import { pricing } from "./pricing";
 import { addDays, normalizeDocBrand, type DocBrand } from "./docBrand";
+import { normalizeChoices } from "./lineOptions";
+import type { PropertyArea } from "./areaShared";
 
 // Server-only. Customer-facing view of a quote or an invoice (a job), looked up by its
 // unguessable public token. Only fields a customer should see are returned.
 
-export type PublicLine = { name: string; qty: number; price: number; addon: boolean };
+export type PublicLine = {
+  id: string;
+  name: string;
+  qty: number;
+  price: number;
+  addon: boolean;
+  description?: string;
+  /** Quote: the customer can tick this on or off. */
+  optional?: boolean;
+  /** Quote: alternatives share a group title; the customer picks one. */
+  group?: string | null;
+  /** false = not chosen (doesn't count toward the total). */
+  selected?: boolean;
+};
 /** How the document looks, from the business's Branding & documents settings. */
 export type DocStyle = Pick<DocBrand, "logoUrl" | "color" | "showQty" | "showUnitPrice" | "showLineTotals" | "showTotals"> & {
   /** Quote terms or invoice terms, printed at the bottom. */
@@ -23,6 +38,11 @@ export type PublicDoc = {
   gst: number;
   total: number;
   note: string;
+  /** For re-totalling when the customer picks options: the discount and whether GST applies. */
+  discount: number;
+  gstOn: boolean;
+  /** Quote: traced property area to show on a map. */
+  area?: PropertyArea | null;
   business: { name: string; phone: string; email: string; abn: string; address: string; website: string };
   style: DocStyle;
   quoteStatus?: "Awaiting" | "Accepted" | "Declined" | "Converted";
@@ -50,12 +70,21 @@ export type PublicDoc = {
 };
 
 const toLines = (v: unknown): PublicLine[] =>
-  (Array.isArray(v) ? v : []).map((l: { name?: string; qty?: unknown; price?: unknown; kind?: string }) => ({
-    name: String(l.name ?? ""),
-    qty: Math.max(1, parseInt(String(l.qty), 10) || 1),
-    price: pricing.toNum(l.price),
-    addon: l.kind === "addon",
-  }));
+  normalizeChoices(
+    (Array.isArray(v) ? v : []).map(
+      (l: { id?: unknown; name?: string; qty?: unknown; price?: unknown; kind?: string; description?: string; optional?: boolean; group?: string | null; selected?: boolean }, i) => ({
+        id: String(l.id ?? i),
+        name: String(l.name ?? ""),
+        qty: Math.max(1, parseInt(String(l.qty), 10) || 1),
+        price: pricing.toNum(l.price),
+        addon: l.kind === "addon",
+        ...(l.description ? { description: String(l.description) } : {}),
+        ...(l.optional ? { optional: true } : {}),
+        ...(l.group ? { group: String(l.group) } : {}),
+        ...(typeof l.selected === "boolean" ? { selected: l.selected } : {}),
+      }),
+    ),
+  );
 
 export function styleFor(d: DocBrand, kind: "quote" | "invoice"): DocStyle {
   return {
@@ -109,8 +138,11 @@ export async function loadPublicDoc(kind: "quote" | "invoice", token: string): P
       ...t,
       total: lines.length ? t.total : Number(q.price),
       note: q.note,
+      discount: Number(q.discount) || 0,
+      gstOn: q.gst,
+      area: (q.area as PropertyArea | null) ?? null,
       business,
-      style: styleFor(docs, "quote"),
+      style: { ...styleFor(docs, "quote"), terms: q.terms?.trim() || docs.quoteTerms },
       quoteStatus: q.status,
       validUntil: q.expiresAt,
       expired,
@@ -141,10 +173,12 @@ export async function loadPublicDoc(kind: "quote" | "invoice", token: string): P
     date: j.invoiceSentAt ?? j.statusChangedAt,
     customer: j.customer,
     address: j.address,
-    lines: lines.length ? lines : [{ name: j.service || "Service", qty: 1, price: Number(j.price), addon: false }],
+    lines: lines.length ? lines : [{ id: "service", name: j.service || "Service", qty: 1, price: Number(j.price), addon: false }],
     ...(lines.length ? t : { sub: Number(j.price), disc: 0, gst: 0 }),
     total: Number(j.price),
     note: "",
+    discount: Number(j.discount) || 0,
+    gstOn: j.gst,
     business,
     style: styleFor(docs, "invoice"),
     dueDate: j.status !== "Paid" && docs.invoiceDueDays > 0 && j.invoiceSentAt ? addDays(j.invoiceSentAt, docs.invoiceDueDays) : null,

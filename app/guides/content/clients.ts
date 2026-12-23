@@ -64,4 +64,33 @@ export const CLIENTS: Guide[] = [
     ],
     related: ["client-panel", "review-requests"],
   },
+  {
+    slug: "measure-areas",
+    title: "Measure lawns and areas on the map",
+    summary: "Trace a property on a satellite map to get the size in m², save it on the client, and show it on quotes.",
+    category: "clients",
+    audience: "office",
+    minutes: 3,
+    cover: "measure-area.webp",
+    keywords: ["measure", "area", "square metres", "m2", "lawn size", "map", "satellite", "trace", "mowing", "landscaping", "pressure washing", "remote quote"],
+    blocks: [
+      { p: "Quote outdoor work without a site visit. Trace the lawn, garden beds or driveway on a satellite map and the app works out the size. It's saved on the client, so it's there for every quote and visit." },
+      { steps: [
+        "Open the client and go to **Measured areas**. Tap **Measure an area** (with several properties, pick which one).",
+        "The satellite map opens on the property. Tap **Add area**, then tap each corner of the lawn. Press **Finish** when you're back at the start.",
+        "Add more parts the same way (front lawn, back lawn, nature strip). Each gets its own colour, name and size.",
+        "To adjust, tap a shape and drag its white corner dots. Drag a small dot between corners to add one. Right-click a corner to remove it.",
+        "Name the whole thing (for example *Mowing area*) and tap **Save area**.",
+      ] },
+      { img: "measure-area.webp", caption: "Two parts traced on the satellite map: the size of each and the total.", wide: true },
+      { list: [
+        "Each part shows its area in m² and its edge length in metres, handy for edging.",
+        "On a quote, open **Property area** to attach a saved area, or tap **Measure on the map** to trace one there. It's saved to the client too.",
+        "The client sees the map with each part and its size on the quote.",
+        "A quote keeps its own copy, so editing the area later doesn't change quotes you've already sent.",
+      ] },
+      { note: "Sizes come from the satellite photo, so they're close but not survey-exact. Trees can hide edges, so trace what you'd actually mow or work on." },
+    ],
+    related: ["quote-options", "client-page", "create-quote"],
+  },
 ];

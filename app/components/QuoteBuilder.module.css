@@ -121,9 +121,13 @@
 .lineBlock {
   padding-top: 6px;
   border-top: 1px solid var(--muted);
+  display: flex;
+  flex-direction: column;
 }
 .addonLine {
   padding-left: 14px;
+  display: flex;
+  flex-direction: column;
 }
 .line {
   display: flex;
@@ -330,4 +334,27 @@
   margin-top: 4px;
   padding: 12px 0 calc(14px + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(to top, var(--background) 75%, transparent);
+}
+
+.optToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  font: 600 11.5px var(--font-family-base);
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.optToggle:hover {
+  color: var(--primary);
+}
+.optHint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
 }

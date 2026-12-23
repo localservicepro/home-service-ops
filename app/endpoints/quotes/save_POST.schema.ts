@@ -1,6 +1,7 @@
 import { z } from "zod";
 import superjson from "superjson";
 import { lineItemSchema } from "../../helpers/lineItemSchema";
+import { areaInputSchema } from "../../helpers/areaSchema";
 import { apiFetch } from "../../helpers/apiFetch";
 
 // Create/resend a quote (with customer + lines), or just change its status (id + status).
@@ -13,6 +14,10 @@ export const schema = z.object({
   phone: z.string().trim().max(50).optional(),
   email: z.union([z.literal(""), z.string().trim().email("Enter a valid email")]).optional(),
   note: z.string().max(4000).optional(),
+  /** Terms for this quote; null or empty = the business's default quote terms. */
+  terms: z.string().max(4000).nullable().optional(),
+  /** A traced property area shown on the quote; null removes it. */
+  area: areaInputSchema.nullable().optional(),
   lines: z.array(lineItemSchema).min(1, "Add at least one line item").max(100).optional(),
   discount: z.number().min(0).max(1_000_000).optional(),
   gst: z.boolean().optional(),

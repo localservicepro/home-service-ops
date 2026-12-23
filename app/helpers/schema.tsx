@@ -122,6 +122,7 @@ export interface Businesses {
 
 export interface Clients {
   addresses: Generated<Json>;
+  areas: Generated<Json>;
   autoBill: Generated<string>;
   businessId: number;
   createdAt: Generated<Timestamp>;
@@ -464,6 +465,7 @@ export interface Memberships {
 
 export interface Quotes {
   address: Generated<string>;
+  area: Json | null;
   businessId: number;
   clientId: number | null;
   createdAt: Generated<Timestamp>;
@@ -485,6 +487,7 @@ export interface Quotes {
   sentTo: string | null;
   service: Generated<string>;
   status: Generated<QuoteStatus>;
+  terms: string | null;
   statusChangedAt: Generated<Timestamp>;
   viewedAt: Timestamp | null;
   smsSentAt: Timestamp | null;

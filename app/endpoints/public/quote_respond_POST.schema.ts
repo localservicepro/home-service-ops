@@ -7,6 +7,8 @@ export const schema = z.object({
   token: z.string().min(20).max(80),
   action: z.enum(["accept", "decline"]),
   reason: z.string().trim().max(500).optional(),
+  /** Accept: the optional and choose-one lines the customer picked. */
+  chosen: z.array(z.string().max(64)).max(100).optional(),
 });
 export type InputType = z.infer<typeof schema>;
 export type OutputType = { status: "Accepted" | "Declined" };

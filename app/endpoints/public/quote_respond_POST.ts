@@ -2,6 +2,8 @@ import superjson from "superjson";
 import { db } from "../../helpers/db";
 import { businessBrand, esc, layout, sendAppEmail } from "../../helpers/mailer";
 import { pricing } from "../../helpers/pricing";
+import { applyChoices, chosenLines, isChoice } from "../../helpers/lineOptions";
+import type { LineItem } from "../ops/snapshot_GET.schema";
 import { pushToLc } from "../../helpers/lcSync";
 import { smsOwner } from "../../helpers/sms";
 import { pushOffice } from "../../helpers/push";
@@ -16,9 +18,25 @@ export async function handle(request: Request) {
     if (input.action === "accept" && q.expiresAt && q.expiresAt.getTime() < Date.now())
       throw new Error("This quote has expired. Please contact the business for an updated quote.");
     const status = input.action === "accept" ? "Accepted" : "Declined";
+    // Accepting with options: keep what the customer picked and re-total the quote.
+    const priced: { lines?: LineItem[]; price?: number; service?: string } = {};
+    const current = (Array.isArray(q.lines) ? q.lines : []) as LineItem[];
+    if (status === "Accepted" && current.some(isChoice)) {
+      const lines = applyChoices(current, input.chosen ?? []);
+      priced.lines = lines;
+      priced.price = pricing.calcTotals(lines, q.discount, q.gst).total;
+      priced.service = chosenLines(lines).filter((l) => l.kind !== "addon").map((l) => l.name).join(", ");
+      q.price = String(priced.price);
+      q.service = priced.service;
+    }
     await db
       .updateTable("quotes")
-      .set({ status, statusChangedAt: new Date(), declineReason: status === "Declined" ? input.reason || "Declined online" : null })
+      .set({
+        status,
+        statusChangedAt: new Date(),
+        declineReason: status === "Declined" ? input.reason || "Declined online" : null,
+        ...(priced.lines ? { lines: JSON.stringify(priced.lines), price: priced.price, service: priced.service } : {}),
+      })
       .where("id", "=", q.id)
       .execute();
     await pushToLc(q.businessId, { quoteIds: [q.id] });

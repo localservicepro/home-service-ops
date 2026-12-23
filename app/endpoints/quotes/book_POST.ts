@@ -1,4 +1,7 @@
 import superjson from "superjson";
+import { settleLines } from "../../helpers/lineOptions";
+import type { LineItem } from "../ops/snapshot_GET.schema";
+import { pricing } from "../../helpers/pricing";
 import { db } from "../../helpers/db";
 import { syncJobsToCalendar } from "../../helpers/calendarSync";
 import { assertJobCapacity } from "../../helpers/billing";
@@ -27,6 +30,7 @@ export async function handle(request: Request) {
         phone = c?.phone ?? "";
       }
 
+      const settled = settleLines((Array.isArray(q.lines) ? q.lines : []) as LineItem[]);
       const booking = {
         clientId: q.clientId,
         customer: q.customer,
@@ -36,12 +40,14 @@ export async function handle(request: Request) {
         scheduledTime: input.scheduledTime,
         status: "Job Scheduled" as const,
         statusChangedAt: new Date(),
-        price: q.price,
+        // Older quotes may have a price but no lines: keep that price.
+        price: settled.length ? String(pricing.calcTotals(settled, q.discount, q.gst).total) : q.price,
         staffId: input.staffId,
         crewPay: st.rate,
         crewPayType: st.rateType,
         freq: input.freq ?? "One-time",
-        lines: q.lines,
+        // Only the options that were chosen carry over to the job and its invoice.
+        lines: JSON.stringify(settled),
         discount: q.discount,
         gst: q.gst,
         quoteId: q.id,

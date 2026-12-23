@@ -1,4 +1,6 @@
-export type PricedLine = { qty: number | string; price: number | string };
+import { isChosen } from "./lineOptions";
+
+export type PricedLine = { qty: number | string; price: number | string; id?: string | number; optional?: boolean; group?: string | null; selected?: boolean };
 
 function toNum(v: unknown): number {
   if (typeof v === "number") return isFinite(v) ? v : 0;
@@ -11,7 +13,8 @@ function round2(n: number): number {
 }
 
 function calcTotals(lines: PricedLine[], discount: unknown, gst: boolean) {
-  const sub = (lines || []).reduce(
+  // Optional or alternative lines the client didn't choose don't count.
+  const sub = (lines || []).filter((l) => isChosen({ ...l, id: String(l.id ?? "") })).reduce(
     (a, l) => a + Math.max(1, parseInt(String(l.qty), 10) || 1) * toNum(l.price),
     0,
   );
