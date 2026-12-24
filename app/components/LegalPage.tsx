@@ -8,7 +8,7 @@ import styles from "./LegalPage.module.css";
 export function LegalPage({ title, updated, intro, children }: { title: string; updated: string; intro: ReactNode; children: ReactNode }) {
   useEffect(() => window.scrollTo(0, 0), []);
   return (
-    <div className={styles.page}>
+    <div className={`marketing ${styles.page}`}>
       <Helmet>
         <title>{title} · Home Service Ops</title>
       </Helmet>

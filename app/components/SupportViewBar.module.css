@@ -9,7 +9,7 @@
   gap: 8px;
   max-width: calc(100vw - 16px);
   padding: 7px 8px 7px 14px;
-  border-radius: 999px;
+  border-radius: 12px;
   background: #7a5af8;
   color: #fff;
   font: 600 13px var(--font-family-base);
@@ -30,7 +30,7 @@
   gap: 4px;
   padding: 5px 11px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.2);
   color: #fff;
   font: 800 12.5px var(--font-family-base);

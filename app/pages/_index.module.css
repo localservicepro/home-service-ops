@@ -1,12 +1,13 @@
 .page {
-  background: linear-gradient(var(--navy-900) 0, var(--navy-900) 40px, var(--background) 40px);
+  background: var(--background);
 }
 
 /* ---------- hero ---------- */
 .hero {
   padding: var(--spacing-3) var(--spacing-5, 20px) var(--spacing-5, 20px);
-  background: var(--hero-gradient);
-  border-radius: 0 0 24px 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0 0 12px 12px;
 }
 .heroTop {
   display: flex;
@@ -20,21 +21,21 @@
   min-width: 0;
 }
 .eyebrow {
-  font-family: var(--font-family-monospace);
+  font-family: var(--font-family-base);
   font-size: 10px;
-  letter-spacing: 0.16em;
-  color: var(--accent);
+  letter-spacing: 0.02em;
+  color: var(--muted-foreground);
 }
 .greet {
   font-size: 21px;
   font-weight: 800;
-  color: #fff;
+  color: var(--foreground);
   letter-spacing: -0.02em;
   margin-top: 3px;
 }
 .biz {
   font-size: 12px;
-  color: var(--navy-muted);
+  color: var(--muted-foreground);
   font-weight: 600;
   margin-top: 2px;
 }
@@ -51,8 +52,8 @@
   height: 40px;
   border: none;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--muted);
+  color: var(--foreground);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,7 +69,7 @@
   width: 9px;
   height: 9px;
   background: var(--accent);
-  border: 2px solid var(--navy-800);
+  border: 2px solid var(--card);
   border-radius: 50%;
 }
 .range {
@@ -79,7 +80,7 @@
   gap: 3px;
   padding: 3px;
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--muted);
 }
 .rangeBtn,
 .rangeOn {
@@ -88,12 +89,12 @@
   border-radius: 8px;
   background: transparent;
   font: 700 12px var(--font-family-base);
-  color: var(--navy-muted);
+  color: var(--muted-foreground);
   cursor: pointer;
   white-space: nowrap;
 }
 .rangeBtn:hover {
-  color: #fff;
+  color: var(--foreground);
 }
 .rangeOn {
   background: #fff;
@@ -109,16 +110,16 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
   padding: 11px 12px;
   text-decoration: none;
   animation: rise 0.5s both;
   transition: background var(--animation-duration-fast);
 }
 a.kpi:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--muted);
 }
 .kpiHot {
   background: var(--signal-gradient);
@@ -131,18 +132,18 @@ a.kpiHot:hover {
 .kpiLbl {
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--navy-muted);
+  color: var(--muted-foreground);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .kpiHot .kpiLbl {
-  color: #eaf7ff;
+  color: var(--foreground);
 }
 .kpiNum {
   font-size: 22px;
   font-weight: 800;
-  color: #fff;
+  color: var(--foreground);
   line-height: 1.1;
   letter-spacing: -0.02em;
   margin-top: 4px;
@@ -152,17 +153,17 @@ a.kpiHot:hover {
   margin-top: 6px;
   font-size: 11px;
   font-weight: 600;
-  color: var(--navy-muted);
+  color: var(--muted-foreground);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .kpiHot .kpiFoot {
-  color: #eaf7ff;
+  color: var(--foreground);
 }
 .kpiSkel {
   height: 82px;
-  border-radius: 14px;
+  border-radius: 10px;
   opacity: 0.25;
 }
 .warnTxt {
@@ -267,7 +268,7 @@ a.kpiHot:hover {
 }
 .cardSkel {
   height: 66px;
-  border-radius: 14px;
+  border-radius: 10px;
 }
 
 /* quotes */
@@ -508,7 +509,7 @@ a.kpiHot:hover {
   }
   .hero {
     padding: 18px 22px 20px;
-    border-radius: 20px;
+    border-radius: 12px;
   }
   .heroTop {
     align-items: center;
@@ -590,3 +591,26 @@ a.kpiHot:hover {
   }
 }
 
+
+/* Light header: the "Collected" figure is a normal tile with a blue edge, not a glowing block. */
+.kpiHot,
+a.kpiHot:hover {
+  background: var(--card);
+  border-color: var(--border);
+  box-shadow: inset 3px 0 0 var(--primary);
+  filter: none;
+}
+.kpi {
+  background: var(--card);
+}
+a.kpi:hover {
+  background: var(--muted);
+}
+.eyebrow {
+  text-transform: none;
+  font-size: 12px;
+  font-weight: 500;
+}
+.greet {
+  font-weight: 700;
+}

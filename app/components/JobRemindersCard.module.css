@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 14px;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: 10px;
   background: var(--card);
   border: 1px solid var(--border);
 }
@@ -60,8 +60,8 @@
 .field > span {
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted-foreground);
 }
 .segs {

@@ -17,20 +17,21 @@
 }
 .skel {
   height: 180px;
-  border-radius: 20px;
+  border-radius: 12px;
 }
 .hero {
   padding: 20px 18px;
-  border-radius: 22px;
-  background: var(--hero-gradient);
-  color: #fff;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--foreground);
   box-shadow: var(--shadow-glow);
   margin-bottom: var(--spacing-2);
 }
 .eyebrow {
-  font-family: var(--font-family-monospace, "IBM Plex Mono", monospace);
+  font-family: var(--font-family-base);
   font-size: 11px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
   opacity: 0.7;
 }
 .heroTitle {
@@ -56,21 +57,21 @@
 .stats span {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   opacity: 0.7;
 }
 .progress {
   height: 6px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  background: var(--muted);
   margin-top: 14px;
   overflow: hidden;
 }
 .progress span {
   display: block;
   height: 100%;
-  border-radius: 99px;
+  border-radius: 12px;
   background: var(--signal-gradient);
   transition: width 0.4s ease;
 }
@@ -84,7 +85,7 @@
   display: flex;
   gap: 12px;
   padding: 14px;
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--card);
   border: 1px solid var(--border);
 }
@@ -189,7 +190,7 @@
   justify-content: center;
   gap: 8px;
   padding: 11px 14px;
-  border-radius: 14px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--primary);

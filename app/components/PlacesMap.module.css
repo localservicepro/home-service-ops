@@ -1,7 +1,7 @@
 .wrap {
   position: relative;
   height: 220px;
-  border-radius: 14px;
+  border-radius: 10px;
   overflow: hidden;
   border: 1px solid var(--border);
 }
@@ -16,7 +16,7 @@
   bottom: 8px;
   z-index: 500;
   padding: 4px 9px;
-  border-radius: 999px;
+  border-radius: 12px;
   background: rgba(8, 23, 43, 0.72);
   color: #fff;
   font: 600 11.5px var(--font-family-base);
@@ -27,7 +27,7 @@
   justify-content: center;
   gap: 8px;
   height: 120px;
-  border-radius: 14px;
+  border-radius: 10px;
   border: 1px dashed var(--border);
   color: var(--muted-foreground);
   font-size: 13px;

@@ -271,7 +271,7 @@ export function AppShell({ children, className }: { children: ReactNode; classNa
           </span>
           <span className={styles.sideBrandText}>
             <span className={styles.brandName}>{me.businessName || "Local Service Pro"}</span>
-            <span className={styles.brandTag}>HOME SERVICE OPS</span>
+            <span className={styles.brandTag}>Home Service Ops</span>
           </span>
         </Link>
         <nav className={styles.sideNav} aria-label="Main">
@@ -338,7 +338,7 @@ export function AppShell({ children, className }: { children: ReactNode; classNa
             </span>
             <span className={styles.brandText}>
               <span className={styles.brandName}>{me.businessName || "Local Service Pro"}</span>
-              <span className={styles.brandTag}>HOME SERVICE OPS</span>
+              <span className={styles.brandTag}>Home Service Ops</span>
             </span>
           </Link>
           <span className={styles.headActions}>

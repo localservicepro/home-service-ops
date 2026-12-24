@@ -32,13 +32,7 @@
 }
 /* "Collected this month" stands out. */
 .kpiHero.kpiHero {
-  background: var(--hero-gradient);
-  border-color: transparent;
-  color: #fff;
-}
-.kpiHero span {
-  color: rgba(255, 255, 255, 0.78);
-}
-.kpiHero span:nth-child(2) {
-  color: #fff;
+  background: var(--card);
+  border-color: var(--border);
+  box-shadow: inset 3px 0 0 var(--primary);
 }

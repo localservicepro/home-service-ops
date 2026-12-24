@@ -12,7 +12,7 @@
   max-width: 640px;
   height: 520px;
   margin: 0 auto;
-  border-radius: 16px;
+  border-radius: 10px;
   background: linear-gradient(90deg, #eef2f6, #f7f9fb, #eef2f6);
   background-size: 200% 100%;
   animation: shimmer 1.2s infinite;
@@ -24,7 +24,7 @@
   text-align: center;
   background: #fff;
   border: 1px solid #d9e2ec;
-  border-radius: 16px;
+  border-radius: 10px;
   font-family: var(--font-family-base, system-ui, sans-serif);
 }
 .missing h1 {

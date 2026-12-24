@@ -12,7 +12,7 @@
   background: #fff;
   border: 1px solid var(--line);
   border-top: 5px solid var(--brand);
-  border-radius: 16px;
+  border-radius: 10px;
   font-family: var(--font-family-base, system-ui, -apple-system, "Segoe UI", sans-serif);
   color: var(--ink);
   text-align: left;
@@ -115,7 +115,7 @@
 .chip,
 .chipOn {
   padding: 8px 13px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   background: #fff;
   font-size: 13px;

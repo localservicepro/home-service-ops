@@ -171,7 +171,7 @@ export function LandingPage() {
   };
 
   return (
-    <div className={styles.page}>
+    <div className={`marketing ${styles.page}`}>
       <Helmet>
         <title>Home Service Ops · Job management & crew app for home service businesses</title>
         <meta

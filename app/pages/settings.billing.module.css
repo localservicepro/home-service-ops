@@ -6,11 +6,11 @@
 }
 .skelHero {
   height: 190px;
-  border-radius: 22px;
+  border-radius: 12px;
 }
 .skel {
   height: 220px;
-  border-radius: 18px;
+  border-radius: 12px;
 }
 .cardSkel {
   height: 52px;
@@ -27,9 +27,10 @@
   flex-direction: column;
   gap: 16px;
   padding: 20px;
-  border-radius: 22px;
-  background: var(--hero-gradient);
-  color: #fff;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--foreground);
   box-shadow: var(--shadow-glow);
 }
 .heroMain {
@@ -42,26 +43,26 @@
 .pill {
   display: inline-flex;
   padding: 4px 10px;
-  border-radius: 99px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  background: var(--muted);
+  color: var(--foreground);
 }
 .pill_active {
-  background: rgba(44, 158, 115, 0.25);
-  color: #7ee2b5;
+  background: color-mix(in srgb, var(--status-done) 14%, transparent);
+  color: var(--status-done);
 }
 .pill_trial {
-  background: rgba(53, 198, 244, 0.2);
-  color: var(--accent);
+  background: var(--secondary);
+  color: var(--primary);
 }
 .pill_past_due,
 .pill_expired {
-  background: rgba(217, 138, 31, 0.25);
-  color: #ffc46b;
+  background: color-mix(in srgb, var(--status-progress) 14%, transparent);
+  color: var(--status-progress);
 }
 .heroTitle {
   margin: 4px 0 0;
@@ -73,7 +74,7 @@
   margin: 0;
   font-size: 13.5px;
   line-height: 1.5;
-  color: #b8c8dc;
+  color: var(--muted-foreground);
   max-width: 560px;
 }
 .heroActions {
@@ -96,15 +97,15 @@
 .heroPrice span {
   font-size: 13px;
   font-weight: 600;
-  color: var(--navy-muted);
+  color: var(--muted-foreground);
   margin-left: 4px;
 }
 .heroNext {
   font-size: 13px;
-  color: #b8c8dc;
+  color: var(--muted-foreground);
 }
 .heroNext b {
-  color: #fff;
+  color: var(--foreground);
 }
 .heroCount {
   display: flex;
@@ -118,7 +119,7 @@
 }
 .heroCount span {
   font-size: 13px;
-  color: var(--navy-muted);
+  color: var(--muted-foreground);
 }
 
 /* ---------- cards ---------- */
@@ -132,7 +133,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 18px;
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--card);
   border: 1px solid var(--border);
 }
@@ -163,14 +164,14 @@
 }
 .bar {
   height: 8px;
-  border-radius: 99px;
+  border-radius: 12px;
   background: var(--muted);
   overflow: hidden;
 }
 .bar span {
   display: block;
   height: 100%;
-  border-radius: 99px;
+  border-radius: 12px;
   background: var(--signal-gradient);
   transition: width var(--animation-duration-slow);
 }
@@ -185,7 +186,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--muted);
 }
 .ccIcon {
@@ -236,7 +237,7 @@
   flex-direction: column;
   gap: 14px;
   padding: 20px;
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--card);
   border: 1px solid var(--border);
 }
@@ -255,7 +256,7 @@
   top: -11px;
   right: 16px;
   padding: 3px 10px;
-  border-radius: 99px;
+  border-radius: 12px;
   background: var(--signal-gradient);
   color: #fff;
   font-size: 11px;
@@ -321,8 +322,8 @@
   font-size: 11px;
   font-weight: 700;
   color: var(--muted-foreground);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 .full {
   grid-column: 1 / -1;
@@ -380,7 +381,7 @@
   font-size: 10.5px;
   font-weight: 700;
   padding: 3px 8px;
-  border-radius: 99px;
+  border-radius: 12px;
   background: var(--muted);
   color: var(--muted-foreground);
   text-transform: capitalize;
@@ -423,7 +424,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px 18px;
-  border-radius: 18px;
+  border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--error) 22%, var(--border));
   background: var(--card);
 }
@@ -505,14 +506,14 @@
   display: flex;
   flex-direction: column;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--muted);
 }
 .compare small {
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted-foreground);
 }
 .compare b {
@@ -534,7 +535,7 @@
 }
 .blocker {
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--status-progress-bg);
   color: var(--status-progress);
 }
@@ -558,7 +559,7 @@
     justify-content: space-between;
     align-items: flex-start;
     padding: 26px 28px;
-    border-radius: 24px;
+    border-radius: 12px;
   }
   .heroSide {
     align-items: flex-end;

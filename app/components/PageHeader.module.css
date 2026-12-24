@@ -27,10 +27,9 @@
   min-width: 0;
 }
 .eyebrow {
-  font-family: var(--font-family-monospace);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: var(--primary);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
   margin-bottom: 2px;
 }
 .title {

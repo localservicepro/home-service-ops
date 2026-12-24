@@ -32,7 +32,7 @@
   width: fit-content;
   max-width: calc(100% - 16px);
   padding: 4px 9px;
-  border-radius: 999px;
+  border-radius: 12px;
   background: rgba(8, 23, 43, 0.72);
   color: #fff;
   font: 700 11.5px var(--font-family-base);

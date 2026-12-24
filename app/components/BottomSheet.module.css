@@ -51,7 +51,7 @@
     max-width: none;
     max-height: min(86vh, 860px);
     margin: 0;
-    border-radius: 22px;
+    border-radius: 12px;
     transform: translate(-50%, -50%);
     animation: popIn var(--animation-duration-normal) cubic-bezier(0.16, 1, 0.3, 1);
   }

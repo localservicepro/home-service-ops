@@ -15,7 +15,7 @@ export default function DownloadPage() {
   const pageUrl = `${window.location.origin}/download`;
 
   return (
-    <div className={styles.page}>
+    <div className={`marketing ${styles.page}`}>
       <Helmet>
         <title>Get the Android app · Home Service Ops</title>
         <meta name="description" content="Download the Home Service Ops app for Android: quotes, jobs, schedule, invoices and client texts on your phone." />
