@@ -57,8 +57,8 @@
   font-size: 10.5px;
   font-weight: 700;
   color: var(--muted-foreground);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
   width: 52px;
   flex-shrink: 0;
 }
@@ -92,7 +92,7 @@
   font-size: 10.5px;
   font-weight: 700;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 12px;
   white-space: nowrap;
   background: var(--muted);
   color: var(--muted-foreground);

@@ -71,7 +71,7 @@ export default function CrewMemberPage() {
       </Helmet>
       <PageHeader
         back="/crew"
-        eyebrow={member.role.toUpperCase()}
+        eyebrow={member.role.charAt(0).toUpperCase() + member.role.slice(1)}
         title={member.name}
         right={<Button variant="outline" size="icon-md" aria-label="Edit crew member" onClick={() => setEdit(true)}><Pencil size={16} /></Button>}
       />

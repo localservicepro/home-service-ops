@@ -13,7 +13,7 @@
 .setup {
   margin: var(--spacing-2) var(--spacing-4);
   padding: 28px 20px;
-  border-radius: 16px;
+  border-radius: 10px;
   background: var(--card);
   border: 1px solid var(--border);
   display: flex;
@@ -38,7 +38,7 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--secondary);
   color: var(--primary);
 }
@@ -280,7 +280,7 @@
 .bubble {
   max-width: min(78%, 520px);
   padding: 9px 13px;
-  border-radius: 18px;
+  border-radius: 12px;
   font-size: 14.5px;
   line-height: 1.4;
   white-space: pre-wrap;
@@ -328,7 +328,7 @@
 .skelOut {
   height: 38px;
   width: 55%;
-  border-radius: 18px;
+  border-radius: 12px;
 }
 .skelOut {
   align-self: flex-end;
@@ -348,7 +348,7 @@
   min-height: 42px;
   max-height: 140px;
   padding: 10px 14px;
-  border-radius: 21px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--background);
   font: 400 15px/1.35 var(--font-family-base);
@@ -375,7 +375,7 @@
     min-height: 460px;
     margin: 0 var(--spacing-4);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 10px;
     background: var(--card);
     overflow: hidden;
   }
@@ -419,7 +419,7 @@
   align-self: flex-start;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 10px;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -462,7 +462,7 @@
   align-items: center;
   gap: 3px;
   padding: 2px 6px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -513,7 +513,7 @@
   align-items: center;
   gap: 5px;
   padding: 5px 11px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--card);
   font: 700 12px var(--font-family-base);

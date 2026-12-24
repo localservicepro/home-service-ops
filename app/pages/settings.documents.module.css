@@ -8,7 +8,7 @@
 }
 .skel {
   height: 420px;
-  border-radius: 20px;
+  border-radius: 12px;
 }
 .layout {
   display: grid;
@@ -33,7 +33,7 @@
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 10px;
   padding: 4px 16px 12px;
 }
 .lead {
@@ -158,7 +158,7 @@
 .hex {
   width: 104px;
   font-family: ui-monospace, monospace;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .chips {
   display: flex;
@@ -169,7 +169,7 @@
 .chip,
 .chipOn {
   padding: 8px 12px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--card);
   font: 600 13px var(--font-family-base);
@@ -200,7 +200,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 10px 12px 10px 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--card);
   box-shadow: var(--shadow-md);

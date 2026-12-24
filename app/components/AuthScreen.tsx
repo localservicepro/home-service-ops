@@ -5,7 +5,7 @@ import styles from "./AuthScreen.module.css";
 // Full-screen navy frame for sign-in, sign-up and invite pages.
 export function AuthScreen({ title, subtitle, children, className }: { title: string; subtitle?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <div className={`${styles.stage} ${className ?? ""}`}>
+    <div className={`marketing ${styles.stage} ${className ?? ""}`}>
       <div className={styles.inner}>
         <div className={styles.brand}>
           <span className={styles.logo}><Zap size={18} fill="currentColor" strokeWidth={0} /></span>

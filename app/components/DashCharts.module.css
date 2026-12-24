@@ -1,7 +1,7 @@
 .panel {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 10px;
   padding: 14px 16px 16px;
   min-width: 0;
   display: flex;
@@ -45,7 +45,7 @@
   font-size: 11px;
   font-weight: 700;
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: 12px;
   white-space: nowrap;
 }
 .good {
@@ -243,14 +243,14 @@
 }
 .track {
   height: 6px;
-  border-radius: 99px;
+  border-radius: 12px;
   background: var(--muted);
   overflow: hidden;
 }
 .track span {
   display: block;
   height: 100%;
-  border-radius: 99px;
+  border-radius: 12px;
 }
 .empty {
   flex: 1;

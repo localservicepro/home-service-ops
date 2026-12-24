@@ -1,7 +1,7 @@
 .wrap {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 12px;
   padding: 18px 18px 14px;
   box-shadow: var(--shadow);
 }
@@ -40,7 +40,7 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 10px;
   overflow: hidden;
 }
 .dow {

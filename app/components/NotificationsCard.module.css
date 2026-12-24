@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 14px;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: 10px;
   background: var(--card);
   border: 1px solid var(--border);
 }

@@ -18,7 +18,7 @@
 .skel {
   width: min(640px, 100%);
   height: 420px;
-  border-radius: 20px;
+  border-radius: 12px;
 }
 .banner {
   display: flex;

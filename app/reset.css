@@ -21,6 +21,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
+    /* Even-width digits, so prices, times and totals line up. */
+    font-variant-numeric: tabular-nums;
   }
   button,
   input,

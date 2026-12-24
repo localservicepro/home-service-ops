@@ -6,12 +6,13 @@
 }
 .skel {
   height: 160px;
-  border-radius: 18px;
+  border-radius: 12px;
 }
 .hero {
   padding: var(--spacing-3) var(--spacing-6) var(--spacing-6);
-  background: var(--hero-gradient);
-  border-radius: 0 0 26px 26px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0 0 12px 12px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -28,8 +29,8 @@
   height: 38px;
   border: none;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--muted);
+  color: var(--foreground);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -39,20 +40,20 @@
   width: 38px;
 }
 .num {
-  font-family: var(--font-family-monospace);
+  font-family: var(--font-family-base);
   font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--accent);
+  letter-spacing: 0.02em;
+  color: var(--muted-foreground);
 }
 .price {
   font-size: 34px;
   font-weight: 800;
-  color: #fff;
+  color: var(--foreground);
   letter-spacing: -0.02em;
 }
 .stamp {
   font-size: 12.5px;
-  color: var(--navy-muted);
+  color: var(--muted-foreground);
   font-weight: 600;
 }
 .body {
@@ -64,7 +65,7 @@
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 12px;
   padding: 15px 16px;
 }
 .cust {
@@ -132,7 +133,7 @@ a.custName:hover {
 }
 .declined {
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--status-cancelled-bg);
   color: var(--status-cancelled);
   font-size: 13px;
@@ -178,7 +179,7 @@ a.custName:hover {
   }
   .hero {
     padding: var(--spacing-4) var(--spacing-6) var(--spacing-6);
-    border-radius: 24px;
+    border-radius: 12px;
   }
   .price {
     font-size: 40px;

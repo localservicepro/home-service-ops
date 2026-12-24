@@ -37,7 +37,7 @@
   align-items: center;
   gap: 3px;
   padding: 1px 6px;
-  border-radius: 99px;
+  border-radius: 12px;
   background: var(--status-quote-bg);
   color: var(--status-quote);
   font-size: 9.5px;
@@ -45,7 +45,7 @@
 }
 .source {
   padding: 1px 6px;
-  border-radius: 99px;
+  border-radius: 12px;
   background: var(--secondary);
   color: var(--primary);
   font-size: 9.5px;
@@ -59,7 +59,7 @@
 }
 .skel {
   height: 86px;
-  border-radius: 14px;
+  border-radius: 10px;
 }
 .tip {
   margin: 14px 0 0;
@@ -81,6 +81,6 @@
   }
   .skel {
     height: 320px;
-    border-radius: 18px;
+    border-radius: 12px;
   }
 }

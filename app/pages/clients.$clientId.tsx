@@ -89,7 +89,7 @@ export default function ClientDetailPage() {
       </Helmet>
       <PageHeader
         back="/clients"
-        eyebrow="CLIENT"
+        eyebrow="Client"
         title={client.name}
         right={<Button variant="outline" size="icon-md" aria-label="Edit client" onClick={() => setEdit(true)}><Pencil size={16} /></Button>}
       />

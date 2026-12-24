@@ -6,7 +6,7 @@
 }
 .skel {
   height: 78px;
-  border-radius: 16px;
+  border-radius: 10px;
 }
 .row {
   display: flex;
@@ -15,7 +15,7 @@
   padding: 13px 14px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 10px;
   text-decoration: none;
 }
 .row:active {

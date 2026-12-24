@@ -1,7 +1,7 @@
 .cal {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 12px;
   padding: 14px;
 }
 .head {

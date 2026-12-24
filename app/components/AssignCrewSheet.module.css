@@ -9,7 +9,7 @@
   gap: 12px;
   padding: 11px 13px;
   border: 1.5px solid var(--muted);
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--card);
   cursor: pointer;
   text-align: left;
@@ -63,15 +63,15 @@
 .pay {
   margin-top: var(--spacing-4);
   padding: 13px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--muted);
 }
 .payLbl {
   font-size: 11.5px;
   font-weight: 700;
   color: var(--muted-foreground);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
   margin-bottom: 8px;
 }
 .payRow {

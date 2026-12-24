@@ -5,9 +5,8 @@
   margin-bottom: 11px;
 }
 .label {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--muted-foreground);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground);
+  letter-spacing: 0;
 }

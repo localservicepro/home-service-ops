@@ -12,7 +12,7 @@ interface AuthLoadingStateProps {
 // continuous load instead of a series of flashes.
 export const AuthLoadingState: React.FC<AuthLoadingStateProps> = ({ title = "Signing you in", className }) => {
   return (
-    <div className={`${styles.container} ${className || ""}`} role="status" aria-live="polite">
+    <div className={`marketing ${styles.container} ${className || ""}`} role="status" aria-live="polite">
       <div className={styles.content}>
         <span className={styles.mark}>
           <Zap size={22} />

@@ -95,27 +95,28 @@
 
   /* Primary - White text on solid brand color (high contrast) */
   .primary {
-    background: var(--signal-gradient);
+    background: var(--primary);
     color: var(--primary-foreground);
-    border-color: transparent;
-    font-weight: 700;
-    box-shadow: var(--shadow-glow);
+    border-color: var(--primary);
+    font-weight: 600;
+    box-shadow: none;
     --spinner-color: var(--primary-foreground);
   }
 
   .primary:hover {
-    filter: brightness(1.05);
+    background: color-mix(in srgb, var(--primary) 88%, #000);
+    border-color: color-mix(in srgb, var(--primary) 88%, #000);
   }
 
   .primary:active {
-    transform: scale(0.98);
+    background: color-mix(in srgb, var(--primary) 80%, #000);
   }
 
   .secondary {
     background-color: var(--secondary);
     color: var(--secondary-foreground);
     border-color: var(--secondary);
-    font-weight: 700;
+    font-weight: 600;
     --spinner-color: var(--secondary-foreground);
   }
 

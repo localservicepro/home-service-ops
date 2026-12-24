@@ -57,8 +57,7 @@ function longDate(iso: string) {
 function eyebrowDate(iso = todayISO()) {
   return fromISO(iso)
     .toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "short" })
-    .replace(",", " ·")
-    .toUpperCase();
+    .replace(",", " ·");
 }
 function timeMinutes(t: string) {
   const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i.exec((t || "").trim());

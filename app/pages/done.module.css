@@ -10,7 +10,7 @@
   max-width: 380px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 12px;
   padding: 28px 24px;
   text-align: center;
   animation: rise 0.4s ease-out both;
@@ -36,7 +36,7 @@
   place-items: center;
   width: 52px;
   height: 52px;
-  border-radius: 16px;
+  border-radius: 10px;
 }
 .okIcon {
   background: color-mix(in srgb, var(--success) 12%, transparent);

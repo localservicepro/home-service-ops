@@ -177,7 +177,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--card);
   border: 1px solid var(--border);
 }
@@ -246,7 +246,7 @@
   .column {
     max-width: 720px;
     min-height: 0;
-    border-radius: 24px;
+    border-radius: 12px;
     overflow: hidden;
     box-shadow: var(--shadow-lg);
   }

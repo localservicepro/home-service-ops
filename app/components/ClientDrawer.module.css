@@ -39,8 +39,8 @@
 .kpis dt {
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--navy-muted, #9db3cc);
 }
 .kpis dd {

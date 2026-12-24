@@ -9,16 +9,17 @@
 }
 .skelHero {
   height: 140px;
-  border-radius: 20px;
+  border-radius: 12px;
 }
 .skelCard {
   height: 110px;
-  border-radius: 16px;
+  border-radius: 10px;
 }
 .hero {
   padding: var(--spacing-3) var(--spacing-6) var(--spacing-6);
-  background: var(--hero-gradient);
-  border-radius: 0 0 26px 26px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0 0 12px 12px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -36,8 +37,8 @@
   height: 38px;
   border: none;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--muted);
+  color: var(--foreground);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -47,21 +48,21 @@
   width: 38px;
 }
 .num {
-  font-family: var(--font-family-monospace);
+  font-family: var(--font-family-base);
   font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--accent);
+  letter-spacing: 0.02em;
+  color: var(--muted-foreground);
 }
 .service {
   margin: 0;
   font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--foreground);
 }
 .when {
   font-size: 12.5px;
-  color: var(--navy-muted);
+  color: var(--muted-foreground);
   font-weight: 600;
 }
 .body {
@@ -73,7 +74,7 @@
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 12px;
   padding: 15px 16px;
 }
 .pipe {
@@ -120,8 +121,9 @@
   color: var(--status-cancelled);
 }
 .timer {
-  background: var(--hero-gradient);
-  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
   padding: 16px;
   text-align: center;
 }
@@ -131,32 +133,32 @@
   align-items: center;
 }
 .timerLbl {
-  font-family: var(--font-family-monospace);
+  font-family: var(--font-family-base);
   font-size: 10px;
-  letter-spacing: 0.14em;
-  color: var(--accent);
+  letter-spacing: 0.02em;
+  color: var(--muted-foreground);
 }
 .tracking {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-family-monospace);
+  font-family: var(--font-family-base);
   font-size: 10px;
-  letter-spacing: 0.14em;
-  color: #ffc46b;
+  letter-spacing: 0.02em;
+  color: var(--status-progress);
 }
 .pulse {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #ffc46b;
+  background: var(--status-progress);
   animation: pulse 1.2s infinite;
 }
 .timerNum {
-  font-family: var(--font-family-monospace);
+  font-family: var(--font-family-base);
   font-size: 40px;
   font-weight: 600;
-  color: #fff;
+  color: var(--foreground);
   letter-spacing: 0.02em;
   margin: 8px 0 12px;
   font-variant-numeric: tabular-nums;
@@ -166,15 +168,16 @@
   width: 100%;
 }
 .timerBtnFinish {
-  background: linear-gradient(135deg, #d98a1f, #f0b04a);
-  box-shadow: 0 6px 18px rgba(217, 138, 31, 0.35);
+  background: var(--status-progress);
+  border-color: var(--status-progress);
+  box-shadow: none;
 }
 .complete {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #7ee2b5;
-  font-weight: 700;
+  color: var(--status-done);
+  font-weight: 600;
   font-size: 13.5px;
 }
 .hint {
@@ -258,7 +261,7 @@ a.custName:hover {
 .map {
   margin-top: 13px;
   height: 150px;
-  border-radius: 14px;
+  border-radius: 10px;
   overflow: hidden;
   background: var(--muted);
 }
@@ -298,7 +301,7 @@ a.custName:hover {
   color: var(--primary);
   background: var(--secondary);
   padding: 4px 9px;
-  border-radius: 20px;
+  border-radius: 12px;
   white-space: nowrap;
 }
 .unassigned {
@@ -352,7 +355,7 @@ a.custName:hover {
   margin-left: 6px;
   font-family: var(--font-family-monospace);
   font-size: 9px;
-  color: var(--primary);
+  color: var(--muted-foreground);
   background: var(--secondary);
   padding: 1px 5px;
   border-radius: 5px;
@@ -440,7 +443,7 @@ a.custName:hover {
   }
   .hero {
     padding: var(--spacing-4) var(--spacing-6) var(--spacing-6);
-    border-radius: 24px;
+    border-radius: 12px;
   }
   .service {
     font-size: 28px;
@@ -515,7 +518,7 @@ a.custName:hover {
     flex-wrap: wrap;
     padding: 10px 14px;
     gap: 8px 12px;
-    border-radius: 18px;
+    border-radius: 12px;
   }
   .heroBar {
     display: contents;
@@ -609,4 +612,33 @@ a.custName:hover {
 }
 .proof {
   margin-top: 10px;
+}
+
+/* Light header and timer. */
+.hero {
+  border-width: 0 0 1px;
+}
+.heroBtn {
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.heroBtn:hover {
+  background: var(--muted);
+}
+.service {
+  font-weight: 700;
+}
+.timerLbl,
+.tracking {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+}
+.timerNum {
+  font-weight: 600;
+}
+@media (min-width: 768px) {
+  .hero {
+    border-width: 1px;
+  }
 }

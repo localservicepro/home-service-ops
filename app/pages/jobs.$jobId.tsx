@@ -229,8 +229,8 @@ export default function JobDetailPage() {
         {canWork && (
           <div className={styles.timer}>
             <div className={styles.timerTop}>
-              <span className={styles.timerLbl}>ON-SITE TIME</span>
-              {running && <span className={styles.tracking}><span className={styles.pulse} />TRACKING</span>}
+              <span className={styles.timerLbl}>On-site time</span>
+              {running && <span className={styles.tracking}><span className={styles.pulse} />Tracking</span>}
             </div>
             <div className={styles.timerNum}>{opsFormat.fmtDur(workMs)}</div>
             {job.status === "Job Scheduled" && !running && (

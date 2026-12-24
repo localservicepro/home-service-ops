@@ -34,7 +34,7 @@
 }
 .skel {
   height: 86px;
-  border-radius: 14px;
+  border-radius: 10px;
 }
 .tip {
   margin: 14px 0 0;
@@ -75,7 +75,7 @@
   }
   .skel {
     height: 320px;
-    border-radius: 18px;
+    border-radius: 12px;
   }
 }
 

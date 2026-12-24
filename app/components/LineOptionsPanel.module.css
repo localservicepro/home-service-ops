@@ -10,8 +10,8 @@
 .lbl {
   font-size: 10.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--muted-foreground);
 }
 .modes {
